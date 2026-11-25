@@ -8,6 +8,7 @@ using WebServer.Controllers.Authentication;
 using WebServer.Helpers;
 using WebServer.Model.User;
 using WebServer.Services;
+using WebServer.Resources;
 
 namespace WebServer.Controllers.Profile
 {
@@ -74,12 +75,12 @@ namespace WebServer.Controllers.Profile
             await Request.Body.CopyToAsync(ms);
             byte[] b = ms.ToArray();
             if(b.Length < 16 || b.Length > MaxBytes)
-                return BadRequest(new { error = "Файл должен быть не больше 300 КБ" });
+                return BadRequest(new { error = ParanoiaMessages.GetCurrent("AvatarTooLarge") });
 
             string? ext = null;
             if(b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46 && b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50) ext = ".webp";
             else if(b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) ext = ".jpg";
-            if(ext is null) return BadRequest(new { error = "Допустимы только WebP или JPEG" });
+            if(ext is null) return BadRequest(new { error = ParanoiaMessages.GetCurrent("AvatarTypeInvalid") });
 
             ulong id = CurrentId;
             Directory.CreateDirectory(Dir);
@@ -118,9 +119,9 @@ namespace WebServer.Controllers.Profile
         {
                         string name =(request?.Nickname ?? string.Empty).Trim();
             if(!NickRegex.IsMatch(name))
-                return BadRequest(new { error = "Ник: от 1 до 24 символов, без управляющих символов" });
+                return BadRequest(new { error = ParanoiaMessages.GetCurrent("ProfileNicknameInvalid") });
             if(AdminAuth.IsAdminName(name))
-                return Conflict(new { error = "Этот ник зарезервирован" });
+                return Conflict(new { error = ParanoiaMessages.GetCurrent("ReservedNickname") });
 
             UserEntity? user = await users.GetUser((long)CurrentId);
             if(user is null) return Unauthorized();

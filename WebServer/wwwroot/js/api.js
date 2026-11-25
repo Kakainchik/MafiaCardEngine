@@ -39,6 +39,7 @@ const API = {
     async request(path, options = {}) {
         const headers = options.headers || {};
         headers['Content-Type'] = 'application/json';
+        headers['Accept-Language'] = Locales.culture;
         if (this.token) {
             headers['Authorization'] = `Bearer ${this.token}`;
         }
@@ -52,11 +53,11 @@ const API = {
         if (res.status === 401) {
             this.clearAuth();
             window.dispatchEvent(new CustomEvent('auth-expired'));
-            throw new Error('Authorization expired. Please re-authenticate.');
+            throw new Error(Locales.t('sessionExpired'));
         }
 
         if (!res.ok) {
-            let errorMsg = `HTTP Error ${res.status}`;
+            let errorMsg = Locales.t('requestFailed').replace('{status}', res.status);
             try {
                 const data = await res.json();
                 errorMsg = data.error || data.message || errorMsg;
@@ -212,13 +213,12 @@ const API = {
             try {
                 await this.hubConnection.invoke('JoinParanoiaRoom', roomId);
             } catch (e) {
-                console.warn('SignalR Join failed, reconnecting...', e);
+                // Continue with REST polling if the hub cannot be joined.
             }
             return;
         }
 
         if (typeof signalR === 'undefined') {
-            console.warn('SignalR script not loaded, falling back to REST polling.');
             this.startPollingFallback(roomId);
             return;
         }
@@ -226,6 +226,7 @@ const API = {
         try {
             this.hubConnection = new signalR.HubConnectionBuilder()
                 .withUrl(`/hub/lobby?accessToken=${encodeURIComponent(this.token)}`, {
+                    headers: { 'Accept-Language': Locales.culture },
                     skipNegotiation: false,
                     transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.LongPolling
                 })
@@ -258,10 +259,8 @@ const API = {
             });
 
             await this.hubConnection.start();
-            console.log('[SignalR] Connected successfully.');
             await this.hubConnection.invoke('JoinParanoiaRoom', roomId);
         } catch (err) {
-            console.error('[SignalR] Connection error:', err);
             this.startPollingFallback(roomId);
         }
     },

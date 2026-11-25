@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using WebServer.Model.User;
 using WebServer.Services;
+using WebServer.Resources;
 
 namespace WebServer.Controllers.Authentication
 {
@@ -17,10 +18,6 @@ namespace WebServer.Controllers.Authentication
 
         // Nickname: 3-16 chars, letters(any language), digits, underscore, dash. No spaces/HTML.
         private static readonly Regex NicknameRegex = new(@"^[\p{L}\p{N}_\-]{3,16}$", RegexOptions.Compiled);
-        private const string NICKNAME_ERROR = "Ник: 3–16 символов, только буквы, цифры, _ и -";
-
-        private const string NICKNAME_RESERVED = "Этот ник зарезервирован";
-
         // Simple in-memory brute-force protection for the admin login(per client IP).
         private static readonly ConcurrentDictionary<string,(int Fails, DateTime Since)> AdminFails = new();
         private static readonly TimeSpan AdminLockWindow = TimeSpan.FromMinutes(15);
@@ -75,13 +72,13 @@ namespace WebServer.Controllers.Authentication
             if(InviteFails.TryGetValue(ip, out var st) && now - st.Since < AdminLockWindow && st.Fails >= INVITE_MAX_FAILS)
             {
                 return StatusCode(StatusCodes.Status429TooManyRequests,
-                    new { error = "Слишком много попыток. Подождите 15 минут." });
+                    new { error = ParanoiaMessages.GetCurrent("InviteRateLimit") });
             }
 
             string? expected = Environment.GetEnvironmentVariable("INVITE_CODE");
             if(string.IsNullOrWhiteSpace(expected))
             {
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Регистрация закрыта" });
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = ParanoiaMessages.GetCurrent("RegistrationClosed") });
             }
 
             byte[] given = System.Text.Encoding.UTF8.GetBytes((request?.InviteCode ?? string.Empty).Trim());
@@ -92,21 +89,21 @@ namespace WebServer.Controllers.Authentication
                     _ =>(1, now),
                    (_, old) => now - old.Since < AdminLockWindow ?(old.Fails + 1, old.Since) :(1, now));
                 await Task.Delay(500);
-                return BadRequest(new { error = "Неверный код приглашения" });
+                return BadRequest(new { error = ParanoiaMessages.GetCurrent("InvalidInviteCode") });
             }
             InviteFails.TryRemove(ip, out _);
 
             if(request is null || !NicknameRegex.IsMatch(request.Username ?? string.Empty))
             {
-                return BadRequest(new { error = NICKNAME_ERROR });
+                return BadRequest(new { error = ParanoiaMessages.GetCurrent("InvalidNickname") });
             }
             if(AdminAuth.IsAdminName(request.Username))
             {
-                return Conflict(new { error = NICKNAME_RESERVED });
+                return Conflict(new { error = ParanoiaMessages.GetCurrent("ReservedNickname") });
             }
             if(string.IsNullOrEmpty(request.Password) || request.Password.Length < 6)
             {
-                return BadRequest(new { error = "Пароль: минимум 6 символов" });
+                return BadRequest(new { error = ParanoiaMessages.GetCurrent("PasswordTooShort") });
             }
 
             bool success = await userService.CreateUser(new CreateUserDTO(request.Username!.Trim(), request.Password!));
@@ -154,12 +151,12 @@ namespace WebServer.Controllers.Authentication
             string name =(dto?.Username ?? string.Empty).Trim();
             if(!NicknameRegex.IsMatch(name))
             {
-                return BadRequest(new { error = NICKNAME_ERROR });
+                return BadRequest(new { error = ParanoiaMessages.GetCurrent("InvalidNickname") });
             }
 
             if(AdminAuth.IsAdminName(name))
             {
-                return Conflict(new { error = NICKNAME_RESERVED });
+                return Conflict(new { error = ParanoiaMessages.GetCurrent("ReservedNickname") });
             }
 
             // Random per-account password that nobody knows: the session lives in the browser token only.
@@ -168,7 +165,7 @@ namespace WebServer.Controllers.Authentication
             bool created = await userService.CreateUser(new CreateUserDTO(name, password));
             if(!created)
             {
-                return Conflict(new { error = "Этот ник уже занят" });
+                return Conflict(new { error = ParanoiaMessages.GetCurrent("NicknameAlreadyUsed") });
             }
 
             JwtDTO jwt = await tokenService.Authenticate(new AuthenticateUserDTO(name, password));
@@ -186,7 +183,7 @@ namespace WebServer.Controllers.Authentication
             if(AdminFails.TryGetValue(ip, out var state) && now - state.Since < AdminLockWindow && state.Fails >= ADMIN_MAX_FAILS)
             {
                 return StatusCode(StatusCodes.Status429TooManyRequests,
-                    new { error = "Слишком много попыток. Подождите 15 минут." });
+                    new { error = ParanoiaMessages.GetCurrent("InviteRateLimit") });
             }
 
             if(!AdminAuth.Verify(request?.Login, request?.Password))
@@ -195,7 +192,7 @@ namespace WebServer.Controllers.Authentication
                     _ =>(1, now),
                    (_, old) => now - old.Since < AdminLockWindow ?(old.Fails + 1, old.Since) :(1, now));
                 await Task.Delay(500);
-                return BadRequest(new { error = "Неверный логин или пароль администратора" });
+                return BadRequest(new { error = ParanoiaMessages.GetCurrent("AdminCredentialsInvalid") });
             }
 
             AdminFails.TryRemove(ip, out _);
@@ -210,7 +207,7 @@ namespace WebServer.Controllers.Authentication
             }
             if(admin is null)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Не удалось создать администратора" });
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = ParanoiaMessages.GetCurrent("AdminCreateFailed") });
             }
 
             string hostName = admin.Nickname ?? admin.Username;

@@ -1,15 +1,35 @@
 // Paranoia Corp - Localization(English & Russian). Plain language first, corporate flavour second.
 
+function getInitialCulture() {
+  const saved = localStorage.getItem('paranoia_lang');
+  if (saved) {
+    try { return Intl.getCanonicalLocales(saved)[0] || 'en-US'; } catch { }
+  }
+  try { return Intl.getCanonicalLocales(navigator.language)[0] || 'en-US'; } catch { return 'en-US'; }
+}
+
+const initialCulture = getInitialCulture();
+
 const Locales = {
-  current: localStorage.getItem('paranoia_lang') || 'en',
+  culture: initialCulture,
+  current: initialCulture.toLowerCase() === 'ru-ru' ? 'ru' : 'en',
 
   setLanguage(lang) {
-    this.current = lang;
-    localStorage.setItem('paranoia_lang', lang);
+    try {
+      this.culture = Intl.getCanonicalLocales(lang)[0] || 'en-US';
+    } catch {
+      this.culture = 'en-US';
+    }
+    this.current = this.culture.toLowerCase() === 'ru-ru' ? 'ru' : 'en';
+    localStorage.setItem('paranoia_lang', this.culture);
+  },
+
+  get dictionary() {
+    return this.culture.toLowerCase() === 'ru-ru' ? this.ru : this.en;
   },
 
   t(key, fallback = '') {
-    const dict = this[this.current] || this.en;
+    const dict = this.dictionary;
     return dict[key] || this.en[key] || fallback || key;
   },
 
@@ -23,6 +43,39 @@ const Locales = {
     dismissedStamp: 'Fired',
     youBadge: 'you',
     loading: 'Loading…',
+    language: 'Language',
+    account: 'My account',
+    login: 'Login',
+    nicknameOptional: 'Nickname (optional, shown to players)',
+    inviteCode: 'Invite code',
+    inviteCodeLengthError: 'Invite code must contain 5 digits.',
+    passwordMismatch: 'Passwords do not match.',
+    uploadPhoto: 'Upload photo',
+    removePhoto: 'Remove photo',
+    save: 'Save',
+    cropHelp: 'Drag to position, slider to zoom.',
+    cropSave: 'Crop & save',
+    imageOpenError: 'Cannot open this image.',
+    photoSaved: 'Photo saved.',
+    nicknameSaved: 'Nickname saved.',
+    statistics: 'Statistics',
+    noFinishedGames: 'No finished games yet. Stats appear after your first game ends.',
+    games: 'games',
+    wins: 'wins',
+    winRate: 'win rate',
+    notFired: 'not fired',
+    faction: 'Faction',
+    gamesShort: 'Games',
+    winsShort: 'Wins',
+    favouriteRoles: 'Favourite roles',
+    recentGames: 'Recent games',
+    playersShort: 'pl.',
+    dayLocale: 'en-GB',
+    imageFallbackError: 'The selected image could not be opened.',
+    inviteCodePlaceholder: '00000',
+    gameResultWin: 'Win',
+    gameResultLoss: 'Loss',
+    gameResultDraw: 'Draw',
 
     // Factions
     faction_Corporation: 'Corporation',
@@ -64,6 +117,7 @@ const Locales = {
     adminLoginPlaceholder: 'Host login',
     adminSignIn: 'Sign in as host',
     sessionExpired: 'Your session expired. Please sign in again.',
+    requestFailed: 'Request failed (HTTP {status}).',
 
     // Hall
     boardroomDirectory: 'Game rooms',
@@ -242,6 +296,39 @@ const Locales = {
     dismissedStamp: 'Уволен',
     youBadge: 'вы',
     loading: 'Загрузка…',
+    language: 'Язык',
+    account: 'Личный кабинет',
+    login: 'Логин',
+    nicknameOptional: 'Ник (необязательно, виден игрокам)',
+    inviteCode: 'Код приглашения',
+    inviteCodeLengthError: 'Код приглашения должен содержать 5 цифр.',
+    passwordMismatch: 'Пароли не совпадают.',
+    uploadPhoto: 'Загрузить фото',
+    removePhoto: 'Удалить фото',
+    save: 'Сохранить',
+    cropHelp: 'Перетащите фото, ползунком меняйте масштаб.',
+    cropSave: 'Обрезать и сохранить',
+    imageOpenError: 'Не удалось открыть изображение.',
+    photoSaved: 'Фото сохранено.',
+    nicknameSaved: 'Ник сохранён.',
+    statistics: 'Статистика',
+    noFinishedGames: 'Пока нет завершённых партий. Статистика появится после первой сыгранной партии.',
+    games: 'партий',
+    wins: 'побед',
+    winRate: 'побед, %',
+    notFired: 'без увольнения',
+    faction: 'Фракция',
+    gamesShort: 'Партий',
+    winsShort: 'Побед',
+    favouriteRoles: 'Частые роли',
+    recentGames: 'Последние партии',
+    playersShort: 'игр.',
+    dayLocale: 'ru-RU',
+    imageFallbackError: 'Не удалось открыть выбранное изображение.',
+    inviteCodePlaceholder: '00000',
+    gameResultWin: 'Победа',
+    gameResultLoss: 'Поражение',
+    gameResultDraw: 'Ничья',
 
     // Factions
     faction_Corporation: 'Корпорация',
@@ -283,6 +370,7 @@ const Locales = {
     adminLoginPlaceholder: 'Логин ведущего',
     adminSignIn: 'Войти как ведущий',
     sessionExpired: 'Сессия истекла. Войдите снова.',
+    requestFailed: 'Ошибка запроса (HTTP {status}).',
 
     // Hall
     boardroomDirectory: 'Игровые комнаты',

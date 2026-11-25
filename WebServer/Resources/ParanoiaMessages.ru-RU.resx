@@ -16,4 +16,193 @@
   <data name="ChatStartupLabel" xml:space="preserve"><value>Канал Стартапа</value></data>
   <data name="ChatOutsourceLabel" xml:space="preserve"><value>Канал Аутсорса</value></data>
   <data name="ChatFiredLabel" xml:space="preserve"><value>Клуб Бывших Коллег</value></data>
+  <data name="RoomNotFound" xml:space="preserve"><value>Комната {0} не найдена.</value></data>
+  <data name="RoomDoesNotExist" xml:space="preserve"><value>Комната не существует.</value></data>
+  <data name="HostConfigureRolesOnly" xml:space="preserve"><value>Только ведущий комнаты может настраивать набор ролей.</value></data>
+  <data name="ParticipantCloseSessionOnly" xml:space="preserve"><value>Только участник игры может завершить сессию.</value></data>
+  <data name="HostCloseRoomOnly" xml:space="preserve"><value>Только ведущий комнаты может закрыть комнату или завершить игру.</value></data>
+  <data name="MinimumEmployeesRequired" xml:space="preserve"><value>Для начала игры требуется не менее {0} сотрудников.</value></data>
+  <data name="HeadcountMismatch" xml:space="preserve"><value>Количество ролей не совпадает: настроено {0}, игроков {1}.</value></data>
+  <data name="OneDirectorRequired" xml:space="preserve"><value>Необходимо назначить ровно одного Генерального директора.</value></data>
+  <data name="TwoFactionsRequired" xml:space="preserve"><value>В игре должны присутствовать минимум две разные фракции.</value></data>
+  <data name="HostStartGameOnly" xml:space="preserve"><value>Только ведущий комнаты может начать игру.</value></data>
+  <data name="CannotStartGame" xml:space="preserve"><value>Невозможно начать игру: {0}</value></data>
+  <data name="ActiveGameNotFound" xml:space="preserve"><value>Активная игра для комнаты {0} не найдена.</value></data>
+  <data name="AuthorizationExpired" xml:space="preserve"><value>Срок действия сессии истёк. Войдите снова.</value></data>
+  <data name="InvalidUserClaim" xml:space="preserve"><value>Не удалось определить идентификатор пользователя.</value></data>
+  <data name="InviteRateLimit" xml:space="preserve"><value>Слишком много попыток. Подождите 15 минут.</value></data>
+  <data name="RegistrationClosed" xml:space="preserve"><value>Регистрация закрыта.</value></data>
+  <data name="InvalidInviteCode" xml:space="preserve"><value>Неверный код приглашения.</value></data>
+  <data name="InvalidNickname" xml:space="preserve"><value>Ник: 3–16 символов; используйте буквы, цифры, подчёркивание или дефис.</value></data>
+  <data name="ReservedNickname" xml:space="preserve"><value>Этот ник зарезервирован.</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>Пароль должен содержать не менее 6 символов.</value></data>
+  <data name="NicknameAlreadyUsed" xml:space="preserve"><value>Этот ник уже занят.</value></data>
+  <data name="AdminCredentialsInvalid" xml:space="preserve"><value>Неверный логин или пароль ведущего.</value></data>
+  <data name="AdminCreateFailed" xml:space="preserve"><value>Не удалось создать учётную запись ведущего.</value></data>
+  <data name="AvatarTooLarge" xml:space="preserve"><value>Размер файла не должен превышать 300 КБ.</value></data>
+  <data name="AvatarTypeInvalid" xml:space="preserve"><value>Поддерживаются только изображения WebP и JPEG.</value></data>
+  <data name="ProfileNicknameInvalid" xml:space="preserve"><value>Ник должен содержать 1–24 символа и не содержать управляющих символов.</value></data>
+  <data name="DublicateLobbyError" xml:space="preserve"><value>Этот ведущий уже владеет другой комнатой или находится в ней.</value></data>
+  <data name="InvalidRoleSignature" xml:space="preserve"><value>Недопустимый идентификатор роли: {0}</value></data>
+  <data name="CandidateIdRequired" xml:space="preserve"><value>Необходимо выбрать кандидата.</value></data>
+  <data name="CandidateCannotBeSelected" xml:space="preserve"><value>Сейчас нельзя выбрать этого сотрудника.</value></data>
+  <data name="CandidateCannotBeDismissed" xml:space="preserve"><value>Сейчас нельзя уволить этого сотрудника. Выберите номинанта или примените вето.</value></data>
+  <data name="UnknownActionType" xml:space="preserve"><value>Неизвестный тип действия: {0}</value></data>
+  <data name="PlayerNotFoundInRoom" xml:space="preserve"><value>Игрок {0} не найден в комнате {1}.</value></data>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Неверное имя пользователя или пароль.</value></data>
+  <data name="InvalidRefreshToken" xml:space="preserve"><value>Токен обновления недействителен или истёк.</value></data>
+  <data name="HubRoomClosed" xml:space="preserve"><value>Комната закрыта. Дождитесь, пока ведущий откроет её.</value></data>
+  <data name="HubGameInProgress" xml:space="preserve"><value>Игра уже началась. Только ведущий может её завершить.</value></data>
+  <data name="HubHostConfigureRolesOnly" xml:space="preserve"><value>Только ведущий может настраивать роли.</value></data>
+  <data name="PhaseIntroTitle" xml:space="preserve"><value>Вводный инструктаж</value></data>
+  <data name="PhaseOvertimeTitle" xml:space="preserve"><value>Сверхурочная смена</value></data>
+  <data name="PhaseMorningTitle" xml:space="preserve"><value>Утренняя летучка</value></data>
+  <data name="PhaseEveningTitle" xml:space="preserve"><value>Вечернее подведение итогов</value></data>
+  <data name="PhaseEndGameTitle" xml:space="preserve"><value>Итоговый аудит</value></data>
+  <data name="IntroReadyDirective" xml:space="preserve"><value>Трудовой договор подтверждён. Ожидание подтверждения явки всеми коллегами.</value></data>
+  <data name="IntroWaitingDirective" xml:space="preserve"><value>Ознакомьтесь с секретным досье и подтвердите явку на смену.</value></data>
+  <data name="OvertimeReadyDirective" xml:space="preserve"><value>Сверхурочный отчёт отправлен. Ожидание завершения задач коллегами.</value></data>
+  <data name="OvertimeSubmittedDirective" xml:space="preserve"><value>Действие записано. Проверьте выбор и подтвердите готовность.</value></data>
+  <data name="OvertimeActionDirective" xml:space="preserve"><value>Выполните секретную сверхурочную задачу или пропустите смену.</value></data>
+  <data name="OvertimeDismissedDirective" xml:space="preserve"><value>Вы уволены из компании. Вы можете общаться в Клубе Бывших Коллег.</value></data>
+  <data name="MorningDirectorDirective" xml:space="preserve"><value>Вы — Генеральный директор. Изучите сводки за ночь и откройте заседание совета директоров.</value></data>
+  <data name="MorningPlayerDirective" xml:space="preserve"><value>Изучите сводки происшествий за ночь. Ожидание созыва совета директоров.</value></data>
+  <data name="EveningReadyDirective" xml:space="preserve"><value>Приказ об увольнении готов. Подпишите документы для завершения рабочего дня.</value></data>
+  <data name="EveningWaitingDirective" xml:space="preserve"><value>Генеральный директор принял решение. Ознакомьтесь с раскрытием должности уволенного сотрудника.</value></data>
+  <data name="EndGameDirective" xml:space="preserve"><value>Корпоративное противостояние завершено. Все личные дела и тайные операции раскрыты.</value></data>
+  <data name="UsageCriticalMemos" xml:space="preserve"><value>Осталось служебных записок: {0}</value></data>
+  <data name="UsageVetoPowers" xml:space="preserve"><value>Осталось прав вето: {0}</value></data>
+  <data name="WinnerTitle" xml:space="preserve"><value>ПОБЕДА ФРАКЦИИ: {0}</value></data>
+  <data name="DrawTitle" xml:space="preserve"><value>НИЧЬЯ / ВЗАИМНОЕ УНИЧТОЖЕНИЕ</value></data>
+  <data name="EmployeeFallback" xml:space="preserve"><value>Сотрудник №{0}</value></data>
+  <data name="SelfTargetSuffix" xml:space="preserve"><value> (вы)</value></data>
+  <data name="NewsWelcome" xml:space="preserve"><value>Специальное административное собрание. Все сотрудники обязаны ознакомиться с контрактами и подтвердить явку.</value></data>
+  <data name="NewsVeto" xml:space="preserve"><value>Применено право вето. Генеральный директор использовал уставное вето. Номинации на увольнение сброшены.</value></data>
+  <data name="NewsMercy" xml:space="preserve"><value>Генеральный директор проявил снисхождение. Сегодня никто не был уволен.</value></data>
+  <data name="NewsTermination" xml:space="preserve"><value>Приказ об увольнении исполнен. Сотрудник №{0} освобождён от корпоративных обязанностей.</value></data>
+  <data name="AudiencePublic" xml:space="preserve"><value>Все сотрудники</value></data>
+  <data name="AudienceSyndicate" xml:space="preserve"><value>Только Синдикат (ограниченный доступ)</value></data>
+  <data name="AudienceShareholder" xml:space="preserve"><value>Совет акционеров</value></data>
+  <data name="AudienceStartupWatch" xml:space="preserve"><value>Наблюдение за стартапом (только чтение)</value></data>
+  <data name="AudienceStartup" xml:space="preserve"><value>Команда стартапа</value></data>
+  <data name="AudienceOutsource" xml:space="preserve"><value>Сеть подрядчиков</value></data>
+  <data name="AudienceFired" xml:space="preserve"><value>Клуб уволенных сотрудников</value></data>
+  <data name="TargetSecuritySpecialist" xml:space="preserve"><value>Сотрудник для проверки на благонадёжность</value></data>
+  <data name="TargetAuditor" xml:space="preserve"><value>Сотрудник для финансового аудита</value></data>
+  <data name="TargetHrManager" xml:space="preserve"><value>Сотрудник, чьё дело нужно защитить</value></data>
+  <data name="TargetSystemAdministrator" xml:space="preserve"><value>Сотрудник для блокировки терминала</value></data>
+  <data name="TargetAnticrisisManager" xml:space="preserve"><value>Сотрудник для докладной на увольнение</value></data>
+  <data name="TargetSpy" xml:space="preserve"><value>Сотрудник для выяснения точной должности</value></data>
+  <data name="TargetHacker" xml:space="preserve"><value>Сотрудник для взлома и блокировки</value></data>
+  <data name="TargetShadowDirector" xml:space="preserve"><value>Сотрудник для вербовки в Синдикат</value></data>
+  <data name="TargetStartupFounder" xml:space="preserve"><value>Сотрудник для переманивания в Стартап</value></data>
+  <data name="TargetRaider" xml:space="preserve"><value>Сотрудник для рейдерского увольнения</value></data>
+  <data name="TargetOutsourcer" xml:space="preserve"><value>Действующий сотрудник для предложения контракта (перейдёт к вам, если его уволят этой ночью)</value></data>
+  <data name="TargetEmployee" xml:space="preserve"><value>Сотрудник-цель</value></data>
+  <data name="TargetFirstColleague" xml:space="preserve"><value>Первый сотрудник для перестановки</value></data>
+  <data name="TargetSecondColleague" xml:space="preserve"><value>Второй сотрудник для перестановки</value></data>
+  <data name="TargetControlEmployee" xml:space="preserve"><value>Сотрудник для перехвата управления</value></data>
+  <data name="TargetNewTarget" xml:space="preserve"><value>Новая цель воздействия</value></data>
+  <data name="Role_GENERAL_DIRECTOR_Name" xml:space="preserve"><value>Генеральный Директор</value></data>
+  <data name="Role_GENERAL_DIRECTOR_Description" xml:space="preserve"><value>Обязательная, уникальная, открытая должность. Вас невозможно устранить во время сверхурочных. На совете директоров вы единолично принимаете решения об увольнении. У вас есть 2 права вето на игру.</value></data>
+  <data name="Role_GENERAL_DIRECTOR_Ability" xml:space="preserve"><value>Уволить сотрудника или применить право вето на совете директоров.</value></data>
+  <data name="Role_CLERK_Name" xml:space="preserve"><value>Клерк</value></data>
+  <data name="Role_CLERK_Description" xml:space="preserve"><value>Рядовой добросовестный сотрудник Корпорации. Сверхурочных обязанностей нет(ночью спокойно спите дома). На заседаниях участвуете в обсуждениях, вычисляя врагов компании.</value></data>
+  <data name="Role_CLERK_Ability" xml:space="preserve"><value>Нет активной ночной способности.</value></data>
+  <data name="Role_SECURITY_SPECIALIST_Name" xml:space="preserve"><value>Специалист СБ</value></data>
+  <data name="Role_SECURITY_SPECIALIST_Description" xml:space="preserve"><value>Проводит конфиденциальные проверки службы безопасности. Определяет, лоялен ли сотрудник(Корпорация) или опасен(Синдикат / другие). Теневой Директор и Основатель Стартапа маскируются под мирных.</value></data>
+  <data name="Role_SECURITY_SPECIALIST_Ability" xml:space="preserve"><value>Проверить 1 сотрудника сверхурочно на благонадёжность.</value></data>
+  <data name="Role_AUDITOR_Name" xml:space="preserve"><value>Аудитор</value></data>
+  <data name="Role_AUDITOR_Description" xml:space="preserve"><value>Глубокая финансовая проверка дел компании. Во время сверхурочных вы аудируете сотрудника. Из-за бюрократии точный отчет и роль доставляются вам в начале СЛЕДУЮЩИХ сверхурочных.</value></data>
+  <data name="Role_AUDITOR_Ability" xml:space="preserve"><value>Провести аудит 1 коллеги(результат в следующих сверхурочных).</value></data>
+  <data name="Role_HR_MANAGER_Name" xml:space="preserve"><value>HR Менджер</value></data>
+  <data name="Role_HR_MANAGER_Description" xml:space="preserve"><value>Защищает сотрудников, скрывая сомнительные записи в личных делах. Если на цель собирают компромат на увольнение, вы аннулируете угрозу. Не спасает от двойного удара за ночь.</value></data>
+  <data name="Role_HR_MANAGER_Ability" xml:space="preserve"><value>Защитить личное дело 1 сотрудника от увольнения сверхурочно.</value></data>
+  <data name="Role_SYSTEM_ADMINISTRATOR_Name" xml:space="preserve"><value>Системный Администратор</value></data>
+  <data name="Role_SYSTEM_ADMINISTRATOR_Description" xml:space="preserve"><value>Хранитель цифровой инфраструктуры. Сверхурочно отзывает доступы выбранного сотрудника, блокируя любые его действия в эту смену.</value></data>
+  <data name="Role_SYSTEM_ADMINISTRATOR_Ability" xml:space="preserve"><value>Заблокировать терминал и действия 1 сотрудника сверхурочно.</value></data>
+  <data name="Role_ANTICRISIS_MANAGER_Name" xml:space="preserve"><value>Антикризисный Менеджер</value></data>
+  <data name="Role_ANTICRISIS_MANAGER_Description" xml:space="preserve"><value>Корпоративный ликвидатор. Направляет докладную записку о критической некомпетентности на любого сотрудника, внося в список на увольнение. Лимит служебок: [число игроков / 4] + 1.</value></data>
+  <data name="Role_ANTICRISIS_MANAGER_Ability" xml:space="preserve"><value>Подать служебную записку на увольнение 1 сотрудника.</value></data>
+  <data name="Role_INTERN_Name" xml:space="preserve"><value>Стажёр</value></data>
+  <data name="Role_INTERN_Description" xml:space="preserve"><value>Молодой сотрудник без сверхурочных полномочий. Восприимчив к финансовым соблазнам: Теневой Директор может завербовать вас в Мастера Компромата.</value></data>
+  <data name="Role_INTERN_Ability" xml:space="preserve"><value>Нет активных обязанностей. Может быть завербован Синдикатом.</value></data>
+  <data name="Role_SCRUM_MASTER_Name" xml:space="preserve"><value>Scrum Мастер</value></data>
+  <data name="Role_SCRUM_MASTER_Description" xml:space="preserve"><value>Фасилитатор процессов. Сверхурочно меняет местами двух сотрудников в спринте: любые действия и проверки, направленные на одного, попадают в другого.</value></data>
+  <data name="Role_SCRUM_MASTER_Ability" xml:space="preserve"><value>Поменять местами двух сотрудников в очереди задач.</value></data>
+  <data name="Role_SHAREHOLDER_Name" xml:space="preserve"><value>Акционер</value></data>
+  <data name="Role_SHAREHOLDER_Description" xml:space="preserve"><value>Владелец крупного пакета акций. Имеет доступ в закрытый канал акционеров во время сверхурочных. Обладает повышенным влиянием.</value></data>
+  <data name="Role_SHAREHOLDER_Ability" xml:space="preserve"><value>Доступ к закрытому каналу связи акционеров.</value></data>
+  <data name="Role_LAYOFF_CANDIDATE_Name" xml:space="preserve"><value>Кандидат на Увольнение</value></data>
+  <data name="Role_LAYOFF_CANDIDATE_Description" xml:space="preserve"><value>Сотрудник под угрозой сокращения. Если Генеральный Директор принимает решение о вашем увольнении, это вызывает серьезный резонанс в компании.</value></data>
+  <data name="Role_LAYOFF_CANDIDATE_Ability" xml:space="preserve"><value>Нет активных сверхурочных полномочий.</value></data>
+  <data name="Role_MASTER_OF_COMPROMISING_Name" xml:space="preserve"><value>Мастер Компромата</value></data>
+  <data name="Role_MASTER_OF_COMPROMISING_Description" xml:space="preserve"><value>Оперативник Синдиката, мастер направленных сливов. Направляет убийственный компромат, отправляя коллегу на увольнение. Общается в закрытом канале Синдиката.</value></data>
+  <data name="Role_MASTER_OF_COMPROMISING_Ability" xml:space="preserve"><value>Слить компромат на 1 сотрудника или провести манипуляцию.</value></data>
+  <data name="Role_SPY_Name" xml:space="preserve"><value>Шпион</value></data>
+  <data name="Role_SPY_Description" xml:space="preserve"><value>Разведчик Синдиката. Проникает в закрытые базы кадров и узнает ТОЧНУЮ должность любого сотрудника. Общается в закрытом чате Синдиката.</value></data>
+  <data name="Role_SPY_Ability" xml:space="preserve"><value>Проверить 1 сотрудника и узнать его точную должность.</value></data>
+  <data name="Role_HACKER_Name" xml:space="preserve"><value>Хакер</value></data>
+  <data name="Role_HACKER_Description" xml:space="preserve"><value>Кибер-диверсант Синдиката. Блокирует учетную запись сотрудника, отменяя его ночные действия. Нельзя взламывать одного и того же два раза подряд.</value></data>
+  <data name="Role_HACKER_Ability" xml:space="preserve"><value>Взломать терминал 1 сотрудника и заблокировать его действия.</value></data>
+  <data name="Role_SHADOW_DIRECTOR_Name" xml:space="preserve"><value>Теневой Директор</value></data>
+  <data name="Role_SHADOW_DIRECTOR_Description" xml:space="preserve"><value>Теневой лидер Синдиката. Вербует сотрудников(особенно стажеров) в Синдикат, превращая в Мастеров Компромата. Для СБ выглядит как благонадёжный мирный.</value></data>
+  <data name="Role_SHADOW_DIRECTOR_Ability" xml:space="preserve"><value>Попытаться завербовать 1 сотрудника в Синдикат.</value></data>
+  <data name="Role_STARUP_FOUNDER_Name" xml:space="preserve"><value>Основатель Стартапа</value></data>
+  <data name="Role_STARUP_FOUNDER_Description" xml:space="preserve"><value>Создатель венчурного стартапа, переманивающий таланты. Ночью вербует сотрудников в Евангелисты. Может скрытно читать канал Евангелистов, но не писать в него.</value></data>
+  <data name="Role_STARUP_FOUNDER_Ability" xml:space="preserve"><value>Переманить 1 сотрудника в Стартап в качестве Евангелиста.</value></data>
+  <data name="Role_EVANGELIST_Name" xml:space="preserve"><value>Евангелист</value></data>
+  <data name="Role_EVANGELIST_Description" xml:space="preserve"><value>Преданный сторонник философии Стартапа. Общается с другими Евангелистами в закрытом канале сверхурочно. Личность Основателя вам неизвестна.</value></data>
+  <data name="Role_EVANGELIST_Ability" xml:space="preserve"><value>Общение в закрытом канале связи Стартапа.</value></data>
+  <data name="Role_RAIDER_Name" xml:space="preserve"><value>Рейдер</value></data>
+  <data name="Role_RAIDER_Description" xml:space="preserve"><value>Хищный независимый рейдер, готовящий недружественное поглощение.</value></data>
+  <data name="Role_RAIDER_Ability" xml:space="preserve"><value>В сверхурочные применяет к цели либо блокировку, либо увольнение. Результат определяется случайно.</value></data>
+  <data name="Role_POLITICAL_STRATEGIST_Name" xml:space="preserve"><value>Политтехнолог</value></data>
+  <data name="Role_POLITICAL_STRATEGIST_Description" xml:space="preserve"><value>Мастер внутрикорпоративных манипуляций. Сверхурочно перехватывает управление действием сотрудника и перенаправляет его на выбранную цель.</value></data>
+  <data name="Role_POLITICAL_STRATEGIST_Ability" xml:space="preserve"><value>Подчинить Сотрудника А и направить его действие на Цель Б.</value></data>
+  <data name="Role_OUTSOURCER_Name" xml:space="preserve"><value>Аутсорсер</value></data>
+  <data name="Role_OUTSOURCER_Description" xml:space="preserve"><value>Внешний подрядчик. Сверхурочно предлагает B2B-контракт действующему коллеге: если его уволят этой же ночью, он вернётся в строй Аутсорсером.</value></data>
+  <data name="Role_OUTSOURCER_Ability" xml:space="preserve"><value>Предложить контракт 1 действующему коллеге; если его уволят этой ночью, он станет Аутсорсером.</value></data>
+  <data name="Role_ALUMNI_MANAGER_Name" xml:space="preserve"><value>Alumni Менеджер</value></data>
+  <data name="Role_ALUMNI_MANAGER_Description" xml:space="preserve"><value>Координатор по связям с уволенными. Сверхурочно общается и в чате Аутсорса, и в Клубе Бывших Коллег(среди уволенных). Иммунитет к вербовке в Стартап.</value></data>
+  <data name="Role_ALUMNI_MANAGER_Ability" xml:space="preserve"><value>Доступ к чату Аутсорса и Клубу Бывших Коллег.</value></data>
+  <data name="Team_0" xml:space="preserve"><value>Корпорация</value></data>
+  <data name="Team_1" xml:space="preserve"><value>Синдикат</value></data>
+  <data name="Team_2" xml:space="preserve"><value>Стартап</value></data>
+  <data name="Team_3" xml:space="preserve"><value>Аутсорс</value></data>
+  <data name="Team_4" xml:space="preserve"><value>Независимые</value></data>
+  <data name="NoTargets" xml:space="preserve"><value>нет целей</value></data>
+  <data name="LogControlExecutor" xml:space="preserve"><value>Фейковое распоряжение руководства разослано. Поведение сотрудника успешно скорректировано.</value></data>
+  <data name="LogControlTarget" xml:space="preserve"><value>Вы получили срочное внештатное распоряжение руководства. Вам пришлось отложить свои планы и подчиниться.</value></data>
+  <data name="LogSwapTarget" xml:space="preserve"><value>Ваши назначения в корпоративной системе были неожиданно перетасованы за ночь.</value></data>
+  <data name="LogRecruitSyndicateSuccessExecutor" xml:space="preserve"><value>Предложение Синдиката принято. У нас появился новый оперативник внутри компании.</value></data>
+  <data name="LogRecruitSyndicateFailureExecutor" xml:space="preserve"><value>Кандидат отказался от денег Синдиката. Переманить его не удалось.</value></data>
+  <data name="LogRecruitSyndicateSuccessTarget" xml:space="preserve"><value>Вам сделали предложение, от которого невозможно отказаться. Солидное офшорное вознаграждение за компромат. Вы теперь Мастер Компромата(Синдикат).</value></data>
+  <data name="LogRecruitSyndicateFailureTarget" xml:space="preserve"><value>На вашу почту поступило подозрительное предложение о тайном сотрудничестве. Вы отправили его в спам.</value></data>
+  <data name="LogRecruitStartupSuccessExecutor" xml:space="preserve"><value>Вы успешно продали идею единорога. Еще один сотрудник перешел в Стартап в качестве Евангелиста.</value></data>
+  <data name="LogRecruitStartupFailureExecutor" xml:space="preserve"><value>Кандидат предпочел стабильный корпоративный оклад и ДМС. Вербовка не удалась.</value></data>
+  <data name="LogRecruitStartupSuccessTarget" xml:space="preserve"><value>Вы поверили в перспективы венчурного стартапа. Опционы и свобода. Вы теперь Евангелист(Стартап).</value></data>
+  <data name="LogRecruitStartupFailureTarget" xml:space="preserve"><value>Хедхантер пытался переманить вас в сомнительный стартап. Вы вежливо отказались.</value></data>
+  <data name="LogBlockSelf" xml:space="preserve"><value>По глупой ошибке вы заблокировали собственный токен доступа на всю ночь.</value></data>
+  <data name="LogBlockIntrusion" xml:space="preserve"><value>Вы попытались войти на сервер, но другой администратор перехватил сессию и сбросил ваши пароли.</value></data>
+  <data name="LogBlockTarget" xml:space="preserve"><value>Ваша учетная запись была временно заблокирована из-за 'подозрительной активности'. Действия отменены.</value></data>
+  <data name="LogSpyReport" xml:space="preserve"><value>По данным закрытого штатного расписания, сотрудник {0} занимает должность: {1}.</value></data>
+  <data name="LogInvestigationLoyal" xml:space="preserve"><value>Проверка безопасности завершена: Сотрудник проверен, ЛОЯЛЕН Корпорации.</value></data>
+  <data name="LogInvestigationDangerous" xml:space="preserve"><value>Проверка безопасности завершена: Сотрудник ОПАСЕН / Неблагонадёжен.</value></data>
+  <data name="LogAuditReport" xml:space="preserve"><value>[Аудиторское Заключение #{0}] Проверка завершена: Должность сотрудника {1}: {2}.</value></data>
+  <data name="LogDismissalRejected" xml:space="preserve"><value>Подготовленный компромат на увольнение был отклонен юристами из-за 'золотого парашюта'.</value></data>
+  <data name="LogSelfDismissalIncident" xml:space="preserve"><value>Сбой в корпоративной системе задач. Сотрудник по ошибке уволил сам себя из-за путаницы в тикетах!</value></data>
+  <data name="LogResignationPrivate" xml:space="preserve"><value>Вы не выдержали корпоративного давления и написали заявление об уходе по собственному желанию.</value></data>
+  <data name="LogResignationPublic" xml:space="preserve"><value>Утром в общем чате появилось прощальное письмо. Один из коллег не выдержал стресса и уволился ночью.</value></data>
+  <data name="LogCompromisedEmail" xml:space="preserve"><value>Утром вы обнаружили, что ваша почта взломана, а переписка передана Директору. Вы внесены в шорт-лист на увольнение.</value></data>
+  <data name="LogSyndicateDismissalThreat" xml:space="preserve"><value>По офису ползут мрачные слухи. Скоро кого-то вызовут на ковёр к Генеральному Директору за грубые нарушения.</value></data>
+  <data name="LogAnticrisisTarget" xml:space="preserve"><value>Уведомление от антикризисного управления: 'Ваша позиция не вписывается в новую парадигму'. Вы в списке на увольнение.</value></data>
+  <data name="LogAnticrisisPublic" xml:space="preserve"><value>Руководство выпустило меморандум об оптимизации кадров. Корпоративные сокращения начались.</value></data>
+  <data name="LogRaiderTarget" xml:space="preserve"><value>Рейдерская атака: ваши KPI в системе были сфальсифицированы. Вы выставлены на увольнение.</value></data>
+  <data name="LogRaiderPublic" xml:space="preserve"><value>По коридорам разносятся слухи о готовящемся недружественном поглощении и чистке кадров.</value></data>
+  <data name="LogProtectionExecutor" xml:space="preserve"><value>Вы подчистили личное дело сотрудника и уничтожили сомнительные логи до передачи Директору.</value></data>
+  <data name="LogProtectionTarget" xml:space="preserve"><value>Против вас пытались состряпать компромат на увольнение, но кадровая служба вовремя всё удалила.</value></data>
+  <data name="LogResurrectionTarget" xml:space="preserve"><value>Вас уволили, но вы тут же подписали серый B2B-контракт. Вы вернулись в строй в качестве Аутсорсера.</value></data>
+  <data name="LogResurrectionPublic" xml:space="preserve"><value>Знакомая фамилия уволенного сотрудника неожиданно появилась в реестре внешних подрядчиков компании.</value></data>
+  <data name="LogRoutine" xml:space="preserve"><value>Ночная смена завершилась без происшествий. В утренней сводке нарушений не зафиксировано.</value></data>
 </root>

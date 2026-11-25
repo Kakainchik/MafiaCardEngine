@@ -6,20 +6,22 @@ using GameLogic.ParanoiaCorp.Extensions;
 using GameLogic.ParanoiaCorp.Roles;
 using WebServer.Shared.ParanoiaCorp.Extensions;
 using WebServer.Shared.ParanoiaCorp.GameObjects;
+using WebServer.Resources;
+using System.Globalization;
 using ActionType = GameLogic.Model.ActionType;
 
 namespace WebServer.Model.ParanoiaCorp
 {
-    public class ParanoiaLogProcessingResult
+    internal sealed class ParanoiaLogProcessingResult
     {
-        public List<NewsItemDTO> PublicNews { get; set; } = new();
-        public Dictionary<ulong, List<ReportItemDTO>> PrivateReports { get; set; } = new();
-        public Dictionary<ulong, List<ReportItemDTO>> PostponedReports { get; set; } = new();
+        public List<LocalizedNewsContent> PublicNews { get; set; } = new();
+        public Dictionary<ulong, List<LocalizedReportContent>> PrivateReports { get; set; } = new();
+        public Dictionary<ulong, List<LocalizedReportContent>> PostponedReports { get; set; } = new();
     }
 
     public static class ParanoiaLogFacade
     {
-        public static ParanoiaLogProcessingResult ProcessMorningLogs(
+        internal static ParanoiaLogProcessingResult ProcessMorningLogs(
             IReadOnlyCollection<ActionLog> logs,
             GameEngine engine,
             int currentDay)
@@ -27,28 +29,53 @@ namespace WebServer.Model.ParanoiaCorp
             var result = new ParanoiaLogProcessingResult();
             string timestamp = DateTime.UtcNow.ToString("HH:mm:ss");
 
-            void AddPublicNews(string en, string ru, string category = "NOTICE")
+            void AddPublicNews(string key, string category = "NOTICE", params object?[] arguments)
             {
-                result.PublicNews.Add(new NewsItemDTO
+                result.PublicNews.Add(new LocalizedNewsContent
                 {
-                    MessageEn = en,
-                    MessageRu = ru,
+                    Messages = ParanoiaMessages.GetForSupportedCultures(key, arguments),
                     Timestamp = timestamp,
                     Category = category
                 });
             }
 
-            void AddPrivateReport(ulong userId, string en, string ru, bool isPostponed = false)
+            void AddPrivateRoleReport(ulong userId, string key, string targetName, string roleKey, bool isPostponed = false, params object?[] prefixArguments)
             {
                 var targetDict = isPostponed ? result.PostponedReports : result.PrivateReports;
                 if(!targetDict.ContainsKey(userId))
                 {
-                    targetDict[userId] = new List<ReportItemDTO>();
+                    targetDict[userId] = new List<LocalizedReportContent>();
                 }
-                targetDict[userId].Add(new ReportItemDTO
+
+                targetDict[userId].Add(new LocalizedReportContent
                 {
-                    MessageEn = en,
-                    MessageRu = ru,
+                    Messages = ParanoiaMessages.SupportedCultures.ToDictionary(
+                        cultureName => cultureName,
+                        cultureName =>
+                        {
+                            CultureInfo culture = CultureInfo.GetCultureInfo(cultureName);
+                            object?[] arguments = prefixArguments
+                                .Append(targetName)
+                                .Append(ParanoiaMessages.GetRoleContent(roleKey, "Name", culture))
+                                .ToArray();
+                            return ParanoiaMessages.Get(key, culture, arguments);
+                        },
+                        StringComparer.OrdinalIgnoreCase),
+                    Timestamp = timestamp,
+                    IsPostponed = isPostponed
+                });
+            }
+
+            void AddPrivateReport(ulong userId, string key, bool isPostponed = false, params object?[] arguments)
+            {
+                var targetDict = isPostponed ? result.PostponedReports : result.PrivateReports;
+                if(!targetDict.ContainsKey(userId))
+                {
+                    targetDict[userId] = new List<LocalizedReportContent>();
+                }
+                targetDict[userId].Add(new LocalizedReportContent
+                {
+                    Messages = ParanoiaMessages.GetForSupportedCultures(key, arguments),
                     Timestamp = timestamp,
                     IsPostponed = isPostponed
                 });
@@ -59,15 +86,11 @@ namespace WebServer.Model.ParanoiaCorp
             {
                 if(action.Executor.Owner != null)
                 {
-                    AddPrivateReport(action.Executor.Owner.Id,
-                        "A fake directive was issued under executive stationery. The employee's actions were manipulated.",
-                        "Фейковое распоряжение руководства разослано. Поведение сотрудника успешно скорректировано.");
+                    AddPrivateReport(action.Executor.Owner.Id, "LogControlExecutor");
                 }
                 if(action.Target.Owner != null)
                 {
-                    AddPrivateReport(action.Target.Owner.Id,
-                        "You received an urgent, irregular order from leadership. You were forced to alter your scheduled overtime duties.",
-                        "Вы получили срочное внештатное распоряжение руководства. Вам пришлось отложить свои планы и подчиниться.");
+                    AddPrivateReport(action.Target.Owner.Id, "LogControlTarget");
                 }
             }
 
@@ -76,9 +99,7 @@ namespace WebServer.Model.ParanoiaCorp
             {
                 if(action.Target.Owner != null)
                 {
-                    AddPrivateReport(action.Target.Owner.Id,
-                        "Your shift assignments in the system were shuffled unexpectedly overnight.",
-                        "Ваши назначения в корпоративной системе были неожиданно перетасованы за ночь.");
+                    AddPrivateReport(action.Target.Owner.Id, "LogSwapTarget");
                 }
             }
 
@@ -91,15 +112,11 @@ namespace WebServer.Model.ParanoiaCorp
                     {
                         if(action.Success)
                         {
-                            AddPrivateReport(action.Executor.Owner.Id,
-                                "The Syndicate's financial proposition was accepted. We have a new agent inside the Corporation.",
-                                "Предложение Синдиката принято. У нас появился новый оперативник внутри компании.");
+                            AddPrivateReport(action.Executor.Owner.Id, "LogRecruitSyndicateSuccessExecutor");
                         }
                         else
                         {
-                            AddPrivateReport(action.Executor.Owner.Id,
-                                "The candidate proved too principled and refused the offer. They may become an obstacle.",
-                                "Кандидат отказался от денег Синдиката. Переманить его не удалось.");
+                            AddPrivateReport(action.Executor.Owner.Id, "LogRecruitSyndicateFailureExecutor");
                         }
                     }
 
@@ -107,9 +124,7 @@ namespace WebServer.Model.ParanoiaCorp
                     {
                         if(action.Success)
                         {
-                            AddPrivateReport(action.Target.Owner.Id,
-                                "You accepted an offer you could not refuse. Substantial offshore compensation for corporate secrets. You are now a Master of Compromising(Syndicate).",
-                                "Вам сделали предложение, от которого невозможно отказаться. Солидное офшорное вознаграждение за компромат. Вы теперь Мастер Компромата(Синдикат).");
+                            AddPrivateReport(action.Target.Owner.Id, "LogRecruitSyndicateSuccessTarget");
 
                             // Convert to Master of Compromising
                             Player? player = engine.Players.FirstOrDefault(p => p.Id == action.Target.Owner.Id);
@@ -120,9 +135,7 @@ namespace WebServer.Model.ParanoiaCorp
                         }
                         else
                         {
-                            AddPrivateReport(action.Target.Owner.Id,
-                                "A suspicious encrypted collaboration proposal arrived in your inbox. You flagged it as spam.",
-                                "На вашу почту поступило подозрительное предложение о тайном сотрудничестве. Вы отправили его в спам.");
+                            AddPrivateReport(action.Target.Owner.Id, "LogRecruitSyndicateFailureTarget");
                         }
                     }
                 }
@@ -132,15 +145,11 @@ namespace WebServer.Model.ParanoiaCorp
                     {
                         if(action.Success)
                         {
-                            AddPrivateReport(action.Executor.Owner.Id,
-                                "You successfully pitched the venture vision. Another cog in the machine has joined the Startup as an Evangelist.",
-                                "Вы успешно продали идею единорога. Еще один сотрудник перешел в Стартап в качестве Евангелиста.");
+                            AddPrivateReport(action.Executor.Owner.Id, "LogRecruitStartupSuccessExecutor");
                         }
                         else
                         {
-                            AddPrivateReport(action.Executor.Owner.Id,
-                                "The candidate clung to corporate health insurance and quarterly bonuses. Pitch failed.",
-                                "Кандидат предпочел стабильный корпоративный оклад и ДМС. Вербовка не удалась.");
+                            AddPrivateReport(action.Executor.Owner.Id, "LogRecruitStartupFailureExecutor");
                         }
                     }
 
@@ -148,9 +157,7 @@ namespace WebServer.Model.ParanoiaCorp
                     {
                         if(action.Success)
                         {
-                            AddPrivateReport(action.Target.Owner.Id,
-                                "You bought into the revolutionary startup vision. Stock options and freedom. You are now an Evangelist(Startup).",
-                                "Вы поверили в перспективы венчурного стартапа. Опционы и свобода. Вы теперь Евангелист(Стартап).");
+                            AddPrivateReport(action.Target.Owner.Id, "LogRecruitStartupSuccessTarget");
 
                             Player? player = engine.Players.FirstOrDefault(p => p.Id == action.Target.Owner.Id);
                             if(player != null && player.IsAlive)
@@ -160,9 +167,7 @@ namespace WebServer.Model.ParanoiaCorp
                         }
                         else
                         {
-                            AddPrivateReport(action.Target.Owner.Id,
-                                "A headhunter tried to lure you into an unproven startup. You declined.",
-                                "Хедхантер пытался переманить вас в сомнительный стартап. Вы вежливо отказались.");
+                            AddPrivateReport(action.Target.Owner.Id, "LogRecruitStartupFailureTarget");
                         }
                     }
                 }
@@ -175,21 +180,15 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     if(action.Target == action.Executor)
                     {
-                        AddPrivateReport(action.Target.Owner.Id,
-                            "Due to an administrative error, you revoked your own security token for the night.",
-                            "По глупой ошибке вы заблокировали собственный токен доступа на всю ночь.");
+                        AddPrivateReport(action.Target.Owner.Id, "LogBlockSelf");
                     }
                     else if(action.Target is SystemAdministratorRole || action.Target is HackerRole)
                     {
-                        AddPrivateReport(action.Target.Owner.Id,
-                            "You attempted server intrusion, but another system operator intercepted your connection and reset your credentials.",
-                            "Вы попытались войти на сервер, но другой администратор перехватил сессию и сбросил ваши пароли.");
+                        AddPrivateReport(action.Target.Owner.Id, "LogBlockIntrusion");
                     }
                     else
                     {
-                        AddPrivateReport(action.Target.Owner.Id,
-                            "Your corporate workstation account was suspended due to 'irregular activity'. Overtime duties halted.",
-                            "Ваша учетная запись была временно заблокирована из-за 'подозрительной активности'. Действия отменены.");
+                        AddPrivateReport(action.Target.Owner.Id, "LogBlockTarget");
                     }
                 }
             }
@@ -197,7 +196,7 @@ namespace WebServer.Model.ParanoiaCorp
             // 5. Process Investigation Actions
             foreach(var action in logs.Where(a => a.Action == ActionType.INVESTIGATE))
             {
-                static(string roleEn, string roleRu) ResolveRoleName(ActionLog invAction)
+                static RoleInfoContent? ResolveRole(ActionLog invAction)
                 {
                     if(invAction.Target is ShadowDirectorRole || invAction.Target is StartupFounderRole)
                     {
@@ -205,13 +204,13 @@ namespace WebServer.Model.ParanoiaCorp
                         var corpRoles = new[] { RoleSignature.CLERK, RoleSignature.HR_MANAGER, RoleSignature.INTERN, RoleSignature.SCRUM_MASTER };
                         var picked = corpRoles[Random.Shared.Next(corpRoles.Length)];
                         var info = ParanoiaRoleCatalogue.GetRoleInfo(picked);
-                        return(info?.NameEn ?? "Clerk", info?.NameRu ?? "Клерк");
+                        return info;
                     }
                     else
                     {
                         var sig = invAction.Target.IntoSignature();
                         var info = ParanoiaRoleCatalogue.GetRoleInfo(sig);
-                        return(info?.NameEn ?? "Employee", info?.NameRu ?? "Сотрудник");
+                        return info;
                     }
                 }
 
@@ -219,11 +218,9 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     if(action.Executor.Owner != null)
                     {
-                        var(rEn, rRu) = ResolveRoleName(action);
-                        string targetName = action.Target.Owner?.ToString() ?? "Colleague";
-                        AddPrivateReport(action.Executor.Owner.Id,
-                            $"According to internal confidential registers, target {targetName} holds position: {rEn}.",
-                            $"По данным закрытого штатного расписания, сотрудник {targetName} занимает должность: {rRu}.");
+                        RoleInfoContent? role = ResolveRole(action);
+                        string targetName = action.Target.Owner?.ToString() ?? ParanoiaMessages.GetCurrent("TargetEmployee");
+                        AddPrivateRoleReport(action.Executor.Owner.Id, "LogSpyReport", targetName, role?.RoleKey ?? "CLERK");
                     }
                 }
                 else if(action.Executor is SecuritySpecialistRole)
@@ -238,15 +235,11 @@ namespace WebServer.Model.ParanoiaCorp
 
                         if(isPeaceful)
                         {
-                            AddPrivateReport(action.Executor.Owner.Id,
-                                "Background investigation concluded: Employee verified as LOYAL to the Corporation.",
-                                "Проверка безопасности завершена: Сотрудник проверен, ЛОЯЛЕН Корпорации.");
+                            AddPrivateReport(action.Executor.Owner.Id, "LogInvestigationLoyal");
                         }
                         else
                         {
-                            AddPrivateReport(action.Executor.Owner.Id,
-                                "Background investigation concluded: Employee verified as DANGEROUS / Disloyal.",
-                                "Проверка безопасности завершена: Сотрудник ОПАСЕН / Неблагонадёжен.");
+                            AddPrivateReport(action.Executor.Owner.Id, "LogInvestigationDangerous");
                         }
                     }
                 }
@@ -254,13 +247,9 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     if(action.Executor.Owner != null)
                     {
-                        var(rEn, rRu) = ResolveRoleName(action);
-                        string targetName = action.Target.Owner?.ToString() ?? "Colleague";
-                        // Postponed report!
-                        AddPrivateReport(action.Executor.Owner.Id,
-                            $"[Audit Report #{currentDay}] Investigation concluded: Employee {targetName} confirmed as: {rEn}.",
-                            $"[Аудиторское Заключение #{currentDay}] Проверка завершена: Должность сотрудника {targetName}: {rRu}.",
-                            isPostponed: true);
+                        RoleInfoContent? role = ResolveRole(action);
+                        string targetName = action.Target.Owner?.ToString() ?? ParanoiaMessages.GetCurrent("TargetEmployee");
+                        AddPrivateRoleReport(action.Executor.Owner.Id, "LogAuditReport", targetName, role?.RoleKey ?? "CLERK", true, currentDay);
                     }
                 }
             }
@@ -272,9 +261,7 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     if(action.Executor.Owner != null)
                     {
-                        AddPrivateReport(action.Executor.Owner.Id,
-                            "Your dismissal dossier was rejected by legal counsel due to a golden parachute clause.",
-                            "Подготовленный компромат на увольнение был отклонен юристами из-за 'золотого парашюта'.");
+                        AddPrivateReport(action.Executor.Owner.Id, "LogDismissalRejected");
                     }
                 }
                 else if(action.Executor == action.Target)
@@ -282,63 +269,40 @@ namespace WebServer.Model.ParanoiaCorp
                     bool swapped = logs.Any(l => l.Action == ActionType.SWAP && l.Target == action.Executor);
                     if(swapped)
                     {
-                        AddPublicNews(
-                            "Severe IT confusion in task tickets. An employee accidentally filed for their own termination!",
-                            "Сбой в корпоративной системе задач. Сотрудник по ошибке уволил сам себя из-за путаницы в тикетах!",
-                            "INCIDENT");
+                        AddPublicNews("LogSelfDismissalIncident", "INCIDENT");
                     }
                     else
                     {
                         if(action.Target.Owner != null)
                         {
-                            AddPrivateReport(action.Target.Owner.Id,
-                                "You reached your breaking point with workplace stress and submitted your immediate resignation.",
-                                "Вы не выдержали корпоративного давления и написали заявление об уходе по собственному желанию.");
+                            AddPrivateReport(action.Target.Owner.Id, "LogResignationPrivate");
                         }
-                        AddPublicNews(
-                            "A farewell memo was posted in the company chat. A colleague cracked under pressure and resigned overnight.",
-                            "Утром в общем чате появилось прощальное письмо. Один из коллег не выдержал стресса и уволился ночью.",
-                            "RESIGNATION");
+                        AddPublicNews("LogResignationPublic", "RESIGNATION");
                     }
                 }
                 else if(action.Executor is MasterOfCompromisingRole)
                 {
                     if(action.Target.Owner != null)
                     {
-                        AddPrivateReport(action.Target.Owner.Id,
-                            "You discover that your email was compromised and private conversations forwarded to the Director. You have been placed on the dismissal shortlist.",
-                            "Утром вы обнаружили, что ваша почта взломана, а переписка передана Директору. Вы внесены в шорт-лист на увольнение.");
+                        AddPrivateReport(action.Target.Owner.Id, "LogCompromisedEmail");
                     }
-                    AddPublicNews(
-                        "Dark rumors circulate the watercooler. An employee will soon be called into the Director's office for misconduct.",
-                        "По офису ползут мрачные слухи. Скоро кого-то вызовут на ковёр к Генеральному Директору за грубые нарушения.",
-                        "DISMISSAL_THREAT");
+                    AddPublicNews("LogSyndicateDismissalThreat", "DISMISSAL_THREAT");
                 }
                 else if(action.Executor is AnticrisisManagerRole)
                 {
                     if(action.Target.Owner != null)
                     {
-                        AddPrivateReport(action.Target.Owner.Id,
-                            "Notice from Anticrisis Management: 'Your role does not fit the new restructuring paradigm.' You are nominated for dismissal.",
-                            "Уведомление от антикризисного управления: 'Ваша позиция не вписывается в новую парадигму'. Вы в списке на увольнение.");
+                        AddPrivateReport(action.Target.Owner.Id, "LogAnticrisisTarget");
                     }
-                    AddPublicNews(
-                        "Management published an aggressive staff optimization memorandum. Downsizing has commenced.",
-                        "Руководство выпустило меморандум об оптимизации кадров. Корпоративные сокращения начались.",
-                        "DISMISSAL_THREAT");
+                    AddPublicNews("LogAnticrisisPublic", "DISMISSAL_THREAT");
                 }
                 else if(action.Executor is RaiderRole)
                 {
                     if(action.Target.Owner != null)
                     {
-                        AddPrivateReport(action.Target.Owner.Id,
-                            "Hostile raid attempt detected: Your performance KPIs were falsified in the registry. You are listed for termination.",
-                            "Рейдерская атака: ваши KPI в системе были сфальсифицированы. Вы выставлены на увольнение.");
+                        AddPrivateReport(action.Target.Owner.Id, "LogRaiderTarget");
                     }
-                    AddPublicNews(
-                        "Whispers of an aggressive hostile restructuring echo down executive hallways.",
-                        "По коридорам разносятся слухи о готовящемся недружественном поглощении и чистке кадров.",
-                        "DISMISSAL_THREAT");
+                    AddPublicNews("LogRaiderPublic", "DISMISSAL_THREAT");
                 }
             }
 
@@ -349,15 +313,11 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     if(action.Executor.Owner != null)
                     {
-                        AddPrivateReport(action.Executor.Owner.Id,
-                            "You sanitized the employee's dossier and purged questionable logs before the Director could inspect them.",
-                            "Вы подчистили личное дело сотрудника и уничтожили сомнительные логи до передачи Директору.");
+                        AddPrivateReport(action.Executor.Owner.Id, "LogProtectionExecutor");
                     }
                     if(action.Target.Owner != null)
                     {
-                        AddPrivateReport(action.Target.Owner.Id,
-                            "Colleagues attempted to build a dismissal case against you, but HR expunged the record in time.",
-                            "Против вас пытались состряпать компромат на увольнение, но кадровая служба вовремя всё удалила.");
+                        AddPrivateReport(action.Target.Owner.Id, "LogProtectionTarget");
                     }
                 }
             }
@@ -369,9 +329,7 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     if(action.Target.Owner != null)
                     {
-                        AddPrivateReport(action.Target.Owner.Id,
-                            "You were dismissed, but immediately signed an off-the-books B2B contractor agreement. You are back as an Outsourcer.",
-                            "Вас уволили, но вы тут же подписали серый B2B-контракт. Вы вернулись в строй в качестве Аутсорсера.");
+                        AddPrivateReport(action.Target.Owner.Id, "LogResurrectionTarget");
 
                         Player? player = engine.Players.FirstOrDefault(p => p.Id == action.Target.Owner.Id);
                         if(player != null)
@@ -381,19 +339,13 @@ namespace WebServer.Model.ParanoiaCorp
                             player.Role.IsAlive = true;
                         }
                     }
-                    AddPublicNews(
-                        "A familiar departed name has unexpectedly resurfaced on the external vendor subcontractor roster.",
-                        "Знакомая фамилия уволенного сотрудника неожиданно появилась в реестре внешних подрядчиков компании.",
-                        "RETURN");
+                    AddPublicNews("LogResurrectionPublic", "RETURN");
                 }
             }
 
             if(result.PublicNews.Count == 0)
             {
-                AddPublicNews(
-                    "The night shift concluded routinely. No corporate incidents recorded on the morning ledger.",
-                    "Ночная смена завершилась без происшествий. В утренней сводке нарушений не зафиксировано.",
-                    "ROUTINE");
+                AddPublicNews("LogRoutine", "ROUTINE");
             }
 
             return result;

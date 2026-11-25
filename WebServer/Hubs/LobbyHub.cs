@@ -5,6 +5,7 @@ using WebServer.Model.ParanoiaCorp;
 using WebServer.Model.Room;
 using WebServer.Model.User;
 using WebServer.Services;
+using WebServer.Resources;
 using WebServer.Shared.HubObjects;
 using ParanoiaRoleSignature = WebServer.Shared.ParanoiaCorp.GameObjects.RoleSignature;
 
@@ -46,7 +47,7 @@ namespace WebServer.Hubs
             UserDTO user = UnboxClaims();
             if(roomRepository.GetRoom(roomId) == null)
             {
-                throw new HubException("This room is not open. Wait for the host to open it.");
+                throw new HubException(ParanoiaMessages.GetCurrent("HubRoomClosed"));
             }
             string groupName = LobbyHubConstants.MapGroupName(roomId);
             await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
@@ -74,7 +75,7 @@ namespace WebServer.Hubs
             if(paranoiaGameRepository.HasGame(roomId))
             {
                 // Leaving mid-game would block everybody's confirmations; the host ends the game instead.
-                throw new HubException("The game is in progress. Only the host can end it.");
+                throw new HubException(ParanoiaMessages.GetCurrent("HubGameInProgress"));
             }
 
             WaitRoomDomain? room = roomRepository.GetRoom(roomId);
@@ -109,7 +110,7 @@ namespace WebServer.Hubs
         {
             if(!IsRoomHost(roomId, UnboxClaims()))
             {
-                throw new HubException("Only the host may configure roles.");
+                throw new HubException(ParanoiaMessages.GetCurrent("HubHostConfigureRolesOnly"));
             }
             if(Enum.TryParse<ParanoiaRoleSignature>(role, true, out var roleSig))
             {
@@ -123,7 +124,7 @@ namespace WebServer.Hubs
         {
             if(!IsRoomHost(roomId, UnboxClaims()))
             {
-                throw new HubException("Only the host may configure roles.");
+                throw new HubException(ParanoiaMessages.GetCurrent("HubHostConfigureRolesOnly"));
             }
             roomRepository.ClearParanoiaRoles(roomId);
             string groupName = LobbyHubConstants.MapGroupName(roomId);

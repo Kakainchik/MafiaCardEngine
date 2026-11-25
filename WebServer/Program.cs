@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.Tokens;
@@ -10,6 +11,7 @@ using WebServer.Model;
 using WebServer.Model.ParanoiaCorp;
 using WebServer.Model.Room;
 using WebServer.Model.User;
+using WebServer.Resources;
 using WebServer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -151,6 +153,14 @@ builder.Services.AddTransient<IParanoiaLobbyService, ParanoiaLobbyService>();
 
 var app = builder.Build();
 
+RequestLocalizationOptions localizationOptions = new RequestLocalizationOptions()
+    .SetDefaultCulture(ParanoiaMessages.DefaultCultureName)
+    .AddSupportedCultures(ParanoiaMessages.SupportedCultures.ToArray())
+    .AddSupportedUICultures(ParanoiaMessages.SupportedCultures.ToArray());
+localizationOptions.FallBackToParentCultures = false;
+localizationOptions.FallBackToParentUICultures = false;
+localizationOptions.RequestCultureProviders.Insert(0, new AcceptLanguageHeaderRequestCultureProvider());
+
 // One-time DB schema initialisation(was previously done in every AuthContext constructor)
 using(IServiceScope scope = app.Services.CreateScope())
 {
@@ -158,6 +168,7 @@ using(IServiceScope scope = app.Services.CreateScope())
 }
 
 app.UseForwardedHeaders();
+app.UseRequestLocalization(localizationOptions);
 app.UseExceptionHandler();
 app.UseRouting();
 

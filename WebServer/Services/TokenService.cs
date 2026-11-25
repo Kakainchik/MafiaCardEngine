@@ -1,13 +1,11 @@
 ﻿using WebServer.Helpers;
 using WebServer.Model.User;
+using WebServer.Resources;
 
 namespace WebServer.Services
 {
     public class TokenService : ITokenService
     {
-        private const string CREDENTIALS_ERROR = "Username or password is incorrect.";
-        private const string INVALID_TOKEN = "Invalid token.";
-
         private readonly IJwtService jwtService;
         private readonly IUserRepository userRepository;
         private readonly ITokenRepository tokenRepository;
@@ -25,7 +23,7 @@ namespace WebServer.Services
 
             if(user == null || !PasswordHasher.ValidatePassword(dto.Password, user.Hash))
             {
-                throw new BadHttpRequestException(CREDENTIALS_ERROR, StatusCodes.Status400BadRequest);
+                throw new BadHttpRequestException(ParanoiaMessages.GetCurrent("InvalidCredentials"), StatusCodes.Status400BadRequest);
             }
 
             RefreshTokenDTO refreshToken = await jwtService.GenerateRefreshToken();
@@ -151,6 +149,7 @@ namespace WebServer.Services
             return newRefreshToken;
         }
 
-        private void ThrowInvalidToken() => throw new BadHttpRequestException(INVALID_TOKEN, StatusCodes.Status400BadRequest);
+        private void ThrowInvalidToken() => throw new BadHttpRequestException(
+            ParanoiaMessages.GetCurrent("InvalidRefreshToken"), StatusCodes.Status400BadRequest);
     }
 }

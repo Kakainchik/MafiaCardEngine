@@ -8,6 +8,7 @@ using GameLogic.ParanoiaCorp.Extensions;
 using GameLogic.ParanoiaCorp.Roles;
 using Microsoft.AspNetCore.SignalR;
 using System.Collections.Concurrent;
+using System.Globalization;
 using WebServer.Hubs;
 using WebServer.Model.Game;
 using WebServer.Model.Room;
@@ -20,7 +21,6 @@ using WebServer.Resources;
 using Team = GameLogic.ParanoiaCorp.Attributes.Team;
 using ChatScope = GameLogic.ParanoiaCorp.Attributes.ChatScope;
 using ChatScopeAttribute = GameLogic.ParanoiaCorp.Attributes.ChatScopeAttribute;
-using ActionLog = GameLogic.Cycles.Night.ActionLog;
 
 
 namespace WebServer.Model.ParanoiaCorp
@@ -34,9 +34,9 @@ namespace WebServer.Model.ParanoiaCorp
         private readonly ConcurrentDictionary<ulong, ulong[]> pendingOvertimeSelections = new();
         private readonly ConcurrentDictionary<ulong, bool> overtimeReadyStatus = new();
         private readonly ConcurrentDictionary<ulong, bool> introReadyStatus = new();
-        private readonly ConcurrentDictionary<ulong, List<ReportItemDTO>> playerPrivateReports = new();
-        private readonly ConcurrentDictionary<ulong, List<ReportItemDTO>> playerPostponedReports = new();
-        private readonly List<NewsItemDTO> currentMorningNews = new();
+        private readonly ConcurrentDictionary<ulong, List<LocalizedReportContent>> playerPrivateReports = new();
+        private readonly ConcurrentDictionary<ulong, List<LocalizedReportContent>> playerPostponedReports = new();
+        private readonly List<LocalizedNewsContent> currentMorningNews = new();
         private readonly List<ParanoiaChatMessageDTO> chatMessages = new();
 
         private ulong? directorSelectedCandidate;
@@ -66,10 +66,9 @@ namespace WebServer.Model.ParanoiaCorp
             initialCycle.Engine = Engine;
 
             // Welcome announcement
-            currentMorningNews.Add(new NewsItemDTO
+            currentMorningNews.Add(new LocalizedNewsContent
             {
-                MessageEn = "Special administrative convening. All personnel must review their contracts and sign attendance.",
-                MessageRu = "Специальное административное собрание. Все сотрудники обязаны ознакомиться с контрактами и подтвердить явку.",
+                Messages = ParanoiaMessages.GetForSupportedCultures("NewsWelcome"),
                 Timestamp = DateTime.UtcNow.ToString("HH:mm:ss"),
                 Category = "CONVENING"
             });
@@ -81,24 +80,23 @@ namespace WebServer.Model.ParanoiaCorp
         {
             lock(syncRoot)
             {
+                CultureInfo culture = ParanoiaMessages.GetSupportedCulture(CultureInfo.CurrentUICulture.Name);
                 PlayerDomain? domain = Players.FirstOrDefault(p => p.Id == userId);
                 if(domain == null)
                 {
-                    throw new ArgumentException($"Player {userId} not found in room {RoomId}.");
+                    throw new ArgumentException(ParanoiaMessages.GetCurrent("PlayerNotFoundInRoom", userId, RoomId));
                 }
 
                 Player player = domain.GameRepresentation;
                 RoleSignature sig = player.Role.IntoSignature();
-                RoleInfoDTO roleInfo = ParanoiaRoleCatalogue.GetRoleInfo(sig) ?? new RoleInfoDTO
+                RoleInfoContent roleInfo = ParanoiaRoleCatalogue.GetRoleInfo(sig) ?? new RoleInfoContent
                 {
-                    NameEn = player.Role.GetType().Name,
-                    NameRu = player.Role.GetType().Name,
-                    TeamName = "Corporation",
-                    TeamNameRu = "Корпорация",
+                    RoleKey = sig.ToString(),
+                    Team = 0,
                     FactionColor = "#0d9488"
                 };
 
-                var view = new ParanoiaPlayerViewDTO
+                ParanoiaPlayerViewDTO view = new ParanoiaPlayerViewDTO
                 {
                     RoomId = RoomId,
                     IsRoomHost = waitRoomRepository?.GetRoom(RoomId)?.Host.Id == userId,
@@ -110,20 +108,15 @@ namespace WebServer.Model.ParanoiaCorp
                         IsAlive = player.IsAlive,
                         RoleSignature =(byte)sig,
                         RoleKey = sig.ToString(),
-                        RoleNameEn = roleInfo.NameEn,
-                        RoleNameRu = roleInfo.NameRu,
-                        Faction = roleInfo.TeamName,
-                        FactionRu = roleInfo.TeamNameRu,
+                        RoleName = ParanoiaMessages.GetRoleContent(roleInfo.RoleKey, "Name", culture),
+                        Faction = ParanoiaMessages.GetTeamName(roleInfo.Team, culture),
                         FactionColor = roleInfo.FactionColor,
                         PortraitKey = sig.ToString(),
-                        AbilityEn = roleInfo.AbilityEn,
-                        AbilityRu = roleInfo.AbilityRu,
-                        DescriptionEn = roleInfo.DescriptionEn,
-                        DescriptionRu = roleInfo.DescriptionRu,
+                        Ability = ParanoiaMessages.GetRoleContent(roleInfo.RoleKey, "Ability", culture),
+                        Description = ParanoiaMessages.GetRoleContent(roleInfo.RoleKey, "Description", culture),
                         IsGeneralDirector = player.Role is GeneralDirectorRole,
                         VetoCount = Engine.GeneralDirector.VetoCount
                     },
-                    // The pool of roles chosen for this game(public info, same as in the lobby). Says nothing about who holds what.
                     RolesInGame = Players.Select(x => x.GameRepresentation.Role.IntoSignature().ToString()).Distinct().ToList()
                 };
 
@@ -131,13 +124,11 @@ namespace WebServer.Model.ParanoiaCorp
                 if(player.Role is AnticrisisManagerRole acm)
                 {
                     // Items is the real counter stored in the engine(GameEngine sets it, TokenFire decrements it)
-                    view.Self.UsageLimitsEn = $"Critical Memos remaining: {acm.Items}";
-                    view.Self.UsageLimitsRu = $"Осталось служебных записок: {acm.Items}";
+                    view.Self.UsageLimits = ParanoiaMessages.GetCurrent("UsageCriticalMemos", acm.Items);
                 }
                 else if(player.Role is GeneralDirectorRole gd)
                 {
-                    view.Self.UsageLimitsEn = $"Veto Powers remaining: {gd.VetoCount}";
-                    view.Self.UsageLimitsRu = $"Осталось прав вето: {gd.VetoCount}";
+                    view.Self.UsageLimits = ParanoiaMessages.GetCurrent("UsageVetoPowers", gd.VetoCount);
                 }
 
                 // Ready progress: only the numbers, never who is ready
@@ -167,15 +158,13 @@ namespace WebServer.Model.ParanoiaCorp
                     bool showRole = isSelf || isGd || isGameOver || isDismissedInEvening ||(!rep.IsAlive && Engine.CurrentCycle is not IntroductoryDayCycle);
 
                     RoleSignature pSig = rep.Role.IntoSignature();
-                    RoleInfoDTO? pInfo = ParanoiaRoleCatalogue.GetRoleInfo(pSig);
+                    RoleInfoContent? pInfo = ParanoiaRoleCatalogue.GetRoleInfo(pSig);
 
-                    string statusEn = rep.IsAlive ? ParanoiaMessages.Get("StatusActive", false) : ParanoiaMessages.Get("StatusDismissed", false);
-                    string statusRu = rep.IsAlive ? ParanoiaMessages.Get("StatusActive", true) : ParanoiaMessages.Get("StatusDismissed", true);
+                    string status = rep.IsAlive ? ParanoiaMessages.GetCurrent("StatusActive") : ParanoiaMessages.GetCurrent("StatusDismissed");
 
                     if(Engine.CurrentCycle is DirectorBoardCycle dbc && dbc.CandidatesForFiring.Any(c => c.Id == rep.Id))
                     {
-                        statusEn = ParanoiaMessages.Get("StatusShortlisted", false);
-                        statusRu = ParanoiaMessages.Get("StatusShortlisted", true);
+                        status = ParanoiaMessages.GetCurrent("StatusShortlisted");
                     }
 
                     view.Roster.Add(new PlayerRosterDTO
@@ -186,13 +175,10 @@ namespace WebServer.Model.ParanoiaCorp
                         IsReady = isSelf && GetPlayerReadyStatus(rep.Id), // others' readiness is hidden
                         IsHost = false,
                         RevealedRoleKey = showRole ? pSig.ToString() : null,
-                        RevealedRoleNameEn = showRole ? pInfo?.NameEn : null,
-                        RevealedRoleNameRu = showRole ? pInfo?.NameRu : null,
-                        RevealedFaction = showRole ? pInfo?.TeamName : null,
-                        RevealedFactionRu = showRole ? pInfo?.TeamNameRu : null,
+                        RevealedRoleName = showRole && pInfo != null ? ParanoiaMessages.GetRoleContent(pInfo.RoleKey, "Name", culture) : null,
+                        RevealedFaction = showRole && pInfo != null ? ParanoiaMessages.GetTeamName(pInfo.Team, culture) : null,
                         RevealedFactionColor = showRole ? pInfo?.FactionColor : null,
-                        StatusEn = statusEn,
-                        StatusRu = statusRu
+                        Status = status
                     });
                 }
 
@@ -202,70 +188,49 @@ namespace WebServer.Model.ParanoiaCorp
                 if(cycle is IntroductoryDayCycle)
                 {
                     view.Phase = "Intro";
-                    view.PhaseTitleEn = "Introductory Shift";
-                    view.PhaseTitleRu = "Вводный Инструктаж";
-                    view.DirectiveEn = introReadyStatus.TryGetValue(userId, out bool r) && r
-                        ? "Employment contract acknowledged. Waiting for all colleagues to confirm attendance."
-                        : "Review your confidential personnel dossier and sign attendance.";
-                    view.DirectiveRu = introReadyStatus.TryGetValue(userId, out bool r2) && r2
-                        ? "Трудовой договор подтверждён. Ожидание подтверждения явки всеми коллегами."
-                        : "Ознакомьтесь с секретным досье и подтвердите явку на смену.";
+                    view.PhaseTitle = ParanoiaMessages.GetCurrent("PhaseIntroTitle");
+                    view.Directive = ParanoiaMessages.GetCurrent(introReadyStatus.TryGetValue(userId, out bool r) && r
+                        ? "IntroReadyDirective"
+                        : "IntroWaitingDirective");
                 }
                 else if(cycle is OvertimeCycle overtimeCycle)
                 {
                     view.Phase = "Overtime";
-                    view.PhaseTitleEn = "Overtime Shift";
-                    view.PhaseTitleRu = "Сверхурочная Смена";
+                    view.PhaseTitle = ParanoiaMessages.GetCurrent("PhaseOvertimeTitle");
 
                     bool ready = overtimeReadyStatus.TryGetValue(userId, out bool ovrReady) && ovrReady;
                     bool submitted = pendingOvertimeSelections.ContainsKey(userId);
 
                     if(player.IsAlive)
                     {
-                        view.DirectiveEn = ready
-                            ? "Overtime report submitted. Waiting for colleagues to finish their tasks."
-                            :(submitted ? "Action recorded. Review choices and confirm your readiness." : "Perform confidential overtime duty or skip shift.");
-                        view.DirectiveRu = ready
-                            ? "Сверхурочный отчёт отправлен. Ожидание завершения задач коллегами."
-                            :(submitted ? "Действие записано. Проверьте выбор и подтвердите готовность." : "Выполните секретную сверхурочную задачу или пропустите смену.");
+                        view.Directive = ParanoiaMessages.GetCurrent(ready
+                            ? "OvertimeReadyDirective"
+                            :(submitted ? "OvertimeSubmittedDirective" : "OvertimeActionDirective"));
 
                         view.OvertimeAction = BuildOvertimeActionDTO(player, ready, submitted);
                     }
                     else
                     {
-                        view.DirectiveEn = "You have been dismissed from service. You may communicate in the Club of Former Colleagues.";
-                        view.DirectiveRu = "Вы уволены из штата компании. Вы можете общаться в Клубе Бывших Коллег.";
+                        view.Directive = ParanoiaMessages.GetCurrent("OvertimeDismissedDirective");
                     }
                 }
                 else if(cycle is MorningCycle morningCycle)
                 {
                     view.Phase = "Morning";
-                    view.PhaseTitleEn = "Morning Brief";
-                    view.PhaseTitleRu = "Утренняя Летучка";
+                    view.PhaseTitle = ParanoiaMessages.GetCurrent("PhaseMorningTitle");
 
                     bool isDirector = player.Role is GeneralDirectorRole;
-                    view.DirectiveEn = isDirector
-                        ? "You are the General Director. Review overnight incident reports and convene the Board Meeting."
-                        : "Review overnight incidents and personnel reports. Waiting for the General Director to convene the Board Meeting.";
-                    view.DirectiveRu = isDirector
-                        ? "Вы — Генеральный Директор. Изучите сводки за ночь и откройте заседание Совета Директоров."
-                        : "Изучите сводки происшествий за ночь. Ожидание созыва заседания Генеральным Директором.";
+                    view.Directive = ParanoiaMessages.GetCurrent(isDirector ? "MorningDirectorDirective" : "MorningPlayerDirective");
                 }
                 else if(cycle is DirectorBoardCycle boardCycle)
                 {
                     view.Phase = "BoardMeeting";
-                    view.PhaseTitleEn = ParanoiaMessages.Get("BoardPhaseTitle", false);
-                    view.PhaseTitleRu = ParanoiaMessages.Get("BoardPhaseTitle", true);
+                    view.PhaseTitle = ParanoiaMessages.GetCurrent("BoardPhaseTitle");
 
                     bool isDirector = player.Role is GeneralDirectorRole;
                     List<Player> candidates = boardCycle.CandidatesForFiring.ToList();
 
-                    view.DirectiveEn = isDirector
-                        ? ParanoiaMessages.Get("BoardDirectiveDirector", false)
-                        : ParanoiaMessages.Get("BoardDirectivePlayer", false);
-                    view.DirectiveRu = isDirector
-                        ? ParanoiaMessages.Get("BoardDirectiveDirector", true)
-                        : ParanoiaMessages.Get("BoardDirectivePlayer", true);
+                    view.Directive = ParanoiaMessages.GetCurrent(isDirector ? "BoardDirectiveDirector" : "BoardDirectivePlayer");
 
                     view.BoardMeeting = new BoardMeetingDTO
                     {
@@ -280,7 +245,7 @@ namespace WebServer.Model.ParanoiaCorp
                             return new TargetOptionDTO
                             {
                                 Id = c.Id,
-                                Name = pDomain?.Nickname ?? $"Employee #{c.Id}"
+                                Name = pDomain?.Nickname ?? ParanoiaMessages.GetCurrent("EmployeeFallback", c.Id)
                             };
                         }).ToList()
                     };
@@ -288,32 +253,24 @@ namespace WebServer.Model.ParanoiaCorp
                 else if(cycle is EveningCycle eveningCycle)
                 {
                     view.Phase = "Evening";
-                    view.PhaseTitleEn = "Evening Adjournment";
-                    view.PhaseTitleRu = "Вечернее Подведение Итогов";
+                    view.PhaseTitle = ParanoiaMessages.GetCurrent("PhaseEveningTitle");
 
                     Player elected = eveningCycle.Elected;
                     PlayerDomain? elDomain = Players.FirstOrDefault(p => p.Id == elected.Id);
                     RoleSignature elSig = elected.Role.IntoSignature();
-                    RoleInfoDTO? elInfo = ParanoiaRoleCatalogue.GetRoleInfo(elSig);
+                    RoleInfoContent? elInfo = ParanoiaRoleCatalogue.GetRoleInfo(elSig);
 
                     bool canConfirm =(player.Role is GeneralDirectorRole) ||(player.Id == elected.Id);
 
-                    view.DirectiveEn = canConfirm
-                        ? "Dismissal execution ready. Sign the termination papers to conclude the workday."
-                        : "The General Director has ruled. Witness the dismissed employee's personnel revelation.";
-                    view.DirectiveRu = canConfirm
-                        ? "Приказ об увольнении готов. Подпишите документы для завершения рабочего дня."
-                        : "Решение принято. Ознакомьтесь с раскрытием должности уволенного сотрудника.";
+                    view.Directive = ParanoiaMessages.GetCurrent(canConfirm ? "EveningReadyDirective" : "EveningWaitingDirective");
 
                     view.Evening = new EveningDTO
                     {
                         DismissedEmployeeId = elected.Id,
-                        DismissedEmployeeName = elDomain?.Nickname ?? $"Employee #{elected.Id}",
+                        DismissedEmployeeName = elDomain?.Nickname ?? ParanoiaMessages.GetCurrent("EmployeeFallback", elected.Id),
                         DismissedRoleKey = elSig.ToString(),
-                        DismissedRoleNameEn = elInfo?.NameEn ?? "Employee",
-                        DismissedRoleNameRu = elInfo?.NameRu ?? "Сотрудник",
-                        DismissedFaction = elInfo?.TeamName ?? "Corporation",
-                        DismissedFactionRu = elInfo?.TeamNameRu ?? "Корпорация",
+                        DismissedRoleName = elInfo != null ? ParanoiaMessages.GetRoleContent(elInfo.RoleKey, "Name", culture) : ParanoiaMessages.GetCurrent("TargetEmployee"),
+                        DismissedFaction = elInfo != null ? ParanoiaMessages.GetTeamName(elInfo.Team, culture) : ParanoiaMessages.GetTeamName(0, culture),
                         DismissedFactionColor = elInfo?.FactionColor ?? "#0d9488",
                         CanConfirmDismissal = canConfirm
                     };
@@ -321,22 +278,19 @@ namespace WebServer.Model.ParanoiaCorp
                 else if(cycle is EndGameCycle endGameCycle)
                 {
                     view.Phase = "EndGame";
-                    view.PhaseTitleEn = "Personnel Audit";
-                    view.PhaseTitleRu = "Итоговый Аудит Штаб-Квартиры";
+                    view.PhaseTitle = ParanoiaMessages.GetCurrent("PhaseEndGameTitle");
 
                     Team? winner = endGameCycle.EndGameHistory.Winner;
-                    string winEn = winner.HasValue ? $"{winner.Value} VICTORY" : "CORPORATE DEADLOCK(DRAW)";
-                    string winRu = winner.HasValue ? $"ПОБЕДА ФРАКЦИИ: {winner.Value}" : "НИЧЬЯ / ВЗАИМНОЕ УНИЧТОЖЕНИЕ";
                     string winColor = winner.HasValue ? GetTeamColor(winner.Value) : "#9ca3af";
 
-                    view.DirectiveEn = "The corporate conflict has resolved. All dossiers and classified operations are revealed.";
-                    view.DirectiveRu = "Корпоративное противостояние завершено. Все личные дела и тайные операции раскрыты.";
+                    view.Directive = ParanoiaMessages.GetCurrent("EndGameDirective");
 
                     view.EndGame = new EndGameDTO
                     {
                         WinnerFaction = winner?.ToString(),
-                        WinnerTitleEn = winEn,
-                        WinnerTitleRu = winRu,
+                        WinnerTitle = winner.HasValue
+                            ? ParanoiaMessages.GetCurrent("WinnerTitle", winner.Value)
+                            : ParanoiaMessages.GetCurrent("DrawTitle"),
                         WinnerColor = winColor,
                         TurnHistory = endGameCycle.EndGameHistory.Rounds.Select(round =>
                         {
@@ -353,12 +307,12 @@ namespace WebServer.Model.ParanoiaCorp
                             var overtimeActions = round.OvertimeActions?
                                 .Select(action =>
                                 {
-                                    string executor = Players.FirstOrDefault(p => p.Id == action.Executor)?.Nickname ?? $"Employee #{action.Executor}";
+                                     string executor = Players.FirstOrDefault(p => p.Id == action.Executor)?.Nickname ?? ParanoiaMessages.GetCurrent("EmployeeFallback", action.Executor);
                                     var targets = action.Targets
                                         .Select(id => Players.FirstOrDefault(p => p.Id == id)?.Nickname)
                                         .Where(name => !string.IsNullOrWhiteSpace(name))
                                         .Select(name => name!);
-                                    string targetText = targets.Any() ? string.Join(", ", targets) : "no targets";
+                                     string targetText = targets.Any() ? string.Join(", ", targets) : ParanoiaMessages.GetCurrent("NoTargets");
                                     return $"{executor}: {targetText}";
                                 })
                                 .ToList() ?? new List<string>();
@@ -375,17 +329,15 @@ namespace WebServer.Model.ParanoiaCorp
                         PersonnelRegister = Players.Select(p =>
                         {
                             RoleSignature pSig = p.GameRepresentation.Role.IntoSignature();
-                            RoleInfoDTO? pInfo = ParanoiaRoleCatalogue.GetRoleInfo(pSig);
+                            RoleInfoContent? pInfo = ParanoiaRoleCatalogue.GetRoleInfo(pSig);
                             return new PersonnelRegisterItemDTO
                             {
                                 Id = p.Id,
                                 Username = p.Nickname,
                                 IsAlive = p.GameRepresentation.IsAlive,
                                 RoleKey = pSig.ToString(),
-                                RoleNameEn = pInfo?.NameEn ?? pSig.ToString(),
-                                RoleNameRu = pInfo?.NameRu ?? pSig.ToString(),
-                                Faction = pInfo?.TeamName ?? "Corporation",
-                                FactionRu = pInfo?.TeamNameRu ?? "Корпорация",
+                                RoleName = pInfo != null ? ParanoiaMessages.GetRoleContent(pInfo.RoleKey, "Name", culture) : pSig.ToString(),
+                                Faction = pInfo != null ? ParanoiaMessages.GetTeamName(pInfo.Team, culture) : ParanoiaMessages.GetTeamName(0, culture),
                                 FactionColor = pInfo?.FactionColor ?? "#0d9488"
                             };
                         }).ToList()
@@ -393,11 +345,27 @@ namespace WebServer.Model.ParanoiaCorp
                 }
 
                 // News & Reports
-                view.PublicNews = currentMorningNews.ToList();
+                view.PublicNews = currentMorningNews.Select(item => new NewsItemDTO
+                {
+                    Id = item.Id,
+                    Message = item.Messages.TryGetValue(culture.Name, out string? message)
+                        ? message
+                        : item.Messages.GetValueOrDefault(ParanoiaMessages.DefaultCultureName, string.Empty),
+                    Timestamp = item.Timestamp,
+                    Category = item.Category
+                }).ToList();
 
                 if(playerPrivateReports.TryGetValue(userId, out var reports))
                 {
-                    view.ConfidentialReports = reports.ToList();
+                    view.ConfidentialReports = reports.Select(item => new ReportItemDTO
+                    {
+                        Id = item.Id,
+                        Message = item.Messages.TryGetValue(culture.Name, out string? message)
+                            ? message
+                            : item.Messages.GetValueOrDefault(ParanoiaMessages.DefaultCultureName, string.Empty),
+                        Timestamp = item.Timestamp,
+                        IsPostponed = item.IsPostponed
+                    }).ToList();
                 }
 
                 // Available Chat Scopes
@@ -428,7 +396,7 @@ namespace WebServer.Model.ParanoiaCorp
         private OvertimeActionDTO BuildOvertimeActionDTO(Player player, bool isReady, bool isSubmitted)
         {
             RoleSignature sig = player.Role.IntoSignature();
-            RoleInfoDTO? info = ParanoiaRoleCatalogue.GetRoleInfo(sig);
+            RoleInfoContent? info = ParanoiaRoleCatalogue.GetRoleInfo(sig);
             ExecutorAttribute execAttr = sig.GetExecutorAttribute();
 
             var dto = new OvertimeActionDTO
@@ -454,7 +422,7 @@ namespace WebServer.Model.ParanoiaCorp
                 .Select(p => new TargetOptionDTO
                 {
                     Id = p.Id,
-                    Name = Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname ?? $"Employee #{p.Id}"
+                    Name = Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname ?? ParanoiaMessages.GetCurrent("EmployeeFallback", p.Id)
                 })
                 .ToList();
 
@@ -462,7 +430,7 @@ namespace WebServer.Model.ParanoiaCorp
                 .Select(p => new TargetOptionDTO
                 {
                     Id = p.Id,
-                    Name =(p.Id == player.Id) ? $"{Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname}(Self)" :(Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname ?? $"Employee #{p.Id}")
+                    Name =(p.Id == player.Id) ? $"{Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname}{ParanoiaMessages.GetCurrent("SelfTargetSuffix")}" :(Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname ?? ParanoiaMessages.GetCurrent("EmployeeFallback", p.Id))
                 })
                 .ToList();
 
@@ -472,36 +440,21 @@ namespace WebServer.Model.ParanoiaCorp
                     dto.CanAct = false;
                     break;
                 case ExecutorType.TARGET:
-                    dto.Target1LabelEn = sig switch
+                    dto.Target1Label = ParanoiaMessages.GetCurrent(sig switch
                     {
-                        RoleSignature.SECURITY_SPECIALIST => "Colleague to investigate for loyalty",
-                        RoleSignature.AUDITOR => "Colleague for financial forensic audit",
-                        RoleSignature.HR_MANAGER => "Colleague's personnel file to protect",
-                        RoleSignature.SYSTEM_ADMINISTRATOR => "Colleague to block from terminal access",
-                        RoleSignature.ANTICRISIS_MANAGER => "Colleague to target with Incompetence Memo",
-                        RoleSignature.SPY => "Colleague to infiltrate and uncover exact role",
-                        RoleSignature.HACKER => "Colleague to lock out of system",
-                        RoleSignature.SHADOW_DIRECTOR => "Colleague to recruit into the Syndicate",
-                        RoleSignature.STARUP_FOUNDER => "Colleague to poach into the Startup",
-                        RoleSignature.RAIDER => "Colleague to target for hostile dismissal",
-                        RoleSignature.OUTSOURCER => "Active colleague to offer an outsourcing contract(joins you if dismissed tonight)",
-                        _ => "Target employee"
-                    };
-                    dto.Target1LabelRu = sig switch
-                    {
-                        RoleSignature.SECURITY_SPECIALIST => "Сотрудник для проверки на благонадёжность",
-                        RoleSignature.AUDITOR => "Сотрудник для финансового аудита",
-                        RoleSignature.HR_MANAGER => "Сотрудник, чьё дело нужно защитить",
-                        RoleSignature.SYSTEM_ADMINISTRATOR => "Сотрудник для блокировки терминала",
-                        RoleSignature.ANTICRISIS_MANAGER => "Сотрудник для докладной на увольнение",
-                        RoleSignature.SPY => "Сотрудник для выяснения точной должности",
-                        RoleSignature.HACKER => "Сотрудник для взлома и блокировки",
-                        RoleSignature.SHADOW_DIRECTOR => "Сотрудник для вербовки в Синдикат",
-                        RoleSignature.STARUP_FOUNDER => "Сотрудник для переманивания в Стартап",
-                        RoleSignature.RAIDER => "Сотрудник для рейдерского увольнения",
-                        RoleSignature.OUTSOURCER => "Действующий сотрудник для аутсорс-контракта(перейдёт к вам, если его уволят этой ночью)",
-                        _ => "Сотрудник-цель"
-                    };
+                        RoleSignature.SECURITY_SPECIALIST => "TargetSecuritySpecialist",
+                        RoleSignature.AUDITOR => "TargetAuditor",
+                        RoleSignature.HR_MANAGER => "TargetHrManager",
+                        RoleSignature.SYSTEM_ADMINISTRATOR => "TargetSystemAdministrator",
+                        RoleSignature.ANTICRISIS_MANAGER => "TargetAnticrisisManager",
+                        RoleSignature.SPY => "TargetSpy",
+                        RoleSignature.HACKER => "TargetHacker",
+                        RoleSignature.SHADOW_DIRECTOR => "TargetShadowDirector",
+                        RoleSignature.STARUP_FOUNDER => "TargetStartupFounder",
+                        RoleSignature.RAIDER => "TargetRaider",
+                        RoleSignature.OUTSOURCER => "TargetOutsourcer",
+                        _ => "TargetEmployee"
+                    });
 
                     if(sig == RoleSignature.OUTSOURCER)
                     {
@@ -524,19 +477,15 @@ namespace WebServer.Model.ParanoiaCorp
                     break;
                 case ExecutorType.TARGET_TARGET:
                     // Scrum Master
-                    dto.Target1LabelEn = "First colleague to swap";
-                    dto.Target1LabelRu = "Первый сотрудник для перестановки";
-                    dto.Target2LabelEn = "Second colleague to swap";
-                    dto.Target2LabelRu = "Второй сотрудник для перестановки";
+                    dto.Target1Label = ParanoiaMessages.GetCurrent("TargetFirstColleague");
+                    dto.Target2Label = ParanoiaMessages.GetCurrent("TargetSecondColleague");
                     dto.EligibleTargets1 = aliveColleagues;
                     dto.EligibleTargets2 = aliveColleagues;
                     break;
                 case ExecutorType.TARGET_ANYTARGET:
                     // Master of Compromising / Political Strategist
-                    dto.Target1LabelEn = "Employee to control";
-                    dto.Target1LabelRu = "Сотрудник для перехвата управления";
-                    dto.Target2LabelEn = "New target";
-                    dto.Target2LabelRu = "Новая цель воздействия";
+                    dto.Target1Label = ParanoiaMessages.GetCurrent("TargetControlEmployee");
+                    dto.Target2Label = ParanoiaMessages.GetCurrent("TargetNewTarget");
                     dto.EligibleTargets1 = aliveColleagues;
                     dto.EligibleTargets2 = allAlive;
                     break;
@@ -558,10 +507,8 @@ namespace WebServer.Model.ParanoiaCorp
             scopes.Add(new ChatScopeInfoDTO
             {
                 Scope = "PUBLIC",
-                LabelEn = ParanoiaMessages.Get("ChatBoardroomLabel", false),
-                LabelRu = ParanoiaMessages.Get("ChatBoardroomLabel", true),
-                AudienceBadgeEn = "ALL EMPLOYEES",
-                AudienceBadgeRu = "ОБЩЕЕ СОБРАНИЕ",
+                Label = ParanoiaMessages.GetCurrent("ChatBoardroomLabel"),
+                AudienceBadge = ParanoiaMessages.GetCurrent("AudiencePublic"),
                 CanWrite = publicCanWrite,
                 Color = "#475569"
             });
@@ -572,10 +519,8 @@ namespace WebServer.Model.ParanoiaCorp
                 scopes.Add(new ChatScopeInfoDTO
                 {
                     Scope = "SYNDICATE",
-                    LabelEn = ParanoiaMessages.Get("ChatSyndicateLabel", false),
-                    LabelRu = ParanoiaMessages.Get("ChatSyndicateLabel", true),
-                    AudienceBadgeEn = "SYNDICATE ONLY(RESTRICTED)",
-                    AudienceBadgeRu = "ТОЛЬКО СИНДИКАТ(СОВ. СЕКРЕТНО)",
+                    Label = ParanoiaMessages.GetCurrent("ChatSyndicateLabel"),
+                    AudienceBadge = ParanoiaMessages.GetCurrent("AudienceSyndicate"),
                     CanWrite = isAlive && isOvertime,
                     Color = "#b91c1c"
                 });
@@ -587,10 +532,8 @@ namespace WebServer.Model.ParanoiaCorp
                 scopes.Add(new ChatScopeInfoDTO
                 {
                     Scope = "SHAREHOLDER",
-                    LabelEn = ParanoiaMessages.Get("ChatShareholderLabel", false),
-                    LabelRu = ParanoiaMessages.Get("ChatShareholderLabel", true),
-                    AudienceBadgeEn = "BOARD OF INVESTORS",
-                    AudienceBadgeRu = "СОВЕТ АКЦИОНЕРОВ",
+                    Label = ParanoiaMessages.GetCurrent("ChatShareholderLabel"),
+                    AudienceBadge = ParanoiaMessages.GetCurrent("AudienceShareholder"),
                     CanWrite = isAlive && isOvertime,
                     Color = "#ca8a04"
                 });
@@ -603,10 +546,8 @@ namespace WebServer.Model.ParanoiaCorp
                 scopes.Add(new ChatScopeInfoDTO
                 {
                     Scope = "STARTUP",
-                    LabelEn = ParanoiaMessages.Get("ChatStartupLabel", false),
-                    LabelRu = ParanoiaMessages.Get("ChatStartupLabel", true),
-                    AudienceBadgeEn = "STARTUP SURVEILLANCE(MONITORING ONLY)",
-                    AudienceBadgeRu = "ПРОСЛУШКА СТАРТАПА(ТОЛЬКО ЧТЕНИЕ)",
+                    Label = ParanoiaMessages.GetCurrent("ChatStartupLabel"),
+                    AudienceBadge = ParanoiaMessages.GetCurrent("AudienceStartupWatch"),
                     CanWrite = false,
                     Color = "#4d7c0f"
                 });
@@ -616,10 +557,8 @@ namespace WebServer.Model.ParanoiaCorp
                 scopes.Add(new ChatScopeInfoDTO
                 {
                     Scope = "STARTUP",
-                    LabelEn = ParanoiaMessages.Get("ChatStartupLabel", false),
-                    LabelRu = ParanoiaMessages.Get("ChatStartupLabel", true),
-                    AudienceBadgeEn = "STARTUP FOUNDATION",
-                    AudienceBadgeRu = "КОМАНДА СТАРТАПА",
+                    Label = ParanoiaMessages.GetCurrent("ChatStartupLabel"),
+                    AudienceBadge = ParanoiaMessages.GetCurrent("AudienceStartup"),
                     CanWrite = isAlive && isOvertime,
                     Color = "#4d7c0f"
                 });
@@ -631,10 +570,8 @@ namespace WebServer.Model.ParanoiaCorp
                 scopes.Add(new ChatScopeInfoDTO
                 {
                     Scope = "OUTSOURCE",
-                    LabelEn = ParanoiaMessages.Get("ChatOutsourceLabel", false),
-                    LabelRu = ParanoiaMessages.Get("ChatOutsourceLabel", true),
-                    AudienceBadgeEn = "CONTRACTOR NETWORK",
-                    AudienceBadgeRu = "СЕТЬ ПОДРЯДЧИКОВ",
+                    Label = ParanoiaMessages.GetCurrent("ChatOutsourceLabel"),
+                    AudienceBadge = ParanoiaMessages.GetCurrent("AudienceOutsource"),
                     CanWrite = isAlive && isOvertime,
                     Color = "#b45309"
                 });
@@ -647,10 +584,8 @@ namespace WebServer.Model.ParanoiaCorp
                 scopes.Add(new ChatScopeInfoDTO
                 {
                     Scope = "FIRED",
-                    LabelEn = ParanoiaMessages.Get("ChatFiredLabel", false),
-                    LabelRu = ParanoiaMessages.Get("ChatFiredLabel", true),
-                    AudienceBadgeEn = "DISMISSED PERSONNEL LOUNGE",
-                    AudienceBadgeRu = "ЛОЖА УВОЛЕННЫХ СОТРУДНИКОВ",
+                    Label = ParanoiaMessages.GetCurrent("ChatFiredLabel"),
+                    AudienceBadge = ParanoiaMessages.GetCurrent("AudienceFired"),
                     CanWrite = true,
                     Color = "#71717a"
                 });
@@ -800,7 +735,7 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     if(!playerPrivateReports.ContainsKey(kvp.Key))
                     {
-                        playerPrivateReports[kvp.Key] = new List<ReportItemDTO>();
+                        playerPrivateReports[kvp.Key] = new List<LocalizedReportContent>();
                     }
                     playerPrivateReports[kvp.Key].AddRange(kvp.Value);
                     kvp.Value.Clear();
@@ -823,7 +758,7 @@ namespace WebServer.Model.ParanoiaCorp
             {
                 if(!playerPrivateReports.ContainsKey(kvp.Key))
                 {
-                    playerPrivateReports[kvp.Key] = new List<ReportItemDTO>();
+                    playerPrivateReports[kvp.Key] = new List<LocalizedReportContent>();
                 }
                 playerPrivateReports[kvp.Key].AddRange(kvp.Value);
             }
@@ -832,7 +767,7 @@ namespace WebServer.Model.ParanoiaCorp
             {
                 if(!playerPostponedReports.ContainsKey(kvp.Key))
                 {
-                    playerPostponedReports[kvp.Key] = new List<ReportItemDTO>();
+                    playerPostponedReports[kvp.Key] = new List<LocalizedReportContent>();
                 }
                 playerPostponedReports[kvp.Key].AddRange(kvp.Value);
             }
@@ -905,10 +840,9 @@ namespace WebServer.Model.ParanoiaCorp
                 if(used)
                 {
                     directorSelectedCandidate = null;
-                    currentMorningNews.Add(new NewsItemDTO
+                    currentMorningNews.Add(new LocalizedNewsContent
                     {
-                        MessageEn = "EXECUTIVE VETO EXERCISED. The General Director exercised statutory veto power. Dismissal parameters reset.",
-                        MessageRu = "ПРАВО ВЕТО ПРИМЕНЕНО. Генеральный Директор использовал уставное вето. Параметры увольнений сброшены.",
+                        Messages = ParanoiaMessages.GetForSupportedCultures("NewsVeto"),
                         Timestamp = DateTime.UtcNow.ToString("HH:mm:ss"),
                         Category = "VETO"
                     });
@@ -976,10 +910,9 @@ namespace WebServer.Model.ParanoiaCorp
                 board.ChooseCandidate(null);
                 directorSelectedCandidate = null;
 
-                currentMorningNews.Add(new NewsItemDTO
+                currentMorningNews.Add(new LocalizedNewsContent
                 {
-                    MessageEn = "The General Director granted executive clemency. No employees were dismissed today.",
-                    MessageRu = "Генеральный Директор проявил снисхождение. Сегодня никто не был уволен.",
+                    Messages = ParanoiaMessages.GetForSupportedCultures("NewsMercy"),
                     Timestamp = DateTime.UtcNow.ToString("HH:mm:ss"),
                     Category = "MERCY"
                 });
@@ -1002,13 +935,12 @@ namespace WebServer.Model.ParanoiaCorp
                 // Either the General Director or the Dismissed player can finalize
                 if(p.Role is not GeneralDirectorRole && p.Id != evening.Elected.Id) return;
 
-                evening.Fire(); // Elected.Kill()
+                evening.Fire();
                 currentEveningCycle = null;
 
-                currentMorningNews.Add(new NewsItemDTO
+                currentMorningNews.Add(new LocalizedNewsContent
                 {
-                    MessageEn = $"Termination order executed. Employee #{evening.Elected.Id} was relieved of all corporate duties.",
-                    MessageRu = $"Приказ об увольнении приведен в исполнение. Сотрудник #{evening.Elected.Id} отстранён от должности.",
+                    Messages = ParanoiaMessages.GetForSupportedCultures("NewsTermination", evening.Elected.Id),
                     Timestamp = DateTime.UtcNow.ToString("HH:mm:ss"),
                     Category = "DISMISSAL"
                 });
@@ -1052,8 +984,7 @@ namespace WebServer.Model.ParanoiaCorp
                     Scope = matchedScope.Scope,
                     Content = content.Trim(),
                     Timestamp = DateTime.UtcNow.ToString("HH:mm:ss"),
-                    AudienceLabelEn = matchedScope.AudienceBadgeEn,
-                    AudienceLabelRu = matchedScope.AudienceBadgeRu
+                    AudienceLabel = matchedScope.AudienceBadge
                 };
 
                 chatMessages.Add(msg);
@@ -1080,6 +1011,17 @@ namespace WebServer.Model.ParanoiaCorp
                 return chatMessages
                     .Where(m => m.Scope.Equals(scope, StringComparison.OrdinalIgnoreCase))
                     .OrderBy(m => m.Timestamp)
+                    .Select(m => new ParanoiaChatMessageDTO
+                    {
+                        Id = m.Id,
+                        RoomId = m.RoomId,
+                        SenderId = m.SenderId,
+                        SenderName = m.SenderName,
+                        Scope = m.Scope,
+                        Content = m.Content,
+                        Timestamp = m.Timestamp,
+                        AudienceLabel = scopes.First(s => s.Scope.Equals(m.Scope, StringComparison.OrdinalIgnoreCase)).AudienceBadge
+                    })
                     .ToList();
             }
         }

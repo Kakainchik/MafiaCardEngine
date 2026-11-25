@@ -1,12 +1,12 @@
 ﻿using WebServer.Model.Room;
 using WebServer.Model.User;
+using WebServer.Resources;
 
 namespace WebServer.Services
 {
     public class HallService : IHallService
     {
         private const int PAGE_SIZE = 100;
-        private const string DUBLICATE_LOBBY_ERROR = "Dublicate lobby tried to be created. Possibly host-user is already present in another lobby.";
 
         private readonly IWaitRoomRepository roomRepository;
 
@@ -26,7 +26,7 @@ namespace WebServer.Services
 
             if(!success)
             {
-                throw new BadHttpRequestException(DUBLICATE_LOBBY_ERROR, StatusCodes.Status403Forbidden);
+                throw new BadHttpRequestException(ParanoiaMessages.GetCurrent("DublicateLobbyError"), StatusCodes.Status403Forbidden);
             }
 
             return new WaitRoomDTO(domain.Id, host, domain.Title, domain.Description, domain.Fullness, domain.MaxSeats);
