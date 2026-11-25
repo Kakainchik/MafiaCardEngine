@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using WebServer.Shared.GameObjects;
 
 namespace WebServer.Model.Room
 {
@@ -109,7 +108,7 @@ namespace WebServer.Model.Room
             }
 
             //A predicate that checks if host from new lobby is present elsewhere
-            Func<WaitRoomDomain, bool> hostPresentPredicate = delegate (WaitRoomDomain existingLobby)
+            Func<WaitRoomDomain, bool> hostPresentPredicate = delegate(WaitRoomDomain existingLobby)
             {
                 if(existingLobby.Host.Equals(domain.Host))
                 {
@@ -149,28 +148,6 @@ namespace WebServer.Model.Room
         public void SetReadiness(int roomId, ulong playerId, bool value)
         {
             rooms[roomId].Players[playerId].IsReady = value;
-        }
-
-        public IReadOnlyDictionary<RoleSignature, int> GetRoles(int roomId)
-        {
-            return rooms[roomId].Roles.AsReadOnly();
-        }
-
-        public void SetRole(int roomId, RoleSignature role, int amount)
-        {
-            if(amount < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(amount), "The amount of role cannot be less than zero.");
-            }
-
-            if(amount == 0)
-            {
-                rooms[roomId].Roles.Remove(role);
-            }
-            else
-            {
-                rooms[roomId].Roles[role] = amount;
-            }
         }
 
         public IReadOnlyDictionary<WebServer.Shared.ParanoiaCorp.GameObjects.RoleSignature, int> GetParanoiaRoles(int roomId)

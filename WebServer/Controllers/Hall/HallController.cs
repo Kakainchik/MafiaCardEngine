@@ -45,6 +45,7 @@ namespace WebServer.Controllers.Hall
         /// Request to crate a new lobby.
         /// <code>POST: api/hall/new_lobby</code>
         /// </summary>
+        [Authorize(Roles = "Admin")]
         [HttpPost("new_lobby")]
         public IActionResult CreateNewLobby([FromBody] CreateRoomDTO request)
         {

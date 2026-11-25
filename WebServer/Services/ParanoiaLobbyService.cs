@@ -1,5 +1,6 @@
 using GameLogic;
 using GameLogic.ParanoiaCorp;
+using GameLogic.Roles;
 using Microsoft.AspNetCore.SignalR;
 using WebServer.Hubs;
 using WebServer.Model.Game;
@@ -19,9 +20,10 @@ namespace WebServer.Services
         ParanoiaRoomDTO GetLobby(int roomId);
         Task SetRoleAsync(int roomId, ulong userId, ParanoiaRoleSignature role, int count);
         Task ClearRolesAsync(int roomId, ulong userId);
-        (bool IsValid, List<string> Errors) ValidateLobby(int roomId);
+       (bool IsValid, List<string> Errors) ValidateLobby(int roomId);
         Task<ParanoiaGameSession> StartGameAsync(int roomId, ulong hostId);
         void EndSession(int roomId, ulong userId);
+        Task CloseRoomAsync(int roomId, ulong userId);
     }
 
     public class ParanoiaLobbyService : IParanoiaLobbyService
@@ -29,12 +31,14 @@ namespace WebServer.Services
         private readonly IWaitRoomRepository roomRepository;
         private readonly IParanoiaGameRepository gameRepository;
         private readonly IHubContext<LobbyHub> hubContext;
+        private readonly GameStatsRecorder? stats;
 
-        public ParanoiaLobbyService(
-            IWaitRoomRepository roomRepository,
+        public ParanoiaLobbyService(IWaitRoomRepository roomRepository,
             IParanoiaGameRepository gameRepository,
-            IHubContext<LobbyHub> hubContext)
+            IHubContext<LobbyHub> hubContext,
+            GameStatsRecorder? stats = null)
         {
+            this.stats = stats;
             this.roomRepository = roomRepository;
             this.gameRepository = gameRepository;
             this.hubContext = hubContext;
@@ -43,16 +47,16 @@ namespace WebServer.Services
         public ParanoiaRoomDTO GetLobby(int roomId)
         {
             WaitRoomDomain? room = roomRepository.GetRoom(roomId);
-            if (room == null)
+            if(room == null)
             {
                 throw new KeyNotFoundException($"Room {roomId} not found.");
             }
 
-            var validation = ValidateLobby(roomId);
-            var rolesPool = roomRepository.GetParanoiaRoles(roomId)
+            (bool IsValid, List<string> Errors) validation = ValidateLobby(roomId);
+            Dictionary<string, int> rolesPool = roomRepository.GetParanoiaRoles(roomId)
                 .ToDictionary(kvp => kvp.Key.ToString(), kvp => kvp.Value);
 
-            var players = room.Players.Values.Select(p => new ParanoiaRoomPlayerDTO
+            List<ParanoiaRoomPlayerDTO> players = room.Players.Values.Select(p => new ParanoiaRoomPlayerDTO
             {
                 Id = p.Id,
                 Username = p.Username,
@@ -79,7 +83,7 @@ namespace WebServer.Services
         public async Task SetRoleAsync(int roomId, ulong userId, ParanoiaRoleSignature role, int count)
         {
             WaitRoomDomain? room = roomRepository.GetRoom(roomId);
-            if (room == null || room.Host.Id != userId)
+            if(room == null || room.Host.Id != userId)
             {
                 throw new UnauthorizedAccessException("Only the convening host may configure the role pool.");
             }
@@ -90,7 +94,7 @@ namespace WebServer.Services
         public async Task ClearRolesAsync(int roomId, ulong userId)
         {
             WaitRoomDomain? room = roomRepository.GetRoom(roomId);
-            if (room == null || room.Host.Id != userId)
+            if(room == null || room.Host.Id != userId)
             {
                 throw new UnauthorizedAccessException("Only the convening host may configure the role pool.");
             }
@@ -107,13 +111,13 @@ namespace WebServer.Services
         public void EndSession(int roomId, ulong userId)
         {
             var game = gameRepository.GetGame(roomId);
-            if (game == null)
+            if(game == null)
             {
                 roomRepository.DeleteRoom(roomId);
                 return;
             }
 
-            if (!game.Players.Any(p => p.Id == userId))
+            if(!game.Players.Any(p => p.Id == userId))
             {
                 throw new UnauthorizedAccessException("Only a participant may close the session.");
             }
@@ -122,31 +126,55 @@ namespace WebServer.Services
             gameRepository.RemoveGame(roomId);
         }
 
-        public (bool IsValid, List<string> Errors) ValidateLobby(int roomId)
+        /// <summary>
+        /// Host-only: closes the room. If a game is running it is terminated early
+        ///(no results are recorded). All connected members are notified.
+        /// </summary>
+        public async Task CloseRoomAsync(int roomId, ulong userId)
         {
-            var errors = new List<string>();
             WaitRoomDomain? room = roomRepository.GetRoom(roomId);
-            if (room == null)
+            if(room == null)
+            {
+                throw new KeyNotFoundException($"Room {roomId} not found.");
+            }
+
+            if(room.Host.Id != userId)
+            {
+                throw new UnauthorizedAccessException("Only the room host may close the room or end the game.");
+            }
+
+            gameRepository.RemoveGame(roomId);
+            roomRepository.DeleteRoom(roomId);
+
+            await hubContext.Clients.Group(LobbyHubConstants.MapGroupName(roomId))
+                .SendAsync("ParanoiaRoomClosed", roomId);
+        }
+
+        public(bool IsValid, List<string> Errors) ValidateLobby(int roomId)
+        {
+            List<string> errors = new List<string>();
+            WaitRoomDomain? room = roomRepository.GetRoom(roomId);
+            if(room == null)
             {
                 errors.Add("Room does not exist.");
-                return (false, errors);
+                return(false, errors);
             }
 
             int playersCount = room.Players.Count;
-            if (playersCount < GameEngine.MIN_PLAYERS)
+            if(playersCount < GameEngine.MIN_PLAYERS)
             {
                 errors.Add($"At least {GameEngine.MIN_PLAYERS} employees are required to convene the board.");
             }
 
-            var rolesPool = roomRepository.GetParanoiaRoles(roomId);
+            IReadOnlyDictionary<ParanoiaRoleSignature, int> rolesPool = roomRepository.GetParanoiaRoles(roomId);
             int totalRoles = rolesPool.Values.Sum();
 
-            if (totalRoles != playersCount)
+            if(totalRoles != playersCount)
             {
                 errors.Add($"Headcount mismatch: {totalRoles} configured roles vs {playersCount} seated employees.");
             }
 
-            if (!rolesPool.TryGetValue(ParanoiaRoleSignature.GENERAL_DIRECTOR, out int gdCount) || gdCount != 1)
+            if(!rolesPool.TryGetValue(ParanoiaRoleSignature.GENERAL_DIRECTOR, out int gdCount) || gdCount != 1)
             {
                 errors.Add("Statutory requirement: Exactly one General Director must be seated.");
             }
@@ -156,38 +184,38 @@ namespace WebServer.Services
                 .Distinct()
                 .Count();
 
-            if (distinctFactions < 2)
+            if(distinctFactions < 2)
             {
                 errors.Add("Conflict of interest requirement: At least two distinct corporate factions must be present.");
             }
 
-            return (errors.Count == 0, errors);
+            return(errors.Count == 0, errors);
         }
 
         public async Task<ParanoiaGameSession> StartGameAsync(int roomId, ulong hostId)
         {
             WaitRoomDomain? room = roomRepository.GetRoom(roomId);
-            if (room == null)
+            if(room == null)
             {
                 throw new KeyNotFoundException($"Room {roomId} not found.");
             }
 
-            if (room.Host.Id != hostId)
+            if(room.Host.Id != hostId)
             {
                 throw new UnauthorizedAccessException("Only the convening host may commence the proceedings.");
             }
 
-            var validation = ValidateLobby(roomId);
-            if (!validation.IsValid)
+            (bool IsValid, List<string> Errors) validation = ValidateLobby(roomId);
+            if(!validation.IsValid)
             {
                 throw new InvalidOperationException($"Cannot convene board: {string.Join("; ", validation.Errors)}");
             }
 
-            var rolesPool = roomRepository.GetParanoiaRoles(roomId);
-            var unorderedRoles = new List<ParanoiaRoleSignature>();
-            foreach (var kvp in rolesPool)
+            IReadOnlyDictionary<ParanoiaRoleSignature, int> rolesPool = roomRepository.GetParanoiaRoles(roomId);
+            List<ParanoiaRoleSignature> unorderedRoles = new List<ParanoiaRoleSignature>();
+            foreach(KeyValuePair<ParanoiaRoleSignature, int> kvp in rolesPool)
             {
-                for (int i = 0; i < kvp.Value; i++)
+                for(int i = 0; i < kvp.Value; i++)
                 {
                     unorderedRoles.Add(kvp.Key);
                 }
@@ -200,15 +228,15 @@ namespace WebServer.Services
             PlayerDomain[] domains = new PlayerDomain[playerIds.Length];
             RGB[] colors = ColorBank.GetRandomColors(playerIds.Length);
 
-            for (int i = 0; i < playerIds.Length; i++)
+            for(int i = 0; i < playerIds.Length; i++)
             {
-                var role = shuffledRoles[i].MakeGameRole();
-                var logicPlayer = new Player(playerIds[i], role);
+                Role role = shuffledRoles[i].MakeGameRole();
+                Player logicPlayer = new Player(playerIds[i], role);
                 string username = room.Players[playerIds[i]].Username;
                 domains[i] = new PlayerDomain(username, colors[i], logicPlayer);
             }
 
-            var session = new ParanoiaGameSession(roomId, domains, hubContext, roomRepository);
+            ParanoiaGameSession session = new ParanoiaGameSession(roomId, domains, hubContext, roomRepository, stats);
             gameRepository.AddGame(roomId, session);
 
             // Notify all players in lobby that game has started

@@ -48,6 +48,7 @@ namespace WebServer.Model.ParanoiaCorp
     public class ParanoiaPlayerViewDTO
     {
         public int RoomId { get; set; }
+        public bool IsRoomHost { get; set; }
         public string Phase { get; set; } = string.Empty; // "Intro", "Overtime", "Morning", "BoardMeeting", "Evening", "EndGame"
         public string PhaseTitleEn { get; set; } = string.Empty;
         public string PhaseTitleRu { get; set; } = string.Empty;
@@ -57,6 +58,13 @@ namespace WebServer.Model.ParanoiaCorp
 
         public PlayerSelfDTO Self { get; set; } = null!;
         public List<PlayerRosterDTO> Roster { get; set; } = new();
+
+        // Aggregate readiness only(who exactly is ready is intentionally hidden from clients)
+        public List<string> RolesInGame { get; set; } = new();
+
+        public bool ShowReadyProgress { get; set; }
+        public int ReadyCount { get; set; }
+        public int ReadyTotal { get; set; }
 
         public OvertimeActionDTO? OvertimeAction { get; set; }
         public BoardMeetingDTO? BoardMeeting { get; set; }

@@ -13,7 +13,8 @@ namespace WebServer.Model.User
 
         public async ValueTask<UserEntity?> GetUser(long id)
         {
-            return await db.Users.FindAsync(id);
+            // Key is ulong: Find with a boxed long throws(key type mismatch).
+            return await db.Users.FindAsync((ulong)id);
         }
 
         public async Task<UserEntity?> GetUser(string username)

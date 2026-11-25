@@ -11,6 +11,8 @@ using System.Collections.Concurrent;
 using WebServer.Hubs;
 using WebServer.Model.Game;
 using WebServer.Model.Room;
+using WebServer.Model.Stats;
+using WebServer.Services;
 using WebServer.Shared.HubObjects;
 using WebServer.Shared.ParanoiaCorp.Extensions;
 using WebServer.Shared.ParanoiaCorp.GameObjects;
@@ -28,12 +30,7 @@ namespace WebServer.Model.ParanoiaCorp
         private readonly object syncRoot = new();
         private readonly IHubContext<LobbyHub> hubContext;
         private readonly IWaitRoomRepository? waitRoomRepository;
-
-        public int RoomId { get; }
-        public GameEngine Engine { get; }
-        public IReadOnlyList<PlayerDomain> Players { get; }
-        public DateTime StartedAt { get; } = DateTime.UtcNow;
-
+        private readonly GameStatsRecorder? stats;
         private readonly ConcurrentDictionary<ulong, ulong[]> pendingOvertimeSelections = new();
         private readonly ConcurrentDictionary<ulong, bool> overtimeReadyStatus = new();
         private readonly ConcurrentDictionary<ulong, bool> introReadyStatus = new();
@@ -46,15 +43,25 @@ namespace WebServer.Model.ParanoiaCorp
         private EveningCycle? currentEveningCycle;
         private bool lobbyCleanedUp;
 
-        public ParanoiaGameSession(int roomId, PlayerDomain[] players, IHubContext<LobbyHub> hubContext, IWaitRoomRepository? waitRoomRepository = null)
+        public int RoomId { get; }
+        public GameEngine Engine { get; }
+        public IReadOnlyList<PlayerDomain> Players { get; }
+        public DateTime StartedAt { get; } = DateTime.UtcNow;
+
+        public ParanoiaGameSession(int roomId,
+            PlayerDomain[] players,
+            IHubContext<LobbyHub> hubContext,
+            IWaitRoomRepository? waitRoomRepository = null,
+            GameStatsRecorder? stats = null)
         {
+            this.stats = stats;
             RoomId = roomId;
             Players = players;
             this.hubContext = hubContext;
             this.waitRoomRepository = waitRoomRepository;
 
-            var logicPlayers = players.Select(p => p.GameRepresentation).ToArray();
-            var initialCycle = new IntroductoryDayCycle();
+            Player[] logicPlayers = players.Select(p => p.GameRepresentation).ToArray();
+            IntroductoryDayCycle initialCycle = new IntroductoryDayCycle();
             Engine = new GameEngine(logicPlayers, initialCycle);
             initialCycle.Engine = Engine;
 
@@ -72,10 +79,10 @@ namespace WebServer.Model.ParanoiaCorp
 
         public ParanoiaPlayerViewDTO GetPlayerView(ulong userId)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
                 PlayerDomain? domain = Players.FirstOrDefault(p => p.Id == userId);
-                if (domain == null)
+                if(domain == null)
                 {
                     throw new ArgumentException($"Player {userId} not found in room {RoomId}.");
                 }
@@ -94,13 +101,14 @@ namespace WebServer.Model.ParanoiaCorp
                 var view = new ParanoiaPlayerViewDTO
                 {
                     RoomId = RoomId,
+                    IsRoomHost = waitRoomRepository?.GetRoom(RoomId)?.Host.Id == userId,
                     FiscalTurn = Engine.Day,
                     Self = new PlayerSelfDTO
                     {
                         Id = player.Id,
                         Username = domain.Nickname,
                         IsAlive = player.IsAlive,
-                        RoleSignature = (byte)sig,
+                        RoleSignature =(byte)sig,
                         RoleKey = sig.ToString(),
                         RoleNameEn = roleInfo.NameEn,
                         RoleNameRu = roleInfo.NameRu,
@@ -114,30 +122,49 @@ namespace WebServer.Model.ParanoiaCorp
                         DescriptionRu = roleInfo.DescriptionRu,
                         IsGeneralDirector = player.Role is GeneralDirectorRole,
                         VetoCount = Engine.GeneralDirector.VetoCount
-                    }
+                    },
+                    // The pool of roles chosen for this game(public info, same as in the lobby). Says nothing about who holds what.
+                    RolesInGame = Players.Select(x => x.GameRepresentation.Role.IntoSignature().ToString()).Distinct().ToList()
                 };
 
                 // Add usage limits note if applicable
-                if (player.Role is AnticrisisManagerRole acm)
+                if(player.Role is AnticrisisManagerRole acm)
                 {
+                    // Items is the real counter stored in the engine(GameEngine sets it, TokenFire decrements it)
                     view.Self.UsageLimitsEn = $"Critical Memos remaining: {acm.Items}";
                     view.Self.UsageLimitsRu = $"Осталось служебных записок: {acm.Items}";
                 }
-                else if (player.Role is GeneralDirectorRole gd)
+                else if(player.Role is GeneralDirectorRole gd)
                 {
                     view.Self.UsageLimitsEn = $"Veto Powers remaining: {gd.VetoCount}";
                     view.Self.UsageLimitsRu = $"Осталось прав вето: {gd.VetoCount}";
                 }
 
+                // Ready progress: only the numbers, never who is ready
+                if(Engine.CurrentCycle is IntroductoryDayCycle)
+                {
+                    view.ShowReadyProgress = true;
+                    view.ReadyTotal = Players.Count;
+                    view.ReadyCount = Players.Count(x => GetPlayerReadyStatus(x.GameRepresentation.Id));
+                }
+                else if(Engine.CurrentCycle is OvertimeCycle)
+                {
+                    // Only active non-director players have to confirm in overtime
+                    var mustConfirm = Players.Where(x => x.GameRepresentation.IsAlive && x.GameRepresentation.Role is not GeneralDirectorRole).ToList();
+                    view.ShowReadyProgress = true;
+                    view.ReadyTotal = mustConfirm.Count;
+                    view.ReadyCount = mustConfirm.Count(x => GetPlayerReadyStatus(x.GameRepresentation.Id));
+                }
+
                 // Roster
-                foreach (var p in Players)
+                foreach(var p in Players)
                 {
                     Player rep = p.GameRepresentation;
                     bool isSelf = rep.Id == userId;
                     bool isGd = rep.Role is GeneralDirectorRole;
                     bool isGameOver = Engine.CurrentCycle is EndGameCycle;
                     bool isDismissedInEvening = currentEveningCycle != null && currentEveningCycle.Elected.Id == rep.Id;
-                    bool showRole = isSelf || isGd || isGameOver || isDismissedInEvening || (!rep.IsAlive && Engine.CurrentCycle is not IntroductoryDayCycle);
+                    bool showRole = isSelf || isGd || isGameOver || isDismissedInEvening ||(!rep.IsAlive && Engine.CurrentCycle is not IntroductoryDayCycle);
 
                     RoleSignature pSig = rep.Role.IntoSignature();
                     RoleInfoDTO? pInfo = ParanoiaRoleCatalogue.GetRoleInfo(pSig);
@@ -145,7 +172,7 @@ namespace WebServer.Model.ParanoiaCorp
                     string statusEn = rep.IsAlive ? ParanoiaMessages.Get("StatusActive", false) : ParanoiaMessages.Get("StatusDismissed", false);
                     string statusRu = rep.IsAlive ? ParanoiaMessages.Get("StatusActive", true) : ParanoiaMessages.Get("StatusDismissed", true);
 
-                    if (Engine.CurrentCycle is DirectorBoardCycle dbc && dbc.CandidatesForFiring.Any(c => c.Id == rep.Id))
+                    if(Engine.CurrentCycle is DirectorBoardCycle dbc && dbc.CandidatesForFiring.Any(c => c.Id == rep.Id))
                     {
                         statusEn = ParanoiaMessages.Get("StatusShortlisted", false);
                         statusRu = ParanoiaMessages.Get("StatusShortlisted", true);
@@ -156,7 +183,7 @@ namespace WebServer.Model.ParanoiaCorp
                         Id = rep.Id,
                         Username = p.Nickname,
                         IsAlive = rep.IsAlive,
-                        IsReady = GetPlayerReadyStatus(rep.Id),
+                        IsReady = isSelf && GetPlayerReadyStatus(rep.Id), // others' readiness is hidden
                         IsHost = false,
                         RevealedRoleKey = showRole ? pSig.ToString() : null,
                         RevealedRoleNameEn = showRole ? pInfo?.NameEn : null,
@@ -172,7 +199,7 @@ namespace WebServer.Model.ParanoiaCorp
                 // Phase details
                 ICycle cycle = Engine.CurrentCycle;
 
-                if (cycle is IntroductoryDayCycle)
+                if(cycle is IntroductoryDayCycle)
                 {
                     view.Phase = "Intro";
                     view.PhaseTitleEn = "Introductory Shift";
@@ -184,7 +211,7 @@ namespace WebServer.Model.ParanoiaCorp
                         ? "Трудовой договор подтверждён. Ожидание подтверждения явки всеми коллегами."
                         : "Ознакомьтесь с секретным досье и подтвердите явку на смену.";
                 }
-                else if (cycle is OvertimeCycle overtimeCycle)
+                else if(cycle is OvertimeCycle overtimeCycle)
                 {
                     view.Phase = "Overtime";
                     view.PhaseTitleEn = "Overtime Shift";
@@ -193,14 +220,14 @@ namespace WebServer.Model.ParanoiaCorp
                     bool ready = overtimeReadyStatus.TryGetValue(userId, out bool ovrReady) && ovrReady;
                     bool submitted = pendingOvertimeSelections.ContainsKey(userId);
 
-                    if (player.IsAlive)
+                    if(player.IsAlive)
                     {
                         view.DirectiveEn = ready
                             ? "Overtime report submitted. Waiting for colleagues to finish their tasks."
-                            : (submitted ? "Action recorded. Review choices and confirm your readiness." : "Perform confidential overtime duty or skip shift.");
+                            :(submitted ? "Action recorded. Review choices and confirm your readiness." : "Perform confidential overtime duty or skip shift.");
                         view.DirectiveRu = ready
                             ? "Сверхурочный отчёт отправлен. Ожидание завершения задач коллегами."
-                            : (submitted ? "Действие записано. Проверьте выбор и подтвердите готовность." : "Выполните секретную сверхурочную задачу или пропустите смену.");
+                            :(submitted ? "Действие записано. Проверьте выбор и подтвердите готовность." : "Выполните секретную сверхурочную задачу или пропустите смену.");
 
                         view.OvertimeAction = BuildOvertimeActionDTO(player, ready, submitted);
                     }
@@ -210,7 +237,7 @@ namespace WebServer.Model.ParanoiaCorp
                         view.DirectiveRu = "Вы уволены из штата компании. Вы можете общаться в Клубе Бывших Коллег.";
                     }
                 }
-                else if (cycle is MorningCycle morningCycle)
+                else if(cycle is MorningCycle morningCycle)
                 {
                     view.Phase = "Morning";
                     view.PhaseTitleEn = "Morning Brief";
@@ -224,15 +251,14 @@ namespace WebServer.Model.ParanoiaCorp
                         ? "Вы — Генеральный Директор. Изучите сводки за ночь и откройте заседание Совета Директоров."
                         : "Изучите сводки происшествий за ночь. Ожидание созыва заседания Генеральным Директором.";
                 }
-                else if (cycle is DirectorBoardCycle boardCycle)
+                else if(cycle is DirectorBoardCycle boardCycle)
                 {
                     view.Phase = "BoardMeeting";
                     view.PhaseTitleEn = ParanoiaMessages.Get("BoardPhaseTitle", false);
                     view.PhaseTitleRu = ParanoiaMessages.Get("BoardPhaseTitle", true);
 
                     bool isDirector = player.Role is GeneralDirectorRole;
-                    var candidates = boardCycle.CandidatesForFiring.ToList();
-                    var eligibleForFiring = boardCycle.EligibleForFiring.ToList();
+                    List<Player> candidates = boardCycle.CandidatesForFiring.ToList();
 
                     view.DirectiveEn = isDirector
                         ? ParanoiaMessages.Get("BoardDirectiveDirector", false)
@@ -248,9 +274,9 @@ namespace WebServer.Model.ParanoiaCorp
                         VetoUsed = boardCycle.VetoUsed,
                         CanSkipTurn = boardCycle.CanSkipTurn,
                         SelectedCandidate = directorSelectedCandidate,
-                        CandidatesForFiring = eligibleForFiring.Select(c =>
+                        CandidatesForFiring = candidates.Select(c =>
                         {
-                            var pDomain = Players.FirstOrDefault(p => p.Id == c.Id);
+                            PlayerDomain? pDomain = Players.FirstOrDefault(p => p.Id == c.Id);
                             return new TargetOptionDTO
                             {
                                 Id = c.Id,
@@ -259,7 +285,7 @@ namespace WebServer.Model.ParanoiaCorp
                         }).ToList()
                     };
                 }
-                else if (cycle is EveningCycle eveningCycle)
+                else if(cycle is EveningCycle eveningCycle)
                 {
                     view.Phase = "Evening";
                     view.PhaseTitleEn = "Evening Adjournment";
@@ -270,7 +296,7 @@ namespace WebServer.Model.ParanoiaCorp
                     RoleSignature elSig = elected.Role.IntoSignature();
                     RoleInfoDTO? elInfo = ParanoiaRoleCatalogue.GetRoleInfo(elSig);
 
-                    bool canConfirm = (player.Role is GeneralDirectorRole) || (player.Id == elected.Id);
+                    bool canConfirm =(player.Role is GeneralDirectorRole) ||(player.Id == elected.Id);
 
                     view.DirectiveEn = canConfirm
                         ? "Dismissal execution ready. Sign the termination papers to conclude the workday."
@@ -292,14 +318,14 @@ namespace WebServer.Model.ParanoiaCorp
                         CanConfirmDismissal = canConfirm
                     };
                 }
-                else if (cycle is EndGameCycle endGameCycle)
+                else if(cycle is EndGameCycle endGameCycle)
                 {
                     view.Phase = "EndGame";
                     view.PhaseTitleEn = "Personnel Audit";
                     view.PhaseTitleRu = "Итоговый Аудит Штаб-Квартиры";
 
                     Team? winner = endGameCycle.EndGameHistory.Winner;
-                    string winEn = winner.HasValue ? $"{winner.Value} VICTORY" : "CORPORATE DEADLOCK (DRAW)";
+                    string winEn = winner.HasValue ? $"{winner.Value} VICTORY" : "CORPORATE DEADLOCK(DRAW)";
                     string winRu = winner.HasValue ? $"ПОБЕДА ФРАКЦИИ: {winner.Value}" : "НИЧЬЯ / ВЗАИМНОЕ УНИЧТОЖЕНИЕ";
                     string winColor = winner.HasValue ? GetTeamColor(winner.Value) : "#9ca3af";
 
@@ -339,7 +365,7 @@ namespace WebServer.Model.ParanoiaCorp
 
                             return new RoundHistoryDTO
                             {
-                                Turn = round.Turn,
+                                Turn = round.Turn + 1,
                                 FiredPlayerId = round.FiredPlayer,
                                 FiredPlayerName = firedName,
                                 CandidatesForFiring = candidates,
@@ -369,7 +395,7 @@ namespace WebServer.Model.ParanoiaCorp
                 // News & Reports
                 view.PublicNews = currentMorningNews.ToList();
 
-                if (playerPrivateReports.TryGetValue(userId, out var reports))
+                if(playerPrivateReports.TryGetValue(userId, out var reports))
                 {
                     view.ConfidentialReports = reports.ToList();
                 }
@@ -383,14 +409,14 @@ namespace WebServer.Model.ParanoiaCorp
 
         private bool GetPlayerReadyStatus(ulong userId)
         {
-            if (Engine.CurrentCycle is IntroductoryDayCycle)
+            if(Engine.CurrentCycle is IntroductoryDayCycle)
             {
                 return introReadyStatus.TryGetValue(userId, out bool r) && r;
             }
-            if (Engine.CurrentCycle is OvertimeCycle)
+            if(Engine.CurrentCycle is OvertimeCycle)
             {
                 Player? player = Engine.Players.FirstOrDefault(p => p.Id == userId);
-                if (player == null || !player.IsAlive || player.Role is GeneralDirectorRole)
+                if(player == null || !player.IsAlive || player.Role is GeneralDirectorRole)
                 {
                     return true;
                 }
@@ -413,7 +439,12 @@ namespace WebServer.Model.ParanoiaCorp
                 IsReady = isReady
             };
 
-            if (pendingOvertimeSelections.TryGetValue(player.Id, out var pending))
+            if(player.Role is AnticrisisManagerRole { Items: <= 0 })
+            {
+                dto.CanAct = false;
+            }
+
+            if(pendingOvertimeSelections.TryGetValue(player.Id, out var pending))
             {
                 dto.PendingSelections = pending;
             }
@@ -431,11 +462,11 @@ namespace WebServer.Model.ParanoiaCorp
                 .Select(p => new TargetOptionDTO
                 {
                     Id = p.Id,
-                    Name = (p.Id == player.Id) ? $"{Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname} (Self)" : (Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname ?? $"Employee #{p.Id}")
+                    Name =(p.Id == player.Id) ? $"{Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname}(Self)" :(Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname ?? $"Employee #{p.Id}")
                 })
                 .ToList();
 
-            switch (execAttr.EType)
+            switch(execAttr.EType)
             {
                 case ExecutorType.NONE:
                     dto.CanAct = false;
@@ -453,7 +484,7 @@ namespace WebServer.Model.ParanoiaCorp
                         RoleSignature.SHADOW_DIRECTOR => "Colleague to recruit into the Syndicate",
                         RoleSignature.STARUP_FOUNDER => "Colleague to poach into the Startup",
                         RoleSignature.RAIDER => "Colleague to target for hostile dismissal",
-                        RoleSignature.OUTSOURCER => "Dismissed colleague to resurrect as Outsourcer",
+                        RoleSignature.OUTSOURCER => "Active colleague to offer an outsourcing contract(joins you if dismissed tonight)",
                         _ => "Target employee"
                     };
                     dto.Target1LabelRu = sig switch
@@ -468,19 +499,21 @@ namespace WebServer.Model.ParanoiaCorp
                         RoleSignature.SHADOW_DIRECTOR => "Сотрудник для вербовки в Синдикат",
                         RoleSignature.STARUP_FOUNDER => "Сотрудник для переманивания в Стартап",
                         RoleSignature.RAIDER => "Сотрудник для рейдерского увольнения",
-                        RoleSignature.OUTSOURCER => "Уволенный сотрудник для воскрешения",
+                        RoleSignature.OUTSOURCER => "Действующий сотрудник для аутсорс-контракта(перейдёт к вам, если его уволят этой ночью)",
                         _ => "Сотрудник-цель"
                     };
 
-                    if (sig == RoleSignature.OUTSOURCER)
+                    if(sig == RoleSignature.OUTSOURCER)
                     {
-                        // Outsourcer targets dismissed employees
-                        dto.EligibleTargets1 = Players
-                            .Where(p => !p.GameRepresentation.IsAlive)
+                        // Outsourcer chooses ONLY among active(alive) employees who are not already Outsource.
+                        // If the chosen employee gets dismissed the same overtime, they join the Outsource team.
+                        //(The engine rejects dismissed targets, so offering them here made the action silently fail.)
+                        dto.EligibleTargets1 = Engine.AlivePlayers
+                            .Where(p => p.Id != player.Id && p.Role.GetTeam() != Team.OUTSOURCE)
                             .Select(p => new TargetOptionDTO
                             {
                                 Id = p.Id,
-                                Name = $"{p.Nickname} (Dismissed)"
+                                Name = Players.FirstOrDefault(x => x.Id == p.Id)?.Nickname ?? $"Employee #{p.Id}"
                             })
                             .ToList();
                     }
@@ -521,7 +554,7 @@ namespace WebServer.Model.ParanoiaCorp
             ChatScopeAttribute[] attrs = sig.GetChatScopes();
 
             // Public Boardroom
-            bool publicCanWrite = isAlive && (Engine.CurrentCycle is DirectorBoardCycle);
+            bool publicCanWrite = isAlive &&(Engine.CurrentCycle is DirectorBoardCycle);
             scopes.Add(new ChatScopeInfoDTO
             {
                 Scope = "PUBLIC",
@@ -534,22 +567,22 @@ namespace WebServer.Model.ParanoiaCorp
             });
 
             // Syndicate
-            if (attrs.Any(a => a.Scope == ChatScope.SYNDICATE))
+            if(attrs.Any(a => a.Scope == ChatScope.SYNDICATE))
             {
                 scopes.Add(new ChatScopeInfoDTO
                 {
                     Scope = "SYNDICATE",
                     LabelEn = ParanoiaMessages.Get("ChatSyndicateLabel", false),
                     LabelRu = ParanoiaMessages.Get("ChatSyndicateLabel", true),
-                    AudienceBadgeEn = "SYNDICATE ONLY (RESTRICTED)",
-                    AudienceBadgeRu = "ТОЛЬКО СИНДИКАТ (СОВ. СЕКРЕТНО)",
+                    AudienceBadgeEn = "SYNDICATE ONLY(RESTRICTED)",
+                    AudienceBadgeRu = "ТОЛЬКО СИНДИКАТ(СОВ. СЕКРЕТНО)",
                     CanWrite = isAlive && isOvertime,
                     Color = "#b91c1c"
                 });
             }
 
             // Shareholder
-            if (attrs.Any(a => a.Scope == ChatScope.SHAREHOLDER))
+            if(attrs.Any(a => a.Scope == ChatScope.SHAREHOLDER))
             {
                 scopes.Add(new ChatScopeInfoDTO
                 {
@@ -564,7 +597,7 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // Startup
-            if (sig == RoleSignature.STARUP_FOUNDER)
+            if(sig == RoleSignature.STARUP_FOUNDER)
             {
                 // Founder can READ / SPY on startup chat, but cannot post
                 scopes.Add(new ChatScopeInfoDTO
@@ -572,13 +605,13 @@ namespace WebServer.Model.ParanoiaCorp
                     Scope = "STARTUP",
                     LabelEn = ParanoiaMessages.Get("ChatStartupLabel", false),
                     LabelRu = ParanoiaMessages.Get("ChatStartupLabel", true),
-                    AudienceBadgeEn = "STARTUP SURVEILLANCE (MONITORING ONLY)",
-                    AudienceBadgeRu = "ПРОСЛУШКА СТАРТАПА (ТОЛЬКО ЧТЕНИЕ)",
+                    AudienceBadgeEn = "STARTUP SURVEILLANCE(MONITORING ONLY)",
+                    AudienceBadgeRu = "ПРОСЛУШКА СТАРТАПА(ТОЛЬКО ЧТЕНИЕ)",
                     CanWrite = false,
                     Color = "#4d7c0f"
                 });
             }
-            else if (attrs.Any(a => a.Scope == ChatScope.STARTUP))
+            else if(attrs.Any(a => a.Scope == ChatScope.STARTUP))
             {
                 scopes.Add(new ChatScopeInfoDTO
                 {
@@ -593,7 +626,7 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // Outsource
-            if (attrs.Any(a => a.Scope == ChatScope.OUTSOURCE))
+            if(attrs.Any(a => a.Scope == ChatScope.OUTSOURCE))
             {
                 scopes.Add(new ChatScopeInfoDTO
                 {
@@ -608,8 +641,8 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // Fired Club
-            bool canSeeFired = !isAlive || (sig == RoleSignature.ALUMNI_MANAGER);
-            if (canSeeFired)
+            bool canSeeFired = !isAlive ||(sig == RoleSignature.ALUMNI_MANAGER);
+            if(canSeeFired)
             {
                 scopes.Add(new ChatScopeInfoDTO
                 {
@@ -642,18 +675,18 @@ namespace WebServer.Model.ParanoiaCorp
 
         public async Task HandleIntroReadyAsync(ulong userId)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not IntroductoryDayCycle intro) return;
+                if(Engine.CurrentCycle is not IntroductoryDayCycle intro) return;
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null) return;
+                if(p == null) return;
 
                 intro.SetPlayerReady(p);
                 introReadyStatus[userId] = true;
 
-                if (intro.CanFinish())
+                if(intro.CanFinish())
                 {
-                    Engine.NextTurn(); // Advances to OvertimeCycle (Turn 0)
+                    Engine.NextTurn(); // Advances to OvertimeCycle(Turn 0)
                     PrepareOvertimeCycle();
                 }
             }
@@ -663,38 +696,32 @@ namespace WebServer.Model.ParanoiaCorp
 
         public async Task HandleOvertimeActionAsync(ulong userId, ulong[] targets, bool isSkip)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not OvertimeCycle overtime) return;
+                if(Engine.CurrentCycle is not OvertimeCycle) return;
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null || !p.IsAlive) return;
-                if (p.Role is GeneralDirectorRole) return;
+                if(p == null || !p.IsAlive) return;
+                if(p.Role is GeneralDirectorRole) return;
 
-                if (isSkip || targets == null || targets.Length == 0)
+                // Once the player confirmed readiness the choice is locked
+                if(overtimeReadyStatus.ContainsKey(userId)) return;
+
+                if(isSkip || targets == null || targets.Length == 0)
                 {
                     pendingOvertimeSelections.TryRemove(userId, out _);
                 }
                 else
                 {
-                    pendingOvertimeSelections[userId] = targets;
-
-                    // Register action in engine
-                    IRoleOwner[] targetOwners = targets
-                        .Select(tId => Engine.Players.FirstOrDefault(x => x.Id == tId))
-                        .Where(x => x != null)
-                        .Cast<IRoleOwner>()
-                        .ToArray();
-
-                    if (targetOwners.Length > 0)
+                    // Out of ammo: the action is not accepted at all(the number lives in the engine, AnticrisisManagerRole.Items)
+                    if(p.Role is AnticrisisManagerRole { Items: <= 0 })
                     {
-                        try
-                        {
-                            overtime.ConfirmAction(p, targetOwners);
-                        }
-                        catch
-                        {
-                            // Ignore re-confirmation exceptions if already added
-                        }
+                        pendingOvertimeSelections.TryRemove(userId, out _);
+                    }
+                    else
+                    {
+                        // Only remember the choice. It is passed to the engine once, on "ready"
+                        //(the engine appends an ability on every ConfirmAction and spends ammo, so re-submitting would duplicate it).
+                        pendingOvertimeSelections[userId] = targets;
                     }
                 }
             }
@@ -706,17 +733,45 @@ namespace WebServer.Model.ParanoiaCorp
         {
             bool shouldAdvance = false;
 
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not OvertimeCycle overtime) return;
+                if(Engine.CurrentCycle is not OvertimeCycle overtime) return;
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null || !p.IsAlive) return;
-                if (p.Role is GeneralDirectorRole) return;
+                if(p == null || !p.IsAlive) return;
+                if(p.Role is GeneralDirectorRole) return;
+                if(overtimeReadyStatus.ContainsKey(userId)) return;
+
+                // Register the chosen action in the engine exactly once
+                if(pendingOvertimeSelections.TryGetValue(userId, out ulong[]? targets) && targets is { Length: > 0 })
+                {
+                    IRoleOwner[] targetOwners = targets
+                        .Select(tId => Engine.Players.FirstOrDefault(x => x.Id == tId))
+                        .Where(x => x != null && x.IsAlive)
+                        .Cast<IRoleOwner>()
+                        .ToArray();
+
+                    if(targetOwners.Length == targets.Length)
+                    {
+                        try
+                        {
+                            overtime.ConfirmAction(p, targetOwners);
+                        }
+                        catch
+                        {
+                            // Invalid action(dead target etc.): treat as a skipped night
+                            pendingOvertimeSelections.TryRemove(userId, out _);
+                        }
+                    }
+                    else
+                    {
+                        pendingOvertimeSelections.TryRemove(userId, out _);
+                    }
+                }
 
                 overtime.SetPlayerReady(p);
                 overtimeReadyStatus[userId] = true;
 
-                if (overtime.CanFinish())
+                if(overtime.CanFinish())
                 {
                     shouldAdvance = true;
                     // Execute actions & advance to Morning
@@ -725,7 +780,7 @@ namespace WebServer.Model.ParanoiaCorp
                 }
             }
 
-            if (shouldAdvance)
+            if(shouldAdvance)
             {
                 await BroadcastMorningAnnouncementsAsync();
             }
@@ -738,12 +793,12 @@ namespace WebServer.Model.ParanoiaCorp
             overtimeReadyStatus.Clear();
             pendingOvertimeSelections.Clear();
 
-            // Deliver any postponed reports due for Overtime (e.g. Auditor reports)
-            foreach (var kvp in playerPostponedReports)
+            // Deliver any postponed reports due for Overtime(e.g. Auditor reports)
+            foreach(var kvp in playerPostponedReports)
             {
-                if (kvp.Value.Count > 0)
+                if(kvp.Value.Count > 0)
                 {
-                    if (!playerPrivateReports.ContainsKey(kvp.Key))
+                    if(!playerPrivateReports.ContainsKey(kvp.Key))
                     {
                         playerPrivateReports[kvp.Key] = new List<ReportItemDTO>();
                     }
@@ -755,7 +810,7 @@ namespace WebServer.Model.ParanoiaCorp
 
         private void ProcessMorningCycle()
         {
-            if (Engine.CurrentCycle is not MorningCycle morning) return;
+            if(Engine.CurrentCycle is not MorningCycle morning) return;
 
             currentMorningNews.Clear();
             playerPrivateReports.Clear();
@@ -764,18 +819,18 @@ namespace WebServer.Model.ParanoiaCorp
             var facadeResult = ParanoiaLogFacade.ProcessMorningLogs(morning.ActionLogs, Engine, Engine.Day);
             currentMorningNews.AddRange(facadeResult.PublicNews);
 
-            foreach (var kvp in facadeResult.PrivateReports)
+            foreach(var kvp in facadeResult.PrivateReports)
             {
-                if (!playerPrivateReports.ContainsKey(kvp.Key))
+                if(!playerPrivateReports.ContainsKey(kvp.Key))
                 {
                     playerPrivateReports[kvp.Key] = new List<ReportItemDTO>();
                 }
                 playerPrivateReports[kvp.Key].AddRange(kvp.Value);
             }
 
-            foreach (var kvp in facadeResult.PostponedReports)
+            foreach(var kvp in facadeResult.PostponedReports)
             {
-                if (!playerPostponedReports.ContainsKey(kvp.Key))
+                if(!playerPostponedReports.ContainsKey(kvp.Key))
                 {
                     playerPostponedReports[kvp.Key] = new List<ReportItemDTO>();
                 }
@@ -783,7 +838,7 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // Check if game has ended
-            if (morning.ResolveWinner(out Team? winner))
+            if(morning.ResolveWinner(out Team? winner))
             {
                 Engine.NextTurn(); // Advances to EndGameCycle
             }
@@ -791,16 +846,16 @@ namespace WebServer.Model.ParanoiaCorp
 
         public async Task HandleDirectorStartBoardAsync(ulong userId)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not MorningCycle morning) return;
+                if(Engine.CurrentCycle is not MorningCycle morning) return;
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null || p.Role is not GeneralDirectorRole) return;
+                if(p == null || p.Role is not GeneralDirectorRole) return;
 
                 morning.SetDirectorReady();
                 directorSelectedCandidate = null;
 
-                if (morning.CanFinish())
+                if(morning.CanFinish())
                 {
                     Engine.NextTurn(); // Advances to DirectorBoardCycle or EndGameCycle
                 }
@@ -809,34 +864,45 @@ namespace WebServer.Model.ParanoiaCorp
             await BroadcastStateUpdateAsync();
         }
 
-        public async Task HandleDirectorSelectCandidateAsync(ulong userId, ulong candidateId)
+        public async Task<bool> HandleDirectorSelectCandidateAsync(ulong userId, ulong candidateId)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not DirectorBoardCycle board) return;
+                if(Engine.CurrentCycle is not DirectorBoardCycle board) return false;
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null || p.Role is not GeneralDirectorRole) return;
+                if(p == null || p.Role is not GeneralDirectorRole) return false;
 
-                Player? candidate = board.EligibleForFiring.FirstOrDefault(c => c.Id == candidateId);
-                if (candidate == null) return;
+                Player? candidate = Engine.AlivePlayers.FirstOrDefault(c => c.Id == candidateId);
+                if(candidate == null)
+                {
+                    return false;
+                }
 
-                directorSelectedCandidate = candidateId;
-                board.ChooseCandidate(candidate);
+                if(board.CanSkipTurn || board.CandidatesForFiring.Any(c => c.Id == candidateId))
+                {
+                    directorSelectedCandidate = candidateId;
+                    board.ChooseCandidate(candidate);
+                }
+                else
+                {
+                    return false;
+                }
             }
 
             await BroadcastStateUpdateAsync();
+            return true;
         }
 
         public async Task HandleDirectorUseVetoAsync(ulong userId)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not DirectorBoardCycle board) return;
+                if(Engine.CurrentCycle is not DirectorBoardCycle board) return;
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null || p.Role is not GeneralDirectorRole) return;
+                if(p == null || p.Role is not GeneralDirectorRole) return;
 
                 bool used = board.UseVeto();
-                if (used)
+                if(used)
                 {
                     directorSelectedCandidate = null;
                     currentMorningNews.Add(new NewsItemDTO
@@ -852,39 +918,60 @@ namespace WebServer.Model.ParanoiaCorp
             await BroadcastStateUpdateAsync();
         }
 
-        public async Task HandleDirectorFireAsync(ulong userId, ulong? candidateId = null)
+        public async Task<bool> HandleDirectorFireAsync(ulong userId, ulong? candidateId = null)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not DirectorBoardCycle board) return;
+                if(Engine.CurrentCycle is not DirectorBoardCycle board)
+                {
+                    return false;
+                }
+
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null || p.Role is not GeneralDirectorRole) return;
+                if(p == null || p.Role is not GeneralDirectorRole)
+                {
+                    return false;
+                }
 
                 ulong? selectedId = candidateId ?? directorSelectedCandidate;
-                if (!selectedId.HasValue) return;
+                if(!selectedId.HasValue)
+                {
+                    return false;
+                }
 
-                Player? target = board.EligibleForFiring.FirstOrDefault(x => x.Id == selectedId.Value);
-                if (target == null) return;
+                Player? target = Engine.AlivePlayers.FirstOrDefault(c => c.Id == candidateId);
+                if(target == null)
+                {
+                    return false;
+                }
 
-                board.ChooseCandidate(target);
-                directorSelectedCandidate = null;
+                if(board.CanSkipTurn || board.CandidatesForFiring.Any(c => c.Id == candidateId))
+                {
+                    directorSelectedCandidate = candidateId;
+                    board.ChooseCandidate(target);
+                }
+                else
+                {
+                    return false;
+                }
 
                 Engine.NextTurn(); // Advances to EveningCycle
                 currentEveningCycle = Engine.CurrentCycle as EveningCycle;
             }
 
             await BroadcastStateUpdateAsync();
+            return true;
         }
 
         public async Task HandleDirectorSkipAsync(ulong userId)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not DirectorBoardCycle board) return;
+                if(Engine.CurrentCycle is not DirectorBoardCycle board) return;
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null || p.Role is not GeneralDirectorRole) return;
+                if(p == null || p.Role is not GeneralDirectorRole) return;
 
-                if (!board.CanSkipTurn) return;
+                if(!board.CanSkipTurn) return;
 
                 board.ChooseCandidate(null);
                 directorSelectedCandidate = null;
@@ -906,14 +993,14 @@ namespace WebServer.Model.ParanoiaCorp
 
         public async Task HandleEveningFinishAsync(ulong userId)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
-                if (Engine.CurrentCycle is not EveningCycle evening) return;
+                if(Engine.CurrentCycle is not EveningCycle evening) return;
                 Player? p = Engine.Players.FirstOrDefault(x => x.Id == userId);
-                if (p == null) return;
+                if(p == null) return;
 
                 // Either the General Director or the Dismissed player can finalize
-                if (p.Role is not GeneralDirectorRole && p.Id != evening.Elected.Id) return;
+                if(p.Role is not GeneralDirectorRole && p.Id != evening.Elected.Id) return;
 
                 evening.Fire(); // Elected.Kill()
                 currentEveningCycle = null;
@@ -941,18 +1028,18 @@ namespace WebServer.Model.ParanoiaCorp
 
         public async Task<bool> SendChatMessageAsync(ulong senderId, string scope, string content)
         {
-            if (string.IsNullOrWhiteSpace(content)) return false;
+            if(string.IsNullOrWhiteSpace(content)) return false;
 
-            lock (syncRoot)
+            lock(syncRoot)
             {
                 PlayerDomain? domain = Players.FirstOrDefault(p => p.Id == senderId);
-                if (domain == null) return false;
+                if(domain == null) return false;
 
                 Player player = domain.GameRepresentation;
                 var scopes = GetAuthorizedChatScopes(player);
                 var matchedScope = scopes.FirstOrDefault(s => s.Scope.Equals(scope, StringComparison.OrdinalIgnoreCase));
 
-                if (matchedScope == null || !matchedScope.CanWrite)
+                if(matchedScope == null || !matchedScope.CanWrite)
                 {
                     return false; // Unauthorized to write in this scope
                 }
@@ -978,14 +1065,14 @@ namespace WebServer.Model.ParanoiaCorp
 
         public List<ParanoiaChatMessageDTO> GetChatHistory(ulong userId, string scope)
         {
-            lock (syncRoot)
+            lock(syncRoot)
             {
                 PlayerDomain? domain = Players.FirstOrDefault(p => p.Id == userId);
-                if (domain == null) return new();
+                if(domain == null) return new();
 
                 Player player = domain.GameRepresentation;
                 var scopes = GetAuthorizedChatScopes(player);
-                if (!scopes.Any(s => s.Scope.Equals(scope, StringComparison.OrdinalIgnoreCase)))
+                if(!scopes.Any(s => s.Scope.Equals(scope, StringComparison.OrdinalIgnoreCase)))
                 {
                     return new(); // Unauthorized to read
                 }
@@ -1003,10 +1090,21 @@ namespace WebServer.Model.ParanoiaCorp
 
         public async Task BroadcastStateUpdateAsync()
         {
-            if (hubContext == null) return;
-            if (!lobbyCleanedUp && Engine.CurrentCycle is EndGameCycle)
+            if(hubContext == null) return;
+            if(!lobbyCleanedUp && Engine.CurrentCycle is EndGameCycle endCycle)
             {
                 lobbyCleanedUp = true;
+                if(stats is not null)
+                {
+                    try
+                    {
+                        await stats.RecordAsync(BuildResults(endCycle));
+                    }
+                    catch
+                    {
+                        /* stats must never break the game */
+                    }
+                }
                 waitRoomRepository?.DeleteRoom(RoomId);
             }
             string groupName = LobbyHubConstants.MapGroupName(RoomId);
@@ -1014,16 +1112,37 @@ namespace WebServer.Model.ParanoiaCorp
             await hubContext.Clients.Group(groupName).SendAsync("ParanoiaStateChanged", RoomId);
         }
 
+        private List<GameResultEntity> BuildResults(EndGameCycle end)
+        {
+            Team? winner = end.EndGameHistory.Winner;
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            return Players.Select(d =>
+            {
+                Player p = d.GameRepresentation;
+                Team team = p.Role.GetTeam();
+                return new GameResultEntity
+                {
+                    UserId =(long)p.Id,
+                    PlayedAt = now,
+                    RoleKey = p.Role.IntoSignature().ToString(),
+                    Faction = team.ToString(),
+                    Result = !winner.HasValue ? 2 :(team == winner.Value ? 1 : 0),
+                    Survived = p.IsAlive ? 1 : 0,
+                    PlayerCount = Players.Count
+                };
+            }).ToList();
+        }
+
         private async Task BroadcastChatMessageAsync(string scope)
         {
-            if (hubContext == null) return;
+            if(hubContext == null) return;
             string groupName = LobbyHubConstants.MapGroupName(RoomId);
             await hubContext.Clients.Group(groupName).SendAsync("ParanoiaChatUpdated", RoomId, scope);
         }
 
         private async Task BroadcastMorningAnnouncementsAsync()
         {
-            if (hubContext == null) return;
+            if(hubContext == null) return;
             string groupName = LobbyHubConstants.MapGroupName(RoomId);
             await hubContext.Clients.Group(groupName).SendAsync("ParanoiaMorningBrief", RoomId);
         }

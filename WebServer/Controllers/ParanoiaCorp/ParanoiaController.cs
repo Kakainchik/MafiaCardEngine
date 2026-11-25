@@ -15,9 +15,7 @@ namespace WebServer.Controllers.ParanoiaCorp
         private readonly IParanoiaLobbyService lobbyService;
         private readonly IParanoiaGameRepository gameRepository;
 
-        public ParanoiaController(
-            IParanoiaLobbyService lobbyService,
-            IParanoiaGameRepository gameRepository)
+        public ParanoiaController(IParanoiaLobbyService lobbyService, IParanoiaGameRepository gameRepository)
         {
             this.lobbyService = lobbyService;
             this.gameRepository = gameRepository;
@@ -27,7 +25,7 @@ namespace WebServer.Controllers.ParanoiaCorp
         [HttpGet("roles")]
         public IActionResult GetRoleDirectory()
         {
-            var roles = ParanoiaRoleCatalogue.GetAllRoles();
+            IReadOnlyCollection<RoleInfoDTO> roles = ParanoiaRoleCatalogue.GetAllRoles();
             return Ok(roles);
         }
 
@@ -36,10 +34,10 @@ namespace WebServer.Controllers.ParanoiaCorp
         {
             try
             {
-                var room = lobbyService.GetLobby(roomId);
+                ParanoiaRoomDTO room = lobbyService.GetLobby(roomId);
                 return Ok(room);
             }
-            catch (KeyNotFoundException)
+            catch(KeyNotFoundException)
             {
                 return NotFound(new { error = $"Room {roomId} not found." });
             }
@@ -54,7 +52,7 @@ namespace WebServer.Controllers.ParanoiaCorp
         [HttpPost("room/{roomId:int}/role")]
         public async Task<IActionResult> UpdateRolePool([FromRoute] int roomId, [FromBody] UpdateRolePoolRequest req)
         {
-            if (!Enum.TryParse<ParanoiaRoleSignature>(req.Role, true, out var roleSig))
+            if(!Enum.TryParse<ParanoiaRoleSignature>(req.Role, true, out var roleSig))
             {
                 return BadRequest(new { error = $"Invalid role signature: {req.Role}" });
             }
@@ -77,20 +75,38 @@ namespace WebServer.Controllers.ParanoiaCorp
             return Ok(new { success = true });
         }
 
+        [HttpPost("room/{roomId:int}/close")]
+        public async Task<IActionResult> CloseRoom([FromRoute] int roomId)
+        {
+            try
+            {
+                await lobbyService.CloseRoomAsync(roomId, GetCurrentUserId());
+                return Ok(new { success = true });
+            }
+            catch(KeyNotFoundException)
+            {
+                return NotFound(new { error = $"Room {roomId} not found." });
+            }
+            catch(UnauthorizedAccessException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new { error = ex.Message });
+            }
+        }
+
         [HttpPost("room/{roomId:int}/start")]
         public async Task<IActionResult> StartGame([FromRoute] int roomId)
         {
             ulong userId = GetCurrentUserId();
             try
             {
-                var session = await lobbyService.StartGameAsync(roomId, userId);
+                ParanoiaGameSession session = await lobbyService.StartGameAsync(roomId, userId);
                 return Ok(new { success = true, roomId = session.RoomId });
             }
-            catch (UnauthorizedAccessException ex)
+            catch(UnauthorizedAccessException ex)
             {
                 return Forbid(ex.Message);
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
             }
@@ -100,18 +116,18 @@ namespace WebServer.Controllers.ParanoiaCorp
         public IActionResult GetPlayerState([FromRoute] int roomId)
         {
             ulong userId = GetCurrentUserId();
-            var session = gameRepository.GetGame(roomId);
-            if (session == null)
+            ParanoiaGameSession? session = gameRepository.GetGame(roomId);
+            if(session == null)
             {
                 return NotFound(new { error = $"Active game session not found for room {roomId}." });
             }
 
             try
             {
-                var state = session.GetPlayerView(userId);
+                ParanoiaPlayerViewDTO state = session.GetPlayerView(userId);
                 return Ok(state);
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
             }
@@ -121,13 +137,13 @@ namespace WebServer.Controllers.ParanoiaCorp
         public async Task<IActionResult> SubmitAction([FromRoute] int roomId, [FromBody] PlayerActionRequestDTO req)
         {
             ulong userId = GetCurrentUserId();
-            var session = gameRepository.GetGame(roomId);
-            if (session == null)
+            ParanoiaGameSession? session = gameRepository.GetGame(roomId);
+            if(session == null)
             {
                 return NotFound(new { error = $"Active game session not found for room {roomId}." });
             }
 
-            switch (req.ActionType.ToLowerInvariant())
+            switch(req.ActionType.ToLowerInvariant())
             {
                 case "intro_ready":
                     await session.HandleIntroReadyAsync(userId);
@@ -145,11 +161,17 @@ namespace WebServer.Controllers.ParanoiaCorp
                     await session.HandleDirectorStartBoardAsync(userId);
                     break;
                 case "director_select":
-                    if (!req.CandidateId.HasValue) return BadRequest(new { error = "CandidateId is required." });
-                    await session.HandleDirectorSelectCandidateAsync(userId, req.CandidateId.Value);
+                    if(!req.CandidateId.HasValue) return BadRequest(new { error = "CandidateId is required." });
+                    if(!await session.HandleDirectorSelectCandidateAsync(userId, req.CandidateId.Value))
+                    {
+                        return BadRequest(new { error = "This employee cannot be selected right now." });
+                    }
                     break;
                 case "director_fire":
-                    await session.HandleDirectorFireAsync(userId, req.CandidateId);
+                    if(!await session.HandleDirectorFireAsync(userId, req.CandidateId))
+                    {
+                        return BadRequest(new { error = "This employee cannot be dismissed right now. Pick a nominated employee from the list(or use the veto)." });
+                    }
                     break;
                 case "director_veto":
                     await session.HandleDirectorUseVetoAsync(userId);
@@ -173,7 +195,7 @@ namespace WebServer.Controllers.ParanoiaCorp
         {
             ulong userId = GetCurrentUserId();
             var session = gameRepository.GetGame(roomId);
-            if (session == null)
+            if(session == null)
             {
                 return NotFound(new { error = $"Active game session not found for room {roomId}." });
             }
@@ -187,13 +209,13 @@ namespace WebServer.Controllers.ParanoiaCorp
         {
             ulong userId = GetCurrentUserId();
             var session = gameRepository.GetGame(roomId);
-            if (session == null)
+            if(session == null)
             {
                 return NotFound(new { error = $"Active game session not found for room {roomId}." });
             }
 
             bool sent = await session.SendChatMessageAsync(userId, req.Scope, req.Message);
-            if (!sent)
+            if(!sent)
             {
                 return Forbid();
             }
@@ -204,7 +226,7 @@ namespace WebServer.Controllers.ParanoiaCorp
         private ulong GetCurrentUserId()
         {
             string? idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (ulong.TryParse(idClaim, out ulong id))
+            if(ulong.TryParse(idClaim, out ulong id))
             {
                 return id;
             }

@@ -35,7 +35,7 @@ namespace WebServer.Services
         public IEnumerable<WaitRoomDTO> GetRooms(int page, bool onlyValid = true)
         {
             page = Math.Abs(page);
-            int offset = PAGE_SIZE * (page - 1);
+            int offset = PAGE_SIZE *(page - 1);
             Range listRange = offset..(offset + PAGE_SIZE);
 
             IEnumerable<WaitRoomDomain> domains;

@@ -23,18 +23,23 @@ namespace WebServer.Services
         /// Gets random token sized 40 bytes.
         /// </summary>
         /// <returns>Token string.</returns>
-        public string GenerateJwtToken(ulong userId, string username)
+        public string GenerateJwtToken(ulong userId, string username, bool isAdmin = false)
         {
             //Generate token that is valid for 20 day
             byte[] key = Encoding.ASCII.GetBytes(jwtSettings.Secret);
             JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
+            List<Claim> claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, userId.ToString(), ClaimValueTypes.Integer64),
+                new Claim(ClaimTypes.Name, username, ClaimValueTypes.String)
+            };
+            if(isAdmin)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, "Admin", ClaimValueTypes.String));
+            }
             SecurityTokenDescriptor tokenDescriptor = new SecurityTokenDescriptor()
             {
-                Subject = new ClaimsIdentity(new[]
-                {
-                    new Claim(ClaimTypes.NameIdentifier, userId.ToString(), ClaimValueTypes.Integer64),
-                    new Claim(ClaimTypes.Name, username, ClaimValueTypes.String)
-                }),
+                Subject = new ClaimsIdentity(claims),
                 Expires = DateTime.UtcNow.AddDays(20),
                 Audience = jwtSettings.Audience,
                 Issuer = jwtSettings.Issuer,
@@ -90,7 +95,7 @@ namespace WebServer.Services
                     ClockSkew = TimeSpan.Zero
                 }, out SecurityToken validatedToken);
 
-                var jwtToken = (JwtSecurityToken)validatedToken;
+                var jwtToken =(JwtSecurityToken)validatedToken;
                 var userId = int.Parse(jwtToken.Claims.First(x => x.Type == "Id").Value);
 
                 return userId;

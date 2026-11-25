@@ -41,8 +41,8 @@ namespace WebServer.Services
             await tokenRepository.RemoveUserOldTokens(user.Id);
 
             return new JwtDTO(user.Id,
-                user.Username,
-                jwtService.GenerateJwtToken(user.Id, user.Username),
+               (user.Nickname ?? user.Username),
+                jwtService.GenerateJwtToken(user.Id,(user.Nickname ?? user.Username)),
                 tokenEntity.Token);
         }
 
@@ -79,8 +79,8 @@ namespace WebServer.Services
             await tokenRepository.RemoveUserOldTokens(user.Id);
 
             return new JwtDTO(user.Id,
-                user.Username,
-                jwtService.GenerateJwtToken(user.Id, user.Username),
+               (user.Nickname ?? user.Username),
+                jwtService.GenerateJwtToken(user.Id,(user.Nickname ?? user.Username)),
                 newRefreshToken.Token);
         }
 

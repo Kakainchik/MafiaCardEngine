@@ -7,8 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="ParanoiaCorp\Cycles\Abilities\" />
-    <Folder Include="ParanoiaCorp\Cycles\Visitors\" />
+    <Compile Remove="ParanoiaCorp\Cycles\Abilities\**" />
+    <Compile Remove="ParanoiaCorp\Cycles\Visitors\**" />
+    <EmbeddedResource Remove="ParanoiaCorp\Cycles\Abilities\**" />
+    <EmbeddedResource Remove="ParanoiaCorp\Cycles\Visitors\**" />
+    <None Remove="ParanoiaCorp\Cycles\Abilities\**" />
+    <None Remove="ParanoiaCorp\Cycles\Visitors\**" />
   </ItemGroup>
 
 </Project>

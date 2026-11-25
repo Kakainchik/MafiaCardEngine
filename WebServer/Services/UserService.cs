@@ -47,7 +47,7 @@ namespace WebServer.Services
         public async Task<IEnumerable<UserDTO>> GetUsers(int page)
         {
             page = Math.Abs(page);
-            int offset = PAGE_SIZE * (page - 1);
+            int offset = PAGE_SIZE *(page - 1);
             Range listRange = offset..(offset + PAGE_SIZE);
 
             IEnumerable<UserEntity> entities = await userRepository.GetUsers(listRange);

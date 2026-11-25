@@ -10,7 +10,7 @@ namespace WebServer.Model.ParanoiaCorp
         {
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.GENERAL_DIRECTOR,
+                Signature =(byte)RoleSignature.GENERAL_DIRECTOR,
                 RoleKey = "GENERAL_DIRECTOR",
                 NameEn = "General Director",
                 NameRu = "Генеральный Директор",
@@ -29,12 +29,12 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.CLERK,
+                Signature =(byte)RoleSignature.CLERK,
                 RoleKey = "CLERK",
                 NameEn = "Clerk",
                 NameRu = "Клерк",
-                DescriptionEn = "Faithful employee of the Corporation. No overtime duties (you sleep peacefully at home). During board meetings, participate in discussions to deduce enemies of the company.",
-                DescriptionRu = "Рядовой добросовестный сотрудник Корпорации. Сверхурочных обязанностей нет (ночью спокойно спите дома). На заседаниях участвуете в обсуждениях, вычисляя врагов компании.",
+                DescriptionEn = "Faithful employee of the Corporation. No overtime duties(you sleep peacefully at home). During board meetings, participate in discussions to deduce enemies of the company.",
+                DescriptionRu = "Рядовой добросовестный сотрудник Корпорации. Сверхурочных обязанностей нет(ночью спокойно спите дома). На заседаниях участвуете в обсуждениях, вычисляя врагов компании.",
                 AbilityEn = "No active overtime ability.",
                 AbilityRu = "Нет активной ночной способности.",
                 Team = 0,
@@ -48,12 +48,12 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.SECURITY_SPECIALIST,
+                Signature =(byte)RoleSignature.SECURITY_SPECIALIST,
                 RoleKey = "SECURITY_SPECIALIST",
                 NameEn = "Security Specialist",
                 NameRu = "Специалист СБ",
-                DescriptionEn = "Conducts confidential security checks on colleagues. Detects whether an employee is loyal (Corporation) or dangerous (Syndicate / Outsiders). Note: Shadow Director and Startup Founder have sanitized records and show as peaceful.",
-                DescriptionRu = "Проводит конфиденциальные проверки службы безопасности. Определяет, лоялен ли сотрудник (Корпорация) или опасен (Синдикат / другие). Теневой Директор и Основатель Стартапа маскируются под мирных.",
+                DescriptionEn = "Conducts confidential security checks on colleagues. Detects whether an employee is loyal(Corporation) or dangerous(Syndicate / Outsiders). Note: Shadow Director and Startup Founder have sanitized records and show as peaceful.",
+                DescriptionRu = "Проводит конфиденциальные проверки службы безопасности. Определяет, лоялен ли сотрудник(Корпорация) или опасен(Синдикат / другие). Теневой Директор и Основатель Стартапа маскируются под мирных.",
                 AbilityEn = "Investigate 1 employee overnight to detect loyalty status.",
                 AbilityRu = "Проверить 1 сотрудника сверхурочно на благонадёжность.",
                 Team = 0,
@@ -67,14 +67,14 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.AUDITOR,
+                Signature =(byte)RoleSignature.AUDITOR,
                 RoleKey = "AUDITOR",
                 NameEn = "Auditor",
                 NameRu = "Аудитор",
                 DescriptionEn = "Deep forensic analysis of company affairs. During overtime you audit one employee. Due to bureaucratic audit processing, the full findings and exact role are delivered to you at the NEXT overtime shift.",
                 DescriptionRu = "Глубокая финансовая проверка дел компании. Во время сверхурочных вы аудируете сотрудника. Из-за бюрократии точный отчет и роль доставляются вам в начале СЛЕДУЮЩИХ сверхурочных.",
-                AbilityEn = "Audit 1 colleague (findings revealed during next overtime).",
-                AbilityRu = "Провести аудит 1 коллеги (результат в следующих сверхурочных).",
+                AbilityEn = "Audit 1 colleague(findings revealed during next overtime).",
+                AbilityRu = "Провести аудит 1 коллеги(результат в следующих сверхурочных).",
                 Team = 0,
                 TeamName = "Corporation",
                 TeamNameRu = "Корпорация",
@@ -86,7 +86,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.HR_MANAGER,
+                Signature =(byte)RoleSignature.HR_MANAGER,
                 RoleKey = "HR_MANAGER",
                 NameEn = "HR Manager",
                 NameRu = "HR Менджер",
@@ -105,7 +105,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.SYSTEM_ADMINISTRATOR,
+                Signature =(byte)RoleSignature.SYSTEM_ADMINISTRATOR,
                 RoleKey = "SYSTEM_ADMINISTRATOR",
                 NameEn = "System Administrator",
                 NameRu = "Системный Администратор",
@@ -124,7 +124,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.ANTICRISIS_MANAGER,
+                Signature =(byte)RoleSignature.ANTICRISIS_MANAGER,
                 RoleKey = "ANTICRISIS_MANAGER",
                 NameEn = "Anticrisis Manager",
                 NameRu = "Антикризисный Менеджер",
@@ -143,7 +143,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.INTERN,
+                Signature =(byte)RoleSignature.INTERN,
                 RoleKey = "INTERN",
                 NameEn = "Intern",
                 NameRu = "Стажёр",
@@ -162,7 +162,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.SCRUM_MASTER,
+                Signature =(byte)RoleSignature.SCRUM_MASTER,
                 RoleKey = "SCRUM_MASTER",
                 NameEn = "Scrum Master",
                 NameRu = "Scrum Мастер",
@@ -181,7 +181,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.SHAREHOLDER,
+                Signature =(byte)RoleSignature.SHAREHOLDER,
                 RoleKey = "SHAREHOLDER",
                 NameEn = "Shareholder",
                 NameRu = "Акционер",
@@ -200,7 +200,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.LAYOFF_CANDIDATE,
+                Signature =(byte)RoleSignature.LAYOFF_CANDIDATE,
                 RoleKey = "LAYOFF_CANDIDATE",
                 NameEn = "Layoff Candidate",
                 NameRu = "Кандидат на Увольнение",
@@ -220,7 +220,7 @@ namespace WebServer.Model.ParanoiaCorp
             // Syndicate
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.MASTER_OF_COMPROMISING,
+                Signature =(byte)RoleSignature.MASTER_OF_COMPROMISING,
                 RoleKey = "MASTER_OF_COMPROMISING",
                 NameEn = "Master of Compromising",
                 NameRu = "Мастер Компромата",
@@ -239,7 +239,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.SPY,
+                Signature =(byte)RoleSignature.SPY,
                 RoleKey = "SPY",
                 NameEn = "Spy",
                 NameRu = "Шпион",
@@ -258,7 +258,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.HACKER,
+                Signature =(byte)RoleSignature.HACKER,
                 RoleKey = "HACKER",
                 NameEn = "Hacker",
                 NameRu = "Хакер",
@@ -277,12 +277,12 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.SHADOW_DIRECTOR,
+                Signature =(byte)RoleSignature.SHADOW_DIRECTOR,
                 RoleKey = "SHADOW_DIRECTOR",
                 NameEn = "Shadow Director",
                 NameRu = "Теневой Директор",
-                DescriptionEn = "Secret mastermind behind the corporate conspiracy. Recruits loyal employees (especially Interns) into the Syndicate as Masters of Compromising. Investigated as peaceful by Security.",
-                DescriptionRu = "Теневой лидер Синдиката. Вербует сотрудников (особенно стажеров) в Синдикат, превращая в Мастеров Компромата. Для СБ выглядит как благонадёжный мирный.",
+                DescriptionEn = "Secret mastermind behind the corporate conspiracy. Recruits loyal employees(especially Interns) into the Syndicate as Masters of Compromising. Investigated as peaceful by Security.",
+                DescriptionRu = "Теневой лидер Синдиката. Вербует сотрудников(особенно стажеров) в Синдикат, превращая в Мастеров Компромата. Для СБ выглядит как благонадёжный мирный.",
                 AbilityEn = "Attempt to recruit 1 employee into the Syndicate.",
                 AbilityRu = "Попытаться завербовать 1 сотрудника в Синдикат.",
                 Team = 1,
@@ -297,7 +297,7 @@ namespace WebServer.Model.ParanoiaCorp
             // Startup
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.STARUP_FOUNDER,
+                Signature =(byte)RoleSignature.STARUP_FOUNDER,
                 RoleKey = "STARUP_FOUNDER",
                 NameEn = "Startup Founder",
                 NameRu = "Основатель Стартапа",
@@ -316,7 +316,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.EVANGELIST,
+                Signature =(byte)RoleSignature.EVANGELIST,
                 RoleKey = "EVANGELIST",
                 NameEn = "Evangelist",
                 NameRu = "Евангелист",
@@ -336,7 +336,7 @@ namespace WebServer.Model.ParanoiaCorp
             // Singles / Independent
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.RAIDER,
+                Signature =(byte)RoleSignature.RAIDER,
                 RoleKey = "RAIDER",
                 NameEn = "Raider",
                 NameRu = "Рейдер",
@@ -355,7 +355,7 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.POLITICAL_STRATEGIST,
+                Signature =(byte)RoleSignature.POLITICAL_STRATEGIST,
                 RoleKey = "POLITICAL_STRATEGIST",
                 NameEn = "Political Strategist",
                 NameRu = "Политтехнолог",
@@ -375,14 +375,14 @@ namespace WebServer.Model.ParanoiaCorp
             // Outsource
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.OUTSOURCER,
+                Signature =(byte)RoleSignature.OUTSOURCER,
                 RoleKey = "OUTSOURCER",
                 NameEn = "Outsourcer",
                 NameRu = "Аутсорсер",
-                DescriptionEn = "External subcontractor looking to expand contractor headcount. Overtime resurrects a dismissed colleague, returning them to the company as an Outsourcer.",
-                DescriptionRu = "Внешний подрядчик. Сверхурочно может воскресить уволенного коллегу, вернув его в строй в качестве нового Аутсорсера по B2B контракту.",
-                AbilityEn = "Resurrect 1 dismissed colleague as an Outsourcer.",
-                AbilityRu = "Воскресить 1 уволенного коллегу в статусе Аутсорсера.",
+                DescriptionEn = "External subcontractor looking to expand contractor headcount. Every overtime offers an outsourcing contract to an active colleague; if that colleague is dismissed the same night, they return as an Outsourcer.",
+                DescriptionRu = "Внешний подрядчик. Сверхурочно предлагает B2B-контракт действующему коллеге: если его уволят этой же ночью, он вернётся в строй Аутсорсером.",
+                AbilityEn = "Offer a contract to 1 active colleague; if dismissed tonight, they become an Outsourcer.",
+                AbilityRu = "Предложить контракт 1 действующему коллеге; если его уволят этой ночью, он станет Аутсорсером.",
                 Team = 3,
                 TeamName = "Outsource",
                 TeamNameRu = "Аутсорс",
@@ -394,12 +394,12 @@ namespace WebServer.Model.ParanoiaCorp
 
             RegisterRole(new RoleInfoDTO
             {
-                Signature = (byte)RoleSignature.ALUMNI_MANAGER,
+                Signature =(byte)RoleSignature.ALUMNI_MANAGER,
                 RoleKey = "ALUMNI_MANAGER",
                 NameEn = "Alumni Manager",
                 NameRu = "Alumni Менеджер",
-                DescriptionEn = "Corporate relations officer who maintains contact with former staff. Overtime communicates in both the Outsource chat and the Former Colleagues Club (dismissed chat). Immune to Startup poaching.",
-                DescriptionRu = "Координатор по связям с уволенными. Сверхурочно общается и в чате Аутсорса, и в Клубе Бывших Коллег (среди уволенных). Иммунитет к вербовке в Стартап.",
+                DescriptionEn = "Corporate relations officer who maintains contact with former staff. Overtime communicates in both the Outsource chat and the Former Colleagues Club(dismissed chat). Immune to Startup poaching.",
+                DescriptionRu = "Координатор по связям с уволенными. Сверхурочно общается и в чате Аутсорса, и в Клубе Бывших Коллег(среди уволенных). Иммунитет к вербовке в Стартап.",
                 AbilityEn = "Access to Outsource chat and Club of Former Colleagues.",
                 AbilityRu = "Доступ к чату Аутсорса и Клубу Бывших Коллег.",
                 Team = 3,

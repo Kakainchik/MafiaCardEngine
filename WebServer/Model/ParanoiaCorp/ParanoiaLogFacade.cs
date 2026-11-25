@@ -41,7 +41,7 @@ namespace WebServer.Model.ParanoiaCorp
             void AddPrivateReport(ulong userId, string en, string ru, bool isPostponed = false)
             {
                 var targetDict = isPostponed ? result.PostponedReports : result.PrivateReports;
-                if (!targetDict.ContainsKey(userId))
+                if(!targetDict.ContainsKey(userId))
                 {
                     targetDict[userId] = new List<ReportItemDTO>();
                 }
@@ -55,15 +55,15 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // 1. Process Control Actions
-            foreach (var action in logs.Where(a => a.Action == ActionType.CONTROL))
+            foreach(var action in logs.Where(a => a.Action == ActionType.CONTROL))
             {
-                if (action.Executor.Owner != null)
+                if(action.Executor.Owner != null)
                 {
                     AddPrivateReport(action.Executor.Owner.Id,
                         "A fake directive was issued under executive stationery. The employee's actions were manipulated.",
                         "Фейковое распоряжение руководства разослано. Поведение сотрудника успешно скорректировано.");
                 }
-                if (action.Target.Owner != null)
+                if(action.Target.Owner != null)
                 {
                     AddPrivateReport(action.Target.Owner.Id,
                         "You received an urgent, irregular order from leadership. You were forced to alter your scheduled overtime duties.",
@@ -72,9 +72,9 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // 2. Process Swap Actions
-            foreach (var action in logs.Where(a => a.Action == ActionType.SWAP))
+            foreach(var action in logs.Where(a => a.Action == ActionType.SWAP))
             {
-                if (action.Target.Owner != null)
+                if(action.Target.Owner != null)
                 {
                     AddPrivateReport(action.Target.Owner.Id,
                         "Your shift assignments in the system were shuffled unexpectedly overnight.",
@@ -83,13 +83,13 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // 3. Process Recruitment Actions
-            foreach (var action in logs.Where(a => a.Action == ActionType.RECRUIT))
+            foreach(var action in logs.Where(a => a.Action == ActionType.RECRUIT))
             {
-                if (action.Executor is ShadowDirectorRole)
+                if(action.Executor is ShadowDirectorRole)
                 {
-                    if (action.Executor.Owner != null)
+                    if(action.Executor.Owner != null)
                     {
-                        if (action.Success)
+                        if(action.Success)
                         {
                             AddPrivateReport(action.Executor.Owner.Id,
                                 "The Syndicate's financial proposition was accepted. We have a new agent inside the Corporation.",
@@ -103,17 +103,17 @@ namespace WebServer.Model.ParanoiaCorp
                         }
                     }
 
-                    if (action.Target.Owner != null)
+                    if(action.Target.Owner != null)
                     {
-                        if (action.Success)
+                        if(action.Success)
                         {
                             AddPrivateReport(action.Target.Owner.Id,
-                                "You accepted an offer you could not refuse. Substantial offshore compensation for corporate secrets. You are now a Master of Compromising (Syndicate).",
-                                "Вам сделали предложение, от которого невозможно отказаться. Солидное офшорное вознаграждение за компромат. Вы теперь Мастер Компромата (Синдикат).");
+                                "You accepted an offer you could not refuse. Substantial offshore compensation for corporate secrets. You are now a Master of Compromising(Syndicate).",
+                                "Вам сделали предложение, от которого невозможно отказаться. Солидное офшорное вознаграждение за компромат. Вы теперь Мастер Компромата(Синдикат).");
 
                             // Convert to Master of Compromising
                             Player? player = engine.Players.FirstOrDefault(p => p.Id == action.Target.Owner.Id);
-                            if (player != null && player.IsAlive)
+                            if(player != null && player.IsAlive)
                             {
                                 player.ChangeRole(new MasterOfCompromisingRole());
                             }
@@ -126,11 +126,11 @@ namespace WebServer.Model.ParanoiaCorp
                         }
                     }
                 }
-                else if (action.Executor is StartupFounderRole)
+                else if(action.Executor is StartupFounderRole)
                 {
-                    if (action.Executor.Owner != null)
+                    if(action.Executor.Owner != null)
                     {
-                        if (action.Success)
+                        if(action.Success)
                         {
                             AddPrivateReport(action.Executor.Owner.Id,
                                 "You successfully pitched the venture vision. Another cog in the machine has joined the Startup as an Evangelist.",
@@ -144,16 +144,16 @@ namespace WebServer.Model.ParanoiaCorp
                         }
                     }
 
-                    if (action.Target.Owner != null)
+                    if(action.Target.Owner != null)
                     {
-                        if (action.Success)
+                        if(action.Success)
                         {
                             AddPrivateReport(action.Target.Owner.Id,
-                                "You bought into the revolutionary startup vision. Stock options and freedom. You are now an Evangelist (Startup).",
-                                "Вы поверили в перспективы венчурного стартапа. Опционы и свобода. Вы теперь Евангелист (Стартап).");
+                                "You bought into the revolutionary startup vision. Stock options and freedom. You are now an Evangelist(Startup).",
+                                "Вы поверили в перспективы венчурного стартапа. Опционы и свобода. Вы теперь Евангелист(Стартап).");
 
                             Player? player = engine.Players.FirstOrDefault(p => p.Id == action.Target.Owner.Id);
-                            if (player != null && player.IsAlive)
+                            if(player != null && player.IsAlive)
                             {
                                 player.ChangeRole(new EvangelistRole());
                             }
@@ -169,17 +169,17 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // 4. Process Block Actions
-            foreach (var action in logs.Where(a => a.Action == ActionType.BLOCK))
+            foreach(var action in logs.Where(a => a.Action == ActionType.BLOCK))
             {
-                if (action.Target.Owner != null)
+                if(action.Target.Owner != null)
                 {
-                    if (action.Target == action.Executor)
+                    if(action.Target == action.Executor)
                     {
                         AddPrivateReport(action.Target.Owner.Id,
                             "Due to an administrative error, you revoked your own security token for the night.",
                             "По глупой ошибке вы заблокировали собственный токен доступа на всю ночь.");
                     }
-                    else if (action.Target is SystemAdministratorRole || action.Target is HackerRole)
+                    else if(action.Target is SystemAdministratorRole || action.Target is HackerRole)
                     {
                         AddPrivateReport(action.Target.Owner.Id,
                             "You attempted server intrusion, but another system operator intercepted your connection and reset your credentials.",
@@ -195,48 +195,48 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // 5. Process Investigation Actions
-            foreach (var action in logs.Where(a => a.Action == ActionType.INVESTIGATE))
+            foreach(var action in logs.Where(a => a.Action == ActionType.INVESTIGATE))
             {
-                static (string roleEn, string roleRu) ResolveRoleName(ActionLog invAction)
+                static(string roleEn, string roleRu) ResolveRoleName(ActionLog invAction)
                 {
-                    if (invAction.Target is ShadowDirectorRole || invAction.Target is StartupFounderRole)
+                    if(invAction.Target is ShadowDirectorRole || invAction.Target is StartupFounderRole)
                     {
                         // Masked as a random loyal Corporation role
                         var corpRoles = new[] { RoleSignature.CLERK, RoleSignature.HR_MANAGER, RoleSignature.INTERN, RoleSignature.SCRUM_MASTER };
                         var picked = corpRoles[Random.Shared.Next(corpRoles.Length)];
                         var info = ParanoiaRoleCatalogue.GetRoleInfo(picked);
-                        return (info?.NameEn ?? "Clerk", info?.NameRu ?? "Клерк");
+                        return(info?.NameEn ?? "Clerk", info?.NameRu ?? "Клерк");
                     }
                     else
                     {
                         var sig = invAction.Target.IntoSignature();
                         var info = ParanoiaRoleCatalogue.GetRoleInfo(sig);
-                        return (info?.NameEn ?? "Employee", info?.NameRu ?? "Сотрудник");
+                        return(info?.NameEn ?? "Employee", info?.NameRu ?? "Сотрудник");
                     }
                 }
 
-                if (action.Executor is SpyRole)
+                if(action.Executor is SpyRole)
                 {
-                    if (action.Executor.Owner != null)
+                    if(action.Executor.Owner != null)
                     {
-                        var (rEn, rRu) = ResolveRoleName(action);
+                        var(rEn, rRu) = ResolveRoleName(action);
                         string targetName = action.Target.Owner?.ToString() ?? "Colleague";
                         AddPrivateReport(action.Executor.Owner.Id,
                             $"According to internal confidential registers, target {targetName} holds position: {rEn}.",
                             $"По данным закрытого штатного расписания, сотрудник {targetName} занимает должность: {rRu}.");
                     }
                 }
-                else if (action.Executor is SecuritySpecialistRole)
+                else if(action.Executor is SecuritySpecialistRole)
                 {
-                    if (action.Executor.Owner != null)
+                    if(action.Executor.Owner != null)
                     {
                         bool isPeaceful = action.Target.GetTeam() == Team.CORPORATION;
-                        if (action.Target is ShadowDirectorRole || action.Target is StartupFounderRole)
+                        if(action.Target is ShadowDirectorRole || action.Target is StartupFounderRole)
                         {
                             isPeaceful = true; // Masked as peaceful
                         }
 
-                        if (isPeaceful)
+                        if(isPeaceful)
                         {
                             AddPrivateReport(action.Executor.Owner.Id,
                                 "Background investigation concluded: Employee verified as LOYAL to the Corporation.",
@@ -250,11 +250,11 @@ namespace WebServer.Model.ParanoiaCorp
                         }
                     }
                 }
-                else if (action.Executor is AuditorRole)
+                else if(action.Executor is AuditorRole)
                 {
-                    if (action.Executor.Owner != null)
+                    if(action.Executor.Owner != null)
                     {
-                        var (rEn, rRu) = ResolveRoleName(action);
+                        var(rEn, rRu) = ResolveRoleName(action);
                         string targetName = action.Target.Owner?.ToString() ?? "Colleague";
                         // Postponed report!
                         AddPrivateReport(action.Executor.Owner.Id,
@@ -266,21 +266,21 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // 6. Process Fire / Kill Actions
-            foreach (var action in logs.Where(a => a.Action == ActionType.KILL))
+            foreach(var action in logs.Where(a => a.Action == ActionType.KILL))
             {
-                if (!action.Success)
+                if(!action.Success)
                 {
-                    if (action.Executor.Owner != null)
+                    if(action.Executor.Owner != null)
                     {
                         AddPrivateReport(action.Executor.Owner.Id,
                             "Your dismissal dossier was rejected by legal counsel due to a golden parachute clause.",
                             "Подготовленный компромат на увольнение был отклонен юристами из-за 'золотого парашюта'.");
                     }
                 }
-                else if (action.Executor == action.Target)
+                else if(action.Executor == action.Target)
                 {
                     bool swapped = logs.Any(l => l.Action == ActionType.SWAP && l.Target == action.Executor);
-                    if (swapped)
+                    if(swapped)
                     {
                         AddPublicNews(
                             "Severe IT confusion in task tickets. An employee accidentally filed for their own termination!",
@@ -289,7 +289,7 @@ namespace WebServer.Model.ParanoiaCorp
                     }
                     else
                     {
-                        if (action.Target.Owner != null)
+                        if(action.Target.Owner != null)
                         {
                             AddPrivateReport(action.Target.Owner.Id,
                                 "You reached your breaking point with workplace stress and submitted your immediate resignation.",
@@ -301,9 +301,9 @@ namespace WebServer.Model.ParanoiaCorp
                             "RESIGNATION");
                     }
                 }
-                else if (action.Executor is MasterOfCompromisingRole)
+                else if(action.Executor is MasterOfCompromisingRole)
                 {
-                    if (action.Target.Owner != null)
+                    if(action.Target.Owner != null)
                     {
                         AddPrivateReport(action.Target.Owner.Id,
                             "You discover that your email was compromised and private conversations forwarded to the Director. You have been placed on the dismissal shortlist.",
@@ -314,9 +314,9 @@ namespace WebServer.Model.ParanoiaCorp
                         "По офису ползут мрачные слухи. Скоро кого-то вызовут на ковёр к Генеральному Директору за грубые нарушения.",
                         "DISMISSAL_THREAT");
                 }
-                else if (action.Executor is AnticrisisManagerRole)
+                else if(action.Executor is AnticrisisManagerRole)
                 {
-                    if (action.Target.Owner != null)
+                    if(action.Target.Owner != null)
                     {
                         AddPrivateReport(action.Target.Owner.Id,
                             "Notice from Anticrisis Management: 'Your role does not fit the new restructuring paradigm.' You are nominated for dismissal.",
@@ -327,9 +327,9 @@ namespace WebServer.Model.ParanoiaCorp
                         "Руководство выпустило меморандум об оптимизации кадров. Корпоративные сокращения начались.",
                         "DISMISSAL_THREAT");
                 }
-                else if (action.Executor is RaiderRole)
+                else if(action.Executor is RaiderRole)
                 {
-                    if (action.Target.Owner != null)
+                    if(action.Target.Owner != null)
                     {
                         AddPrivateReport(action.Target.Owner.Id,
                             "Hostile raid attempt detected: Your performance KPIs were falsified in the registry. You are listed for termination.",
@@ -343,17 +343,17 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // 7. Process Protection Actions
-            foreach (var action in logs.Where(a => a.Action == ActionType.PROTECT))
+            foreach(var action in logs.Where(a => a.Action == ActionType.PROTECT))
             {
-                if (action.Success)
+                if(action.Success)
                 {
-                    if (action.Executor.Owner != null)
+                    if(action.Executor.Owner != null)
                     {
                         AddPrivateReport(action.Executor.Owner.Id,
                             "You sanitized the employee's dossier and purged questionable logs before the Director could inspect them.",
                             "Вы подчистили личное дело сотрудника и уничтожили сомнительные логи до передачи Директору.");
                     }
-                    if (action.Target.Owner != null)
+                    if(action.Target.Owner != null)
                     {
                         AddPrivateReport(action.Target.Owner.Id,
                             "Colleagues attempted to build a dismissal case against you, but HR expunged the record in time.",
@@ -363,18 +363,18 @@ namespace WebServer.Model.ParanoiaCorp
             }
 
             // 8. Process Resurrection Actions
-            foreach (var action in logs.Where(a => a.Action == ActionType.RESSURECT))
+            foreach(var action in logs.Where(a => a.Action == ActionType.RESSURECT))
             {
-                if (action.Success)
+                if(action.Success)
                 {
-                    if (action.Target.Owner != null)
+                    if(action.Target.Owner != null)
                     {
                         AddPrivateReport(action.Target.Owner.Id,
                             "You were dismissed, but immediately signed an off-the-books B2B contractor agreement. You are back as an Outsourcer.",
                             "Вас уволили, но вы тут же подписали серый B2B-контракт. Вы вернулись в строй в качестве Аутсорсера.");
 
                         Player? player = engine.Players.FirstOrDefault(p => p.Id == action.Target.Owner.Id);
-                        if (player != null)
+                        if(player != null)
                         {
                             player.IsAlive = true;
                             player.ChangeRole(new OutsourcerRole());
@@ -388,7 +388,7 @@ namespace WebServer.Model.ParanoiaCorp
                 }
             }
 
-            if (result.PublicNews.Count == 0)
+            if(result.PublicNews.Count == 0)
             {
                 AddPublicNews(
                     "The night shift concluded routinely. No corporate incidents recorded on the morning ledger.",

@@ -4,7 +4,7 @@ namespace WebServer.Model.User
 {
     public record class CreateUserDTO
     {
-        [StringLength(16, MinimumLength = 5)]
+        [StringLength(16, MinimumLength = 3)]
         public string Username { get; init; }
 
         public string Password { get; init; }

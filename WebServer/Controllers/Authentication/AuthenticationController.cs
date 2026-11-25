@@ -1,5 +1,9 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Concurrent;
+using WebServer.Helpers;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using WebServer.Model.User;
 using WebServer.Services;
 
@@ -11,13 +15,47 @@ namespace WebServer.Controllers.Authentication
     {
         private const string REFRESH_TOKEN_COOKIE = "RefreshToken";
 
+        // Nickname: 3-16 chars, letters(any language), digits, underscore, dash. No spaces/HTML.
+        private static readonly Regex NicknameRegex = new(@"^[\p{L}\p{N}_\-]{3,16}$", RegexOptions.Compiled);
+        private const string NICKNAME_ERROR = "Ник: 3–16 символов, только буквы, цифры, _ и -";
+
+        private const string NICKNAME_RESERVED = "Этот ник зарезервирован";
+
+        // Simple in-memory brute-force protection for the admin login(per client IP).
+        private static readonly ConcurrentDictionary<string,(int Fails, DateTime Since)> AdminFails = new();
+        private static readonly TimeSpan AdminLockWindow = TimeSpan.FromMinutes(15);
+        private const int ADMIN_MAX_FAILS = 5;
+
         private readonly IUserService userService;
         private readonly ITokenService tokenService;
+        private readonly IJwtService jwtService;
+        private readonly IUserRepository userRepository;
 
-        public AuthenticationController(IUserService userService, ITokenService tokenService)
+        public AuthenticationController(IUserService userService, ITokenService tokenService,
+            IJwtService jwtService, IUserRepository userRepository)
         {
             this.userService = userService;
             this.tokenService = tokenService;
+            this.jwtService = jwtService;
+            this.userRepository = userRepository;
+        }
+
+        public class SignUpRequest
+        {
+            public string? Username { get; set; }
+            public string? Password { get; set; }
+            public string? InviteCode { get; set; }
+            public string? Nickname { get; set; }
+        }
+
+        // Brute-force protection for the 5-digit invite code(per client IP).
+        private static readonly ConcurrentDictionary<string,(int Fails, DateTime Since)> InviteFails = new();
+        private const int INVITE_MAX_FAILS = 10;
+
+        public class AdminLoginRequest
+        {
+            public string? Login { get; set; }
+            public string? Password { get; set; }
         }
 
         [Authorize]
@@ -29,10 +67,63 @@ namespace WebServer.Controllers.Authentication
         }
 
         [HttpPost("sign_up")]
-        public async Task<IActionResult> SignUp([FromBody] CreateUserDTO request)
+        public async Task<IActionResult> SignUp([FromBody] SignUpRequest? request)
         {
-            bool success = await userService.CreateUser(request);
+            string ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            DateTime now = DateTime.UtcNow;
 
+            if(InviteFails.TryGetValue(ip, out var st) && now - st.Since < AdminLockWindow && st.Fails >= INVITE_MAX_FAILS)
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests,
+                    new { error = "Слишком много попыток. Подождите 15 минут." });
+            }
+
+            string? expected = Environment.GetEnvironmentVariable("INVITE_CODE");
+            if(string.IsNullOrWhiteSpace(expected))
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Регистрация закрыта" });
+            }
+
+            byte[] given = System.Text.Encoding.UTF8.GetBytes((request?.InviteCode ?? string.Empty).Trim());
+            byte[] want = System.Text.Encoding.UTF8.GetBytes(expected.Trim());
+            if(!(given.Length == want.Length && CryptographicOperations.FixedTimeEquals(given, want)))
+            {
+                InviteFails.AddOrUpdate(ip,
+                    _ =>(1, now),
+                   (_, old) => now - old.Since < AdminLockWindow ?(old.Fails + 1, old.Since) :(1, now));
+                await Task.Delay(500);
+                return BadRequest(new { error = "Неверный код приглашения" });
+            }
+            InviteFails.TryRemove(ip, out _);
+
+            if(request is null || !NicknameRegex.IsMatch(request.Username ?? string.Empty))
+            {
+                return BadRequest(new { error = NICKNAME_ERROR });
+            }
+            if(AdminAuth.IsAdminName(request.Username))
+            {
+                return Conflict(new { error = NICKNAME_RESERVED });
+            }
+            if(string.IsNullOrEmpty(request.Password) || request.Password.Length < 6)
+            {
+                return BadRequest(new { error = "Пароль: минимум 6 символов" });
+            }
+
+            bool success = await userService.CreateUser(new CreateUserDTO(request.Username!.Trim(), request.Password!));
+
+            if(success)
+            {
+                string nick =(request.Nickname ?? string.Empty).Trim();
+                if(nick.Length is >= 1 and <= 24 && !nick.Any(char.IsControl) && !AdminAuth.IsAdminName(nick))
+                {
+                    UserEntity? created = await userRepository.GetUser(request.Username!.Trim());
+                    if(created is not null)
+                    {
+                        created.Nickname = nick;
+                        await userRepository.UpdateUser(created);
+                    }
+                }
+            }
             if(success)
             {
                 return Ok();
@@ -60,35 +151,71 @@ namespace WebServer.Controllers.Authentication
         [HttpPost("guest")]
         public async Task<IActionResult> GuestLogin([FromBody] WebServer.Model.ParanoiaCorp.GuestLoginDTO? dto)
         {
-            string baseName = string.IsNullOrWhiteSpace(dto?.Username) ? "Employee" : dto.Username.Trim();
-            string finalName = baseName;
-            string guestPassword = "ParanoiaCorpGuestPassword2026!";
-
-            int attempts = 0;
-            while (attempts < 10)
+            string name =(dto?.Username ?? string.Empty).Trim();
+            if(!NicknameRegex.IsMatch(name))
             {
-                bool created = await userService.CreateUser(new CreateUserDTO(finalName, guestPassword));
-                if (created) break;
-                attempts++;
-                finalName = $"{baseName}_{Random.Shared.Next(100, 9999)}";
+                return BadRequest(new { error = NICKNAME_ERROR });
             }
 
-            try
+            if(AdminAuth.IsAdminName(name))
             {
-                JwtDTO jwt = await tokenService.Authenticate(new AuthenticateUserDTO(finalName, guestPassword));
-                AuthenticationResponse response = new AuthenticationResponse(jwt.Id, jwt.Username, jwt.JwtToken, jwt.RefreshToken);
-                SetTokenCookie(response.RefreshToken);
-                return Ok(response);
+                return Conflict(new { error = NICKNAME_RESERVED });
             }
-            catch
+
+            // Random per-account password that nobody knows: the session lives in the browser token only.
+            string password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
+            bool created = await userService.CreateUser(new CreateUserDTO(name, password));
+            if(!created)
             {
-                finalName = $"{baseName}_{Random.Shared.Next(10000, 99999)}";
-                await userService.CreateUser(new CreateUserDTO(finalName, guestPassword));
-                JwtDTO jwt = await tokenService.Authenticate(new AuthenticateUserDTO(finalName, guestPassword));
-                AuthenticationResponse response = new AuthenticationResponse(jwt.Id, jwt.Username, jwt.JwtToken, jwt.RefreshToken);
-                SetTokenCookie(response.RefreshToken);
-                return Ok(response);
+                return Conflict(new { error = "Этот ник уже занят" });
             }
+
+            JwtDTO jwt = await tokenService.Authenticate(new AuthenticateUserDTO(name, password));
+            AuthenticationResponse response = new AuthenticationResponse(jwt.Id, jwt.Username, jwt.JwtToken, jwt.RefreshToken);
+            SetTokenCookie(response.RefreshToken);
+            return Ok(response);
+        }
+
+        [HttpPost("admin_login")]
+        public async Task<IActionResult> AdminLogin([FromBody] AdminLoginRequest? request)
+        {
+            string ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            DateTime now = DateTime.UtcNow;
+
+            if(AdminFails.TryGetValue(ip, out var state) && now - state.Since < AdminLockWindow && state.Fails >= ADMIN_MAX_FAILS)
+            {
+                return StatusCode(StatusCodes.Status429TooManyRequests,
+                    new { error = "Слишком много попыток. Подождите 15 минут." });
+            }
+
+            if(!AdminAuth.Verify(request?.Login, request?.Password))
+            {
+                AdminFails.AddOrUpdate(ip,
+                    _ =>(1, now),
+                   (_, old) => now - old.Since < AdminLockWindow ?(old.Fails + 1, old.Since) :(1, now));
+                await Task.Delay(500);
+                return BadRequest(new { error = "Неверный логин или пароль администратора" });
+            }
+
+            AdminFails.TryRemove(ip, out _);
+
+            // The admin is a regular DB user(needed for room ownership); create it on first login.
+            UserEntity? admin = await userRepository.GetUser(AdminAuth.Login);
+            if(admin is null)
+            {
+                string randomPassword = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+                await userService.CreateUser(new CreateUserDTO(AdminAuth.Login, randomPassword));
+                admin = await userRepository.GetUser(AdminAuth.Login);
+            }
+            if(admin is null)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Не удалось создать администратора" });
+            }
+
+            string hostName = admin.Nickname ?? admin.Username;
+            string jwt = jwtService.GenerateJwtToken(admin.Id, hostName, isAdmin: true);
+            return Ok(new AuthenticationResponse(admin.Id, hostName, jwt, string.Empty, isAdmin: true));
         }
 
         [HttpPost("refresh_token")]
@@ -131,6 +258,8 @@ namespace WebServer.Controllers.Authentication
             var cookieOptions = new CookieOptions()
             {
                 HttpOnly = true,
+                Secure = Request.IsHttps,
+                SameSite = SameSiteMode.Lax,
                 Expires = DateTime.UtcNow.AddDays(7)
             };
             Response.Cookies.Append(REFRESH_TOKEN_COOKIE, token, cookieOptions);

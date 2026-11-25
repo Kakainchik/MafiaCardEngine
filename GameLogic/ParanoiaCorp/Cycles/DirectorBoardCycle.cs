@@ -11,17 +11,13 @@ namespace GameLogic.ParanoiaCorp.Cycles
 
         public bool VetoUsed { get; private set; }
         public IEnumerable<Player> CandidatesForFiring { get; }
-        public IEnumerable<Player> EligibleForFiring =>
-            VetoUsed
-                ? engine.AlivePlayers.Where(player => player.Role is not GeneralDirectorRole)
-                : CandidatesForFiring;
-
         public bool CanSkipTurn => !CandidatesForFiring.Any() || VetoUsed;
 
         public DirectorBoardCycle(GameEngine engine)
         {
             this.engine = engine;
-            CandidatesForFiring = engine.AlivePlayers.Where(player => !player.Role.IsAlive);
+            CandidatesForFiring = engine.AlivePlayers.Where(player => !player.Role.IsAlive
+                    && player.Role is not GeneralDirectorRole);
 
             EndGameRoundHistory roundHistory = engine.History.Peek();
             roundHistory.CandidatesForFiring = CandidatesForFiring.Select(p => p.Id).ToArray();

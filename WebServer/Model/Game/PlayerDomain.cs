@@ -6,9 +6,8 @@ namespace WebServer.Model.Game
     public class PlayerDomain
     {
         public string Nickname { get; }
-        public Player GameRepresentation { get; }
         public RGB NColor { get; }
-
+        public Player GameRepresentation { get; }
         public bool StartedGame { get; set; }
 
         public ulong Id => GameRepresentation.Id;

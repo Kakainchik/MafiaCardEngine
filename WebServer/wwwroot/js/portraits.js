@@ -16,7 +16,14 @@ const RolePortraits = {
     `;
   },
 
+  PHOTOS: new Set(['GENERAL_DIRECTOR', 'CLERK', 'SECURITY_SPECIALIST', 'AUDITOR', 'HR_MANAGER', 'SYSTEM_ADMINISTRATOR', 'ANTICRISIS_MANAGER', 'INTERN', 'SCRUM_MASTER', 'SHAREHOLDER', 'LAYOFF_CANDIDATE', 'MASTER_OF_COMPROMISING', 'SPY', 'HACKER', 'SHADOW_DIRECTOR', 'STARUP_FOUNDER', 'EVANGELIST', 'RAIDER', 'POLITICAL_STRATEGIST', 'OUTSOURCER', 'ALUMNI_MANAGER']),
+
+  photoHtml(roleKey, cls = 'role-photo') {
+    return `<img class="${cls}" src="/img/roles/${roleKey}.webp" alt="" loading="lazy" decoding="async">`;
+  },
+
   getPortraitSvg(roleKey, factionColor = '#0d9488') {
+    if(this.PHOTOS.has(roleKey)) return this.photoHtml(roleKey, 'portrait-photo');
     const generator = this[roleKey] || this.DEFAULT;
     return generator(factionColor, this.getBlindsOverlay());
   },
@@ -348,7 +355,7 @@ const RolePortraits = {
       <!-- Anxious Employee Holding Belongings Box -->
       <ellipse cx="120" cy="85" rx="27" ry="33" fill="#13171b" />
       <path d="M102 75 L120 72 L128 85 L122 102 L110 114 Z" fill="#e2dac9" opacity="0.75" />
-      <!-- Cardboard box of desk items (potted cactus, mug) -->
+      <!-- Cardboard box of desk items(potted cactus, mug) -->
       <rect x="65" y="160" width="110" height="80" fill="#a16207" opacity="0.9" />
       <ellipse cx="85" cy="150" rx="8" ry="12" fill="#15803d" />
       <rect x="135" y="145" width="18" height="20" rx="2" fill="#f8fafc" />

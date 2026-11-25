@@ -11,6 +11,8 @@ namespace WebServer.Model.User
 
         public string Username { get; set; } = null!;
 
+        public string? Nickname { get; set; }
+
         public string Hash { get; set; } = null!;
 
         public List<RefreshTokenEntity> RefreshTokens { get; set; } = null!;
