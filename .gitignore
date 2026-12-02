@@ -402,3 +402,6 @@ FodyWeavers.xsd
 
 # Local secrets
 .env
+*.db-shm
+*.db-wal
+/WebServer/paranoiacorp-debug.db
