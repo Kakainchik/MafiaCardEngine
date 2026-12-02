@@ -30,6 +30,6 @@ namespace GameLogic.ParanoiaCorp.Cycles
     public record class EndGameHistory
     {
         public Team? Winner { get; set; }
-        public required Queue<EndGameRoundHistory> Rounds { get; set; }
+        public required IList<EndGameRoundHistory> Rounds { get; set; }
     }
 }

@@ -36,7 +36,7 @@ namespace GameLogic.ParanoiaCorp.Model.Visitors
             }
             else
             {
-                target.Owner?.ChangeRole(new OutsourcerRole());
+                target.Owner?.ChangeRole(new Outsourcer());
                 Success = true;
             }
 

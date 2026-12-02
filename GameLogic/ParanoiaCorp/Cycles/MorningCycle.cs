@@ -28,7 +28,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
         public MorningCycle(GameEngine engine, IReadOnlyCollection<ActionLog> actionLogs)
         {
             this.engine = engine;
-            CorporationPlayerNumber = engine.AlivePlayers.Count(p => p.Role.GetTeam() == Team.CORPORATION && p.Role is not GeneralDirectorRole);
+            CorporationPlayerNumber = engine.AlivePlayers.Count(p => p.Role.GetTeam() == Team.CORPORATION && p.Role is not GeneralDirector);
             SyndicatePlayerNumber = engine.AlivePlayers.Count(p => p.Role.GetTeam() == Team.SYNDICATE);
             StartupPlayerNumber = engine.AlivePlayers.Count(p => p.Role.GetTeam() == Team.STARTUP);
             OutsourcePlayerNumber = engine.AlivePlayers.Count(p => p.Role.GetTeam() == Team.OUTSOURCE);
@@ -44,7 +44,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
             {
                 Turn = engine.Day++,
             };
-            engine.History.Enqueue(roundHistory);
+            engine.History.Add(roundHistory);
         }
 
         public bool CanFinish()
@@ -54,24 +54,25 @@ namespace GameLogic.ParanoiaCorp.Cycles
 
         public ICycle NextCycle()
         {
-            //Reset hackers that didn't act in the previous turn
-            IEnumerable<Role> inactiveRoles = engine.AlivePlayers.Select(player => player.Role)
-                .ExceptBy(ActionLogs.Select(log => log.Executor), role => role);
-            IEnumerable<HackerRole> inactiveHackers = inactiveRoles.OfType<HackerRole>();
-            foreach(HackerRole hacker in inactiveHackers)
-            {
-                hacker.DidActionPreviousTurn = false;
-                hacker.PreviousTarget = null;
-            }
-
             Team? winner;
             bool winnerResolved = ResolveWinner(out winner);
+
             if(winnerResolved)
             {
                 return new EndGameCycle(engine, winner);
             }
             else
             {
+                // Reset hackers that didn't act in the previous turn
+                IEnumerable<Role> inactiveRoles = engine.AlivePlayers.Select(player => player.Role)
+                    .ExceptBy(ActionLogs.Select(log => log.Executor), role => role);
+                IEnumerable<Hacker> inactiveHackers = inactiveRoles.OfType<Hacker>();
+                foreach(Hacker hacker in inactiveHackers)
+                {
+                    hacker.DidActionPreviousTurn = false;
+                    hacker.PreviousTarget = null;
+                }
+
                 return new DirectorBoardCycle(engine);
             }
         }
@@ -83,7 +84,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
 
         public bool ResolveWinner(out Team? winner)
         {
-            //null means a draw
+            // null means a draw
             winner = null;
             int[] data = new[] {
                 CorporationPlayerNumber,
@@ -99,9 +100,9 @@ namespace GameLogic.ParanoiaCorp.Cycles
                 return true;
             }
 
-            //If there is only one faction alive, that faction wins
+            // If there is only one faction alive, that faction wins
             bool onlyOneFactionAlive = data.Count(n => n > 0) == 1;
-            //If there are more than 2 factions alive, there is no winner yet
+            // If there are more than 2 factions alive, there is no winner yet
             bool moreThanTwoFactionsAlive = data.Count(n => n > 0) > 2;
             if(onlyOneFactionAlive)
             {
@@ -137,7 +138,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
             }
             else
             {
-                //If there are exactly 2 factions alive
+                // If there are exactly 2 factions alive
                 int sum = data.Sum();
                 if(sum == 2)
                 {
@@ -147,7 +148,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
                         return true;
                     }
 
-                    //Corporation always fails in 1 vs 1
+                    // Corporation always fails in 1 vs 1
                     if(corporationPresent && syndicatePresent)
                     {
                         winner = Team.SYNDICATE;
@@ -166,8 +167,8 @@ namespace GameLogic.ParanoiaCorp.Cycles
                 }
                 else if(!corporationPresent)
                 {
-                    //If there are more than 2 players alive, check if one faction has the last player alive
-                    //A faction with one player left fails
+                    // If there are more than 2 players alive, check if one faction has the last player alive
+                    // A faction with one player left fails
                     if(syndicatePresent && outsourcePresent)
                     {
                         winner = SyndicatePlayerNumber == 1 ? Team.OUTSOURCE : Team.SYNDICATE;

@@ -7,11 +7,11 @@ namespace WebServer.Model.User
     public class UserEntity
     {
         [Key]
-        public ulong Id { get; set; }
+        public long Id { get; set; }
 
         public string Username { get; set; } = null!;
 
-        public string? Nickname { get; set; }
+        public string Nickname { get; set; } = null!;
 
         public string Hash { get; set; } = null!;
 

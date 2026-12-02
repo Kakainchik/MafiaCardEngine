@@ -48,15 +48,15 @@ namespace GameLogic
             IEnumerable<Role> uniqueRoles = players.Select<Player, Role>(p => p.Role)
                 .Where<Role>(r => r.IsUniqie());
 
-            if(uniqueRoles.OfType<GodfatherRole>().Count() > 1)
+            if(uniqueRoles.OfType<Godfather>().Count() > 1)
             {
                 throw new InitializingGameException(UNIQUE_ROLES_ERROR);
             }
-            if(uniqueRoles.OfType<PsychicRole>().Count() > 1)
+            if(uniqueRoles.OfType<Psychic>().Count() > 1)
             {
                 throw new InitializingGameException(UNIQUE_ROLES_ERROR);
             }
-            if(uniqueRoles.OfType<CultusLeaderRole>().Count() > 1)
+            if(uniqueRoles.OfType<CultusLeader>().Count() > 1)
             {
                 throw new InitializingGameException(UNIQUE_ROLES_ERROR);
             }

@@ -16,7 +16,7 @@ namespace GameLogic.Cycles.Night.Visitors
             //No restriction
             Success = true;
 
-            if(Visitor is HackerRole hacker)
+            if(Visitor is Hacker hacker)
             {
                 hacker.PreviousTarget = target;
                 hacker.DidActionPreviousTurn = true;

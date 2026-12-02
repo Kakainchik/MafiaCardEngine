@@ -60,7 +60,7 @@ namespace GameLogic.Cycles.Morning
             if(alivePlayers.Count == 0)
             {
                 //If there was a terrorist at previous night
-                if(previousRoundAlive.Any(p => p.Role is TerroristRole))
+                if(previousRoundAlive.Any(p => p.Role is Terrorist))
                 {
                     result = Team.TERRORIST;
                     return true;

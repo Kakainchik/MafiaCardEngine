@@ -399,9 +399,10 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 /DiscordBot/secrets.json
+/WebServer/secrets.json
 
 # Local secrets
 .env
 *.db-shm
 *.db-wal
-/WebServer/paranoiacorp-debug.db
+*.db

@@ -13,7 +13,7 @@ namespace GameLogic
         /// <summary>
         /// Unique id of player.
         /// </summary>
-        public ulong Id { get; }
+        public long Id { get; }
         public Role Role { get; private set; }
         public string? LastMessage { get; set; }
         public string? LastWill { get; set; }
@@ -23,7 +23,7 @@ namespace GameLogic
 
         #endregion
 
-        public Player(ulong id, Role role)
+        public Player(long id, Role role)
         {
             Id = id;
             Role = role;

@@ -15,7 +15,7 @@ namespace GameLogic.Tests.Role
             NightCycle night = new NightCycle(p);
 
             //p[0] is Mafia
-            CitizenRole citizen = (CitizenRole)p[1].Role;
+            Citizen citizen = (Citizen)p[1].Role;
 
             //Act
             night.ConfirmAction(p[0], p[1]);
@@ -29,10 +29,10 @@ namespace GameLogic.Tests.Role
         public void FewMafia_KillCitizens_OnlyCitizenNotAlive()
         {
             //Arrange
-            Player mafia1 = new Player(1L, new MafiaRole());
-            Player mafia2 = new Player(2L, new MafiaRole());
-            Player citizen1 = new Player(3L, new CitizenRole());
-            Player citizen2 = new Player(4L, new CitizenRole());
+            Player mafia1 = new Player(1L, new Mafia());
+            Player mafia2 = new Player(2L, new Mafia());
+            Player citizen1 = new Player(3L, new Citizen());
+            Player citizen2 = new Player(4L, new Citizen());
 
             List<Player> players = new List<Player>()
             {
@@ -48,7 +48,7 @@ namespace GameLogic.Tests.Role
             //Assert
             int expected = 1;
             int actual = players.Select(p => p.Role)
-                .OfType<CitizenRole>()
+                .OfType<Citizen>()
                 .Count(citi => !citi.IsAlive);
 
             Assert.AreEqual(expected, actual);

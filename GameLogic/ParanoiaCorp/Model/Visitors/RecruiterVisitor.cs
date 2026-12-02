@@ -18,12 +18,12 @@ namespace GameLogic.ParanoiaCorp.Model.Visitors
         {
             switch(Visitor)
             {
-                case ShadowDirectorRole:
+                case ShadowDirector:
                 {
                     SyndicateRecruit(target);
                     break;
                 }
-                case StartupFounderRole:
+                case StartupFounder:
                 {
                     StartupRecruit(target);
                     break;
@@ -41,19 +41,19 @@ namespace GameLogic.ParanoiaCorp.Model.Visitors
 
         private void SyndicateRecruit(ITarget target)
         {
-            if(target is InternRole)
+            if(target is Intern)
             {
                 if(target.IsAlive)
                 {
-                    target.Owner?.ChangeRole(new MasterOfCompromisingRole());
+                    target.Owner?.ChangeRole(new MasterOfCompromising());
                 }
                 Success = true;
             }
-            else if(target is SystemAdministratorRole)
+            else if(target is SystemAdministrator)
             {
                 if(target.IsAlive)
                 {
-                    target.Owner?.ChangeRole(new HackerRole());
+                    target.Owner?.ChangeRole(new Hacker());
                 }
                 Success = true;
             }
@@ -65,10 +65,10 @@ namespace GameLogic.ParanoiaCorp.Model.Visitors
 
         private void StartupRecruit(ITarget target)
         {
-            if(target is EvangelistRole
-                || target is ShadowDirectorRole
-                || target is StartupFounderRole
-                || target is AlumniManagerRole)
+            if(target is Evangelist
+                || target is ShadowDirector
+                || target is StartupFounder
+                || target is AlumniManager)
             {
                 Success = false;
             }
@@ -76,7 +76,7 @@ namespace GameLogic.ParanoiaCorp.Model.Visitors
             {
                 if(target.IsAlive)
                 {
-                    target.Owner?.ChangeRole(new CultistRole());
+                    target.Owner?.ChangeRole(new Evangelist());
                 }
                 Success = true;
             }

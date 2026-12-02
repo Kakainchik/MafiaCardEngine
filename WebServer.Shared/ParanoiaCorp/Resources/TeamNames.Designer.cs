@@ -22,7 +22,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    internal class TeamNames {
+    public class TeamNames {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
@@ -36,7 +36,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        internal static global::System.Resources.ResourceManager ResourceManager {
+        public static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("WebServer.Shared.ParanoiaCorp.Resources.TeamNames", typeof(TeamNames).Assembly);
@@ -51,7 +51,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         ///   resource lookups using this strongly typed resource class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        internal static global::System.Globalization.CultureInfo Culture {
+        public static global::System.Globalization.CultureInfo Culture {
             get {
                 return resourceCulture;
             }
@@ -63,7 +63,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Corporation.
         /// </summary>
-        internal static string Corporation {
+        public static string Corporation {
             get {
                 return ResourceManager.GetString("Corporation", resourceCulture);
             }
@@ -72,7 +72,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Outsource.
         /// </summary>
-        internal static string Outsource {
+        public static string Outsource {
             get {
                 return ResourceManager.GetString("Outsource", resourceCulture);
             }
@@ -81,7 +81,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Singles.
         /// </summary>
-        internal static string Singles {
+        public static string Singles {
             get {
                 return ResourceManager.GetString("Singles", resourceCulture);
             }
@@ -90,7 +90,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Suspicious Startup.
         /// </summary>
-        internal static string Startup {
+        public static string Startup {
             get {
                 return ResourceManager.GetString("Startup", resourceCulture);
             }
@@ -99,7 +99,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Syndicate.
         /// </summary>
-        internal static string Syndicate {
+        public static string Syndicate {
             get {
                 return ResourceManager.GetString("Syndicate", resourceCulture);
             }

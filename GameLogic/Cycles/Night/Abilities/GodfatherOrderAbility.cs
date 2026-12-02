@@ -35,11 +35,11 @@ namespace GameLogic.Cycles.Night.Abilities
                     }
 
                     //Create the action for other mafiosi
-                    IEnumerable<MafiaRole> holders = mafiaAbilities.Select(a => a.Holder)
-                        .Cast<MafiaRole>();
-                    IEnumerable<MafiaRole> mafiaRoles = aliveRoles.OfType<MafiaRole>();
+                    IEnumerable<Mafia> holders = mafiaAbilities.Select(a => a.Holder)
+                        .Cast<Mafia>();
+                    IEnumerable<Mafia> mafiaRoles = aliveRoles.OfType<Mafia>();
                     mafiaRoles = mafiaRoles.Except(holders);
-                    foreach(MafiaRole role in mafiaRoles)
+                    foreach(Mafia role in mafiaRoles)
                     {
                         order.PutByPriority(role.GetAbility(1, Targets[0]));
                     }
@@ -56,11 +56,11 @@ namespace GameLogic.Cycles.Night.Abilities
                     }
 
                     //Create the action for other counselors
-                    IEnumerable<CounselorRole> holders = counselorAbilities.Select(a => a.Holder)
-                        .Cast<CounselorRole>();
-                    IEnumerable<CounselorRole> counselorRoles = aliveRoles.OfType<CounselorRole>();
+                    IEnumerable<Counselor> holders = counselorAbilities.Select(a => a.Holder)
+                        .Cast<Counselor>();
+                    IEnumerable<Counselor> counselorRoles = aliveRoles.OfType<Counselor>();
                     counselorRoles = counselorRoles.Except(holders);
-                    foreach(CounselorRole role in counselorRoles)
+                    foreach(Counselor role in counselorRoles)
                     {
                         order.PutByPriority(role.GetAbility(1, Targets[0]));
                     }

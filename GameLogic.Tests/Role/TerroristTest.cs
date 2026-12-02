@@ -10,8 +10,8 @@ namespace GameLogic.Tests.Role
         public void TerroristBlow_TargetAndHimself_BothIsKilled()
         {
             //Arrange
-            Player terrorist = new Player(1L, new TerroristRole());
-            Player doctor = new Player(2L, new DoctorRole());
+            Player terrorist = new Player(1L, new Terrorist());
+            Player doctor = new Player(2L, new Doctor());
 
             List<Player> p = new List<Player>
             {
@@ -32,9 +32,9 @@ namespace GameLogic.Tests.Role
         public void TerroristBlow_DoctorHeals_TargetIsKilled()
         {
             //Arrange
-            Player terrorist = new Player(1L, new TerroristRole());
-            Player doctor = new Player(2L, new DoctorRole());
-            Player citizen = new Player(3L, new CitizenRole());
+            Player terrorist = new Player(1L, new Terrorist());
+            Player doctor = new Player(2L, new Doctor());
+            Player citizen = new Player(3L, new Citizen());
 
             List<Player> p = new List<Player>
             {
@@ -58,11 +58,11 @@ namespace GameLogic.Tests.Role
         public void EveryoneVisitsBlowTarget_ExceptDoctor_EveryoneIsKilled()
         {
             //Arrange
-            Player terrorist = new Player(1L, new TerroristRole());
-            Player police = new Player(2L, new PolicemanRole());
-            Player mafia = new Player(3L, new MafiaRole());
-            Player whore = new Player(4L, new WhoreRole());
-            Player doctor = new Player(5L, new DoctorRole());
+            Player terrorist = new Player(1L, new Terrorist());
+            Player police = new Player(2L, new Policeman());
+            Player mafia = new Player(3L, new Mafia());
+            Player whore = new Player(4L, new Whore());
+            Player doctor = new Player(5L, new Doctor());
 
             List<Player> p = new List<Player>
             {
@@ -89,9 +89,9 @@ namespace GameLogic.Tests.Role
         public void TerroristBlow_WhoreBlocks_NobodyIsKilled()
         {
             //Arrange
-            Player terrorist = new Player(1L, new TerroristRole());
-            Player doctor = new Player(2L, new DoctorRole());
-            Player whore = new Player(3L, new WhoreRole());
+            Player terrorist = new Player(1L, new Terrorist());
+            Player doctor = new Player(2L, new Doctor());
+            Player whore = new Player(3L, new Whore());
 
             List<Player> p = new List<Player>
             {
@@ -114,9 +114,9 @@ namespace GameLogic.Tests.Role
         public void TerroristBlow_TargetLeftHome_OnlyTerroristIsKilled()
         {
             //Arrange
-            Player terrorist = new Player(1L, new TerroristRole());
-            Player doctor = new Player(2L, new DoctorRole());
-            Player citizen = new Player(3L, new CitizenRole());
+            Player terrorist = new Player(1L, new Terrorist());
+            Player doctor = new Player(2L, new Doctor());
+            Player citizen = new Player(3L, new Citizen());
 
             List<Player> p = new List<Player>
             {

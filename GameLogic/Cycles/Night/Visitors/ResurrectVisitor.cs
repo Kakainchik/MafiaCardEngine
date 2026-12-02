@@ -26,7 +26,7 @@ namespace GameLogic.Cycles.Night.Visitors
             }
             else
             {
-                target.Owner?.ChangeRole(new ZombieRole());
+                target.Owner?.ChangeRole(new Zombie());
                 target.Owner?.SetDeathReason(null);
                 Success = true;
             }

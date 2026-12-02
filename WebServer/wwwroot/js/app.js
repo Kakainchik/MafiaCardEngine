@@ -13,10 +13,10 @@ function esc(value) {
 
 const App = {
     state: {
-        currentScreen: 'auth', // 'auth' | 'hall' | 'lobby' | 'game'
+        currentScreen: 'auth', // 'auth' | 'hall' | 'room' | 'game'
         mobileTab: 'workspace', // 'workspace' | 'roster' | 'comms'
         roomId: null,
-        lobbyData: null,
+        roomData: null,
         gameState: null,
         activeChatScope: 'PUBLIC',
         chatMessages: {},
@@ -57,19 +57,19 @@ const App = {
         });
 
         window.addEventListener('paranoia-room-updated', async (e) => {
-            if (this.state.currentScreen === 'lobby' && this.state.roomId === e.detail.roomId) {
-                await this.refreshLobby();
+            if (this.state.currentScreen === 'room' && this.state.roomId === e.detail.roomId) {
+                await this.refreshRoom();
             }
         });
 
         window.addEventListener('paranoia-room-closed', async (e) => {
-            const inRoom = (this.state.currentScreen === 'lobby' || this.state.currentScreen === 'game')
+            const inRoom = (this.state.currentScreen === 'room' || this.state.currentScreen === 'game')
                 && this.state.roomId === e.detail.roomId;
             if (!inRoom) return;
             try { await API.leaveParanoiaRoom(e.detail.roomId); } catch (_) { /* room is already gone */ }
             this.state.activeModal = null;
             this.state.gameState = null;
-            this.state.lobbyData = null;
+            this.state.roomData = null;
             this.showToast(Locales.t('roomClosedByHost'));
             this.showHall();
         });
@@ -102,11 +102,13 @@ const App = {
     async setLanguage(lang) {
         Locales.setLanguage(lang);
         document.documentElement.lang = lang;
-        try { this.state.roleDirectory = await API.getRoleDirectory(); } catch (_) { }
+        try {
+            this.state.roleDirectory = await API.getRoleDirectory();
+        } catch (_) { }
         if (this.state.currentScreen === 'game') {
             await this.refreshGameState();
-        } else if (this.state.currentScreen === 'lobby') {
-            await this.refreshLobby();
+        } else if (this.state.currentScreen === 'room') {
+            await this.refreshRoom();
         } else {
             this.render();
         }
@@ -175,12 +177,12 @@ const App = {
         }, 4000);
     },
 
-    async showLobby(roomId) {
-        this.state.currentScreen = 'lobby';
+    async showRoom(roomId) {
+        this.state.currentScreen = 'room';
         this.state.roomId = roomId;
         this.render();
         await API.connectSignalR(roomId);
-        await this.refreshLobby();
+        await this.refreshRoom();
     },
 
     async showGame(roomId) {
@@ -202,10 +204,10 @@ const App = {
         }
     },
 
-    async refreshLobby() {
+    async refreshRoom() {
         try {
             const data = await API.getParanoiaRoom(this.state.roomId);
-            this.state.lobbyData = data;
+            this.state.roomData = data;
             if (data.isGameStarted) {
                 this.showGame(this.state.roomId);
                 return;
@@ -263,8 +265,8 @@ const App = {
             case 'hall':
                 contentHtml = this.renderHallView();
                 break;
-            case 'lobby':
-                contentHtml = this.renderLobbyView();
+            case 'room':
+                contentHtml = this.renderRoomView();
                 break;
             case 'game':
                 contentHtml = this.renderGameView();
@@ -479,23 +481,23 @@ const App = {
         }).join('');
 
         container.querySelectorAll('.btn-join-room').forEach(btn => {
-            btn.addEventListener('click', () => this.showLobby(parseInt(btn.dataset.roomId, 10)));
+            btn.addEventListener('click', () => this.showRoom(parseInt(btn.dataset.roomId, 10)));
         });
     },
 
-    // 3. Lobby
-    renderLobbyView() {
-        const lobby = this.state.lobbyData;
-        if (!lobby) {
-            return `<div class="workspace-column">${this.loadingBlock(Locales.t('lobbyLoading'))}</div>`;
+    // 3. Room
+    renderRoomView() {
+        const room = this.state.roomData;
+        if (!room) {
+            return `<div class="workspace-column">${this.loadingBlock(Locales.t('roomLoading'))}</div>`;
         }
 
         const isEn = Locales.current === 'en';
-        const isHost = lobby.host.id === API.user?.id;
+        const isHost = room.host.id === API.user?.id;
         const allRoles = this.state.roleDirectory;
-        const me = lobby.players.find(p => p.id === API.user?.id);
+        const me = room.players.find(p => p.id === API.user?.id);
         const iAmReady = !!me?.isReady;
-        const countOk = lobby.totalRolesCount === lobby.players.length;
+        const countOk = room.totalRolesCount === room.players.length;
 
         return `
       <div class="workspace-column">
@@ -503,17 +505,17 @@ const App = {
           <div class="card">
             <div class="card-head">
               <div>
-                <h1 class="card-title">${esc(lobby.title)}</h1>
-                <p class="card-sub">${Locales.t('convenor')}: ${esc(lobby.host.username)} · ${Locales.t('roomCode')} #${lobby.id}</p>
+                <h1 class="card-title">${esc(room.title)}</h1>
+                <p class="card-sub">${Locales.t('convenor')}: ${esc(room.host.username)} · ${Locales.t('roomCode')} #${room.id}</p>
               </div>
-              <span class="badge-tag badge-info">${Locales.t('lobbyStatus')}</span>
+              <span class="badge-tag badge-info">${Locales.t('roomStatus')}</span>
             </div>
 
             <div class="card-body">
               <section>
-                <div class="section-title">${Locales.t('rosterHeader')} · ${lobby.players.length} / ${lobby.maxSeats}</div>
+                <div class="section-title">${Locales.t('rosterHeader')} · ${room.players.length} / ${room.maxSeats}</div>
                 <div class="attendee-grid">
-                  ${lobby.players.map(p => `
+                  ${room.players.map(p => `
                     <div class="attendee">
                       ${this.avatar(p.username)}
                       <div style="min-width:0; flex:1;">
@@ -529,18 +531,18 @@ const App = {
               <section>
                 <div class="row-between" style="margin-bottom:8px;">
                   <div class="section-title" style="margin:0;">
-                    ${Locales.t('rolePoolHeader')} · <span style="color:${countOk ? 'var(--success)' : 'var(--danger)'}">${lobby.totalRolesCount} / ${lobby.players.length}</span>
+                    ${Locales.t('rolePoolHeader')} · <span style="color:${countOk ? 'var(--success)' : 'var(--danger)'}">${room.totalRolesCount} / ${room.players.length}</span>
                   </div>
                   ${isHost ? `<button class="btn-secondary btn-sm" id="btn-clear-roles">${Locales.t('clearRoles')}</button>` : ''}
                 </div>
                 <p class="muted small" style="margin-bottom:10px;">${isHost ? Locales.t('rolePoolHelp') + ' ' : ''}${Locales.t('browseRolesHint')}</p>
 
                 <div class="role-list">
-                  ${allRoles.filter(role => isHost || (lobby.rolesPool[role.roleKey] || 0) > 0).map(role => {
-            const count = lobby.rolesPool[role.roleKey] || 0;
+                  ${allRoles.filter(role => isHost || (room.rolesPool[role.roleKey] || 0) > 0).map(role => {
+            const count = room.rolesPool[role.roleKey] || 0;
             const name = role.name;
             const faction = role.teamName;
-            return `
+                      return `
                       <div class="role-row ${count > 0 ? 'has-count' : ''}">
                         <div class="row" style="min-width:0;">
                           <span style="font-size:18px;">${role.factionIndicator || ''}</span>
@@ -562,10 +564,10 @@ const App = {
                 </div>
               </section>
 
-              ${!lobby.isValid ? `
+              ${!room.isValid ? `
                 <div class="callout callout-warn">
                   <strong>${Locales.t('cannotStartNotice')}</strong>
-                  <ul>${lobby.validationErrors.map(err => `<li>${esc(err)}</li>`).join('')}</ul>
+                  <ul>${room.validationErrors.map(err => `<li>${esc(err)}</li>`).join('')}</ul>
                 </div>
               ` : ''}
             </div>
@@ -576,9 +578,9 @@ const App = {
               </button>
               <button class="btn-secondary btn-lg" id="btn-leave-room">${isHost ? Locales.t('closeRoom') : Locales.t('leaveRoom')}</button>
               ${isHost ? `
-                <button class="btn-primary btn-lg" id="btn-convene-game" ${!lobby.isValid ? 'disabled' : ''}>▶ ${Locales.t('conveneGame')}</button>
+                <button class="btn-primary btn-lg" id="btn-convene-game" ${!room.isValid ? 'disabled' : ''}>▶ ${Locales.t('conveneGame')}</button>
               ` : `
-                <span class="muted small">${this.T('waitingHost', { host: esc(lobby.host.username) })}</span>
+                <span class="muted small">${this.T('waitingHost', { host: esc(room.host.username) })}</span>
               `}
             </div>
           </div>
@@ -1192,32 +1194,32 @@ const App = {
 
             case 'roleDirectory': {
                 let roles = this.state.roleDirectory || [];
-                const lobbyNow = this.state.lobbyData;
+                const roomNow = this.state.roomData;
                 const gsNow = this.state.gameState;
-                const amHost = this.state.currentScreen === 'game' ? !!gsNow?.isRoomHost : lobbyNow?.host?.id === API.user?.id;
+                const amHost = this.state.currentScreen === 'game' ? !!gsNow?.isRoomHost : roomNow?.host?.id === API.user?.id;
                 if (!amHost) {
                     if (this.state.currentScreen === 'game' && gsNow?.rolesInGame) {
                         roles = roles.filter(r => gsNow.rolesInGame.includes(r.roleKey));
-                    } else if (this.state.currentScreen === 'lobby' && lobbyNow?.rolesPool) {
-                        roles = roles.filter(r => (lobbyNow.rolesPool[r.roleKey] || 0) > 0);
+                    } else if (this.state.currentScreen === 'room' && roomNow?.rolesPool) {
+                        roles = roles.filter(r => (roomNow.rolesPool[r.roleKey] || 0) > 0);
                     }
                 }
                 return shell(Locales.t('roleDirectoryTitle'), `
-          <div class="modal-body">
-            <div class="role-grid">
-              ${roles.map(r => `
-                <div class="role-card">
-                  ${RolePortraits.PHOTOS.has(r.roleKey) ? RolePortraits.photoHtml(r.roleKey) : ''}
-                  <div class="row-between" style="align-items:flex-start;">
-                    <h4>${esc(r.name)}</h4>
-                    <span class="dossier-faction-tag" style="background:${esc(r.factionColor)};">${esc(r.teamName)}</span>
-                  </div>
-                  <p>${esc(r.description)}</p>
-                  <div class="ability"><strong>${Locales.t('abilityLabel')}:</strong> ${esc(r.ability)}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>`,
+                    <div class="modal-body">
+                      <div class="role-grid">
+                        ${roles.map(r => `
+                          <div class="role-card">
+                            ${RolePortraits.photoHtml(r.roleKey)}
+                            <div class="row-between" style="align-items:flex-start;">
+                              <h4>${esc(r.name)}</h4>
+                              <span class="dossier-faction-tag" style="background:${esc(r.factionColor)};">${esc(r.teamName)}</span>
+                            </div>
+                            <p>${esc(r.description)}</p>
+                            <div class="ability"><strong>${Locales.t('abilityLabel')}:</strong> ${esc(r.ability)}</div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>`,
                     `<div class="modal-footer"><button class="btn-secondary" id="btn-close-modal-footer">${Locales.t('close')}</button></div>`,
                     '', 'max-width:860px;');
             }
@@ -1519,20 +1521,20 @@ const App = {
             try {
                 const room = await API.createRoom(title, desc, seats);
                 this.closeModal();
-                this.showLobby(room.id);
+                this.showRoom(room.id);
             } catch (err) {
                 this.showToast(err.message, true);
             }
         });
 
-        // Lobby screen events
+        // Room screen events
         document.getElementById('btn-toggle-ready')?.addEventListener('click', async () => {
             try {
                 if (API.hubConnection && API.hubConnection.state === 'Connected') {
                     await API.hubConnection.invoke('ToggleParanoiaReady', this.state.roomId);
                 } else {
                     // Re-fetch
-                    await this.refreshLobby();
+                    await this.refreshRoom();
                 }
             } catch (e) {
                 this.showToast(e.message, true);
@@ -1542,7 +1544,7 @@ const App = {
         document.getElementById('btn-clear-roles')?.addEventListener('click', async () => {
             try {
                 await API.clearRolePool(this.state.roomId);
-                await this.refreshLobby();
+                await this.refreshRoom();
             } catch (e) {
                 this.showToast(e.message, true);
             }
@@ -1551,10 +1553,10 @@ const App = {
         document.querySelectorAll('.btn-role-plus').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const role = btn.dataset.role;
-                const current = this.state.lobbyData?.rolesPool[role] || 0;
+                const current = this.state.roomData?.rolesPool[role] || 0;
                 try {
                     await API.updateRolePool(this.state.roomId, role, current + 1);
-                    await this.refreshLobby();
+                    await this.refreshRoom();
                 } catch (e) {
                     this.showToast(e.message, true);
                 }
@@ -1564,11 +1566,11 @@ const App = {
         document.querySelectorAll('.btn-role-minus').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const role = btn.dataset.role;
-                const current = this.state.lobbyData?.rolesPool[role] || 0;
+                const current = this.state.roomData?.rolesPool[role] || 0;
                 if (current <= 0) return;
                 try {
                     await API.updateRolePool(this.state.roomId, role, current - 1);
-                    await this.refreshLobby();
+                    await this.refreshRoom();
                 } catch (e) {
                     this.showToast(e.message, true);
                 }
@@ -1730,10 +1732,10 @@ const App = {
             }
         });
 
-        // Lobby: leave room(host: close it for everyone, with confirmation)
+        // Room: leave room(host: close it for everyone, with confirmation)
         document.getElementById('btn-leave-room')?.addEventListener('click', async () => {
-            const lobby = this.state.lobbyData;
-            if (lobby && lobby.host.id === API.user?.id) {
+            const room = this.state.roomData;
+            if (room && room.host.id === API.user?.id) {
                 this.openModal('confirmCloseRoom');
                 return;
             }
@@ -1743,7 +1745,7 @@ const App = {
                 this.showToast(e.message, true);
                 return;
             }
-            this.state.lobbyData = null;
+            this.state.roomData = null;
             this.showHall();
         });
 
@@ -1756,7 +1758,7 @@ const App = {
                 try { await API.leaveParanoiaRoom(roomId); } catch (_) { /* room already closed */ }
                 this.state.activeModal = null;
                 this.state.gameState = null;
-                this.state.lobbyData = null;
+                this.state.roomData = null;
                 this.showHall();
             } catch (e) {
                 this.showToast(e.message, true);

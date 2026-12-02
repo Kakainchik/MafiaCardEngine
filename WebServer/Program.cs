@@ -6,49 +6,57 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using WebServer.Converters;
+using WebServer.Filters;
 using WebServer.Hubs;
 using WebServer.Model;
+using WebServer.Model.Game;
 using WebServer.Model.ParanoiaCorp;
 using WebServer.Model.Room;
 using WebServer.Model.User;
 using WebServer.Resources;
 using WebServer.Services;
+using WebServer.Services.ParanoiaCorp;
+using WebServer.Shared.Common;
+using WebServer.Shared.ParanoiaCorp.Model;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure JWT
 IConfigurationSection jwtSection = builder.Configuration.GetSection("Jwt");
-JwtSettings jwtSettings = jwtSection.Get<JwtSettings>() ?? new JwtSettings
-{
-    Issuer = "MafiaCardOSDebug",
-    Audience = "MafiaCardClientDebug",
-    RefreshTokenTTL = 7
-};
+string jwtIssuer = jwtSection["Issuer"]
+    ?? throw new InvalidOperationException("Configuration value 'Jwt:Issuer' is missing.");
+string jwtAudience = jwtSection["Audience"]
+    ?? throw new InvalidOperationException("Configuration value 'Jwt:Audience' is missing.");
+string jwtRefreshTokenTTL = jwtSection["RefreshTokenTTL"]
+    ?? throw new InvalidOperationException("Configuration value 'Jwt:RefreshTokenTTL' is missing.");
 
-string? jwtSecret = builder.Configuration["UserAuth:JwtSecret"]
-    ?? builder.Configuration["Jwt:Secret"]
-    ?? Environment.GetEnvironmentVariable("JWT_SECRET");
+string jwtSecret = builder.Configuration["Jwt:Secret"]
+    ?? throw new InvalidOperationException("Secret value 'Jwt:Secret' is missing.");
 
 if(string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
 {
-    if(builder.Environment.IsDevelopment())
-    {
-        jwtSecret = "dev-only-insecure-jwt-secret-change-me-0123456789";
-    }
-    else
-    {
-        throw new InvalidOperationException(
-            "JWT_SECRET is not set(or shorter than 32 chars). Generate one with: openssl rand -base64 48");
-    }
+    throw new InvalidOperationException(
+        "JWT secret is not set(or shorter than 32 chars). Generate one with: openssl rand -base64 48");
 }
 
-jwtSettings.Secret = jwtSecret;
 builder.Services.Configure<JwtSettings>(jwt =>
 {
     jwt.Secret = jwtSecret;
-    jwt.Issuer = jwtSettings.Issuer;
-    jwt.Audience = jwtSettings.Audience;
-    jwt.RefreshTokenTTL = jwtSettings.RefreshTokenTTL;
+    jwt.Issuer = jwtIssuer;
+    jwt.Audience = jwtAudience;
+    jwt.RefreshTokenTTL = int.Parse(jwtRefreshTokenTTL);
+});
+
+// Configure admin settings
+AdminSettings adminSettings = builder.Configuration.GetSection("Admin").Get<AdminSettings>()
+    ?? throw new InvalidOperationException("Secret value 'Admin' is missing.");
+
+builder.Services.Configure<AdminSettings>(admin =>
+{
+    admin.InviteCode = adminSettings.InviteCode;
+    admin.Username = adminSettings.Username;
+    admin.Password = adminSettings.Password;
 });
 
 // Reverse proxy(Caddy) support: trust X-Forwarded-* so Request.IsHttps / client IP are correct
@@ -74,9 +82,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidIssuer = jwtSettings.Issuer,
+            ValidIssuer = jwtIssuer,
             ValidateAudience = true,
-            ValidAudience = jwtSettings.Audience,
+            ValidAudience = jwtAudience,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = ssk,
             ValidateLifetime = true
@@ -107,8 +115,11 @@ builder.Services.AddExceptionHandler(options =>
         {
             case BadHttpRequestException ex:
                 context.Response.StatusCode = ex.StatusCode;
-                context.Response.ContentType = "application/json";
-                await context.Response.WriteAsJsonAsync(new { Error = ex.Message });
+                await context.Response.WriteAsync(ex.Message);
+                break;
+            case UnauthorizedAccessException ex:
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsync(ex.Message);
                 break;
             default:
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
@@ -117,20 +128,24 @@ builder.Services.AddExceptionHandler(options =>
     };
 });
 
-builder.Services.AddControllers().AddNewtonsoftJson();
+builder.Services.AddControllers()
+    .AddNewtonsoftJson(options =>
+    {
+        options.SerializerSettings.Converters.Add(new PlayerActionJsonConverter());
+    });
 
 // Configure DB Context with dynamic provider selection: SQLite or PostgreSQL
 string? defaultConn = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("DATABASE_URL")
-    ?? builder.Configuration["UserAuth:DefaultConnection"];
+    ?? throw new InvalidOperationException("Configuration value 'DefaultConnection' is missing.");
 
-if(string.IsNullOrEmpty(defaultConn) || defaultConn.Contains(".db") || defaultConn.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase))
+if(builder.Environment.IsDevelopment())
 {
-    string sqliteConn = string.IsNullOrEmpty(defaultConn) ? "Data Source=paranoiacorp.db" : defaultConn;
-    builder.Services.AddDbContext<AuthContext>(options => options.UseSqlite(sqliteConn));
+    // Run development with SQLite
+    builder.Services.AddDbContext<AuthContext>(options => options.UseSqlite(defaultConn));
 }
 else
 {
+    // Run production with PostgreSQL
     builder.Services.AddDbContext<AuthContext>(options => options.UseNpgsql(defaultConn));
 }
 
@@ -142,26 +157,33 @@ builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<ITokenService, TokenService>();
 builder.Services.AddTransient<IJwtService, JwtService>();
 builder.Services.AddTransient<IHallService, HallService>();
+builder.Services.AddTransient<IRoomService, RoomService>();
+builder.Services.AddTransient<IParanoiaService, ParanoiaService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenRepository, TokenRepository>();
-builder.Services.AddSingleton<IWaitRoomRepository, RoomRepository>();
+builder.Services.AddScoped<IGameRequestContext, GameRequestContext>();
+builder.Services.AddScoped<GameRequestFilter>();
+builder.Services.AddSingleton<IRoomRepository, RoomRepository>();
 
-// Paranoia Corp services
-builder.Services.AddSingleton<IParanoiaGameRepository, ParanoiaGameRepository>();
+// Paranoia services
+builder.Services.AddSingleton<ParanoiaSessionRepository>();
+builder.Services.AddSingleton<IGameSessionRepository<ParanoiaLobby, ParanoiaSession, LobbySettings, SettingsValidation>>(
+    sp => sp.GetRequiredService<ParanoiaSessionRepository>());
+builder.Services.AddKeyedSingleton<IGameSessionRepository>(
+    GameSignature.PARANOIA_CORP, (sp, _) => sp.GetRequiredService<ParanoiaSessionRepository>());
 builder.Services.AddSingleton<GameStatsRecorder>();
-builder.Services.AddTransient<IParanoiaLobbyService, ParanoiaLobbyService>();
 
 var app = builder.Build();
 
 RequestLocalizationOptions localizationOptions = new RequestLocalizationOptions()
-    .SetDefaultCulture(ParanoiaMessages.DefaultCultureName)
-    .AddSupportedCultures(ParanoiaMessages.SupportedCultures.ToArray())
-    .AddSupportedUICultures(ParanoiaMessages.SupportedCultures.ToArray());
+    .SetDefaultCulture("en-US")
+    .AddSupportedCultures("ru-RU")
+    .AddSupportedUICultures("ru-RU");
 localizationOptions.FallBackToParentCultures = false;
 localizationOptions.FallBackToParentUICultures = false;
 localizationOptions.RequestCultureProviders.Insert(0, new AcceptLanguageHeaderRequestCultureProvider());
 
-// One-time DB schema initialisation(was previously done in every AuthContext constructor)
+// One-time DB schema initialisation
 using(IServiceScope scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<AuthContext>().EnsureSchema();
@@ -191,10 +213,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<LobbyHub>("hub/lobby", options => options.CloseOnAuthenticationExpiration = false);
+app.MapHub<RoomHub>("hub/room", options => options.CloseOnAuthenticationExpiration = false);
+app.MapHub<ParanoiaHub>("hub/paranoia", options => options.CloseOnAuthenticationExpiration = false);
 
 // Fallback to index.html for Single Page Application
 app.MapFallbackToFile("index.html");
 
 app.Run();
-Console.WriteLine("[*] Paranoia Corp Server is running.");
+Console.WriteLine("[*] Game Engine Server is running.");

@@ -22,9 +22,21 @@
 
     public enum ExecutorType
     {
+        /// <summary>
+        /// Cannot target anyone.
+        /// </summary>
         NONE,
+        /// <summary>
+        /// Can target one player except oneself.
+        /// </summary>
         TARGET,
+        /// <summary>
+        /// Can target two players except oneself. The targets cannot be the same.
+        /// </summary>
         TARGET_TARGET,
+        /// <summary>
+        /// The first target cannot be oneself. The second target is anyone.
+        /// </summary>
         TARGET_ANYTARGET
     }
 }

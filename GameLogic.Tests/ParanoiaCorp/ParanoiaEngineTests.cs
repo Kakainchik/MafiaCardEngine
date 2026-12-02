@@ -4,8 +4,6 @@ using GameLogic.ParanoiaCorp.Cycles;
 using GameLogic.ParanoiaCorp.Roles;
 using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Extensions;
-using GameLogic.Roles;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GameLogic.Tests.ParanoiaCorp
 {
@@ -17,8 +15,8 @@ namespace GameLogic.Tests.ParanoiaCorp
         {
             var players = new[]
             {
-                new Player(1, new SystemAdministratorRole()),
-                new Player(2, new AuditorRole())
+                new Player(1, new SystemAdministrator()),
+                new Player(2, new Auditor())
             };
 
             var intro = new IntroductoryDayCycle();
@@ -30,7 +28,7 @@ namespace GameLogic.Tests.ParanoiaCorp
         {
             var players = new[]
             {
-                new Player(1, new GeneralDirectorRole())
+                new Player(1, new GeneralDirector())
             };
 
             var intro = new IntroductoryDayCycle();
@@ -40,16 +38,16 @@ namespace GameLogic.Tests.ParanoiaCorp
         [TestMethod]
         public void GameEngine_InitializesCorrectly_WithValidPlayers()
         {
-            var director = new Player(1, new GeneralDirectorRole());
-            var sysadmin = new Player(2, new SystemAdministratorRole());
-            var hacker = new Player(3, new HackerRole());
+            var director = new Player(1, new GeneralDirector());
+            var sysadmin = new Player(2, new SystemAdministrator());
+            var hacker = new Player(3, new Hacker());
 
             var players = new[] { director, sysadmin, hacker };
             var intro = new IntroductoryDayCycle();
             var engine = new GameEngine(players, intro);
 
             Assert.IsNotNull(engine.GeneralDirector);
-            Assert.AreEqual(1ul, director.Id);
+            Assert.AreEqual(1L, director.Id);
             Assert.AreEqual(2, engine.AlivePlayers.Count);
             Assert.IsInstanceOfType(engine.CurrentCycle, typeof(IntroductoryDayCycle));
         }
@@ -57,20 +55,20 @@ namespace GameLogic.Tests.ParanoiaCorp
         [TestMethod]
         public void GameEngine_SetsAnticrisisManagerItems_ProportionalToPlayerCount()
         {
-            var director = new Player(1, new GeneralDirectorRole());
-            var manager = new Player(2, new AnticrisisManagerRole());
+            var director = new Player(1, new GeneralDirector());
+            var manager = new Player(2, new AnticrisisManager());
             var players = new[]
             {
                 director,
                 manager,
-                new Player(3, new SystemAdministratorRole()),
-                new Player(4, new AuditorRole())
+                new Player(3, new SystemAdministrator()),
+                new Player(4, new Auditor())
             };
 
             var intro = new IntroductoryDayCycle();
             var engine = new GameEngine(players, intro);
 
-            var managerRole = (AnticrisisManagerRole)manager.Role;
+            var managerRole = (AnticrisisManager)manager.Role;
             // 4 players / 4 + 1 = 2 items
             Assert.AreEqual(2, managerRole.Items);
         }
@@ -78,13 +76,13 @@ namespace GameLogic.Tests.ParanoiaCorp
         [TestMethod]
         public void ParanoiaRoles_HaveExpectedTeams()
         {
-            var director = new GeneralDirectorRole();
-            var sysadmin = new SystemAdministratorRole();
-            var hacker = new HackerRole();
-            var founder = new StartupFounderRole();
-            var outsourcer = new OutsourcerRole();
-            var strategist = new PoliticalStrategistRole();
-            var raider = new RaiderRole();
+            var director = new GeneralDirector();
+            var sysadmin = new SystemAdministrator();
+            var hacker = new Hacker();
+            var founder = new StartupFounder();
+            var outsourcer = new Outsourcer();
+            var strategist = new PoliticalStrategist();
+            var raider = new Raider();
 
             Assert.AreEqual(Team.CORPORATION, director.GetTeam());
             Assert.AreEqual(Team.CORPORATION, sysadmin.GetTeam());
@@ -98,14 +96,13 @@ namespace GameLogic.Tests.ParanoiaCorp
         [TestMethod]
         public void IntroductoryCycle_TransitionsTo_OvertimeCycle()
         {
-            var director = new Player(1, new GeneralDirectorRole());
-            var sysadmin = new Player(2, new SystemAdministratorRole());
-            var hacker = new Player(3, new HackerRole());
+            var director = new Player(1, new GeneralDirector());
+            var sysadmin = new Player(2, new SystemAdministrator());
+            var hacker = new Player(3, new Hacker());
             var players = new[] { director, sysadmin, hacker };
 
             var intro = new IntroductoryDayCycle();
             var engine = new GameEngine(players, intro);
-            intro.Engine = engine;
 
             engine.NextTurn();
             Assert.IsInstanceOfType(engine.CurrentCycle, typeof(OvertimeCycle));

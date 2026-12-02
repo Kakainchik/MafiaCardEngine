@@ -12,10 +12,10 @@ namespace GameLogic.Tests.Role
         public void MafiaKill_FewDoctorsHeal_OnlyDoctorHeal()
         {
             //Arrange
-            Player doctor1 = new Player(1L, new DoctorRole());
-            Player doctor2 = new Player(2L, new DoctorRole());
-            Player doctor3 = new Player(3L, new DoctorRole());
-            Player citizen1 = new Player(4L, new CitizenRole());
+            Player doctor1 = new Player(1L, new Doctor());
+            Player doctor2 = new Player(2L, new Doctor());
+            Player doctor3 = new Player(3L, new Doctor());
+            Player citizen1 = new Player(4L, new Citizen());
 
             List<Player> players = new List<Player>()
             {
@@ -33,7 +33,7 @@ namespace GameLogic.Tests.Role
             int expected = 1;
             int actual = citizen1.Role.Visitors.OfType<HealVisitor>()
                 .Select(v => v.Visitor)
-                .OfType<DoctorRole>()
+                .OfType<Doctor>()
                 .Count();
 
             Assert.AreEqual(expected, actual);
@@ -62,11 +62,11 @@ namespace GameLogic.Tests.Role
         public void CitizenIsKilledTwice_TwoDoctorsRevive_CitizenIsKilledAnyway()
         {
             //Arrange
-            Player mafia = new Player(1L, new MafiaRole());
-            Player vigilante = new Player(2L, new VigilanteRole() { Items = 5 });
-            Player doctor1 = new Player(3L, new DoctorRole());
-            Player doctor2 = new Player(4L, new DoctorRole());
-            Player citizen = new Player(5L, new CitizenRole());
+            Player mafia = new Player(1L, new Mafia());
+            Player vigilante = new Player(2L, new Vigilante() { Items = 5 });
+            Player doctor1 = new Player(3L, new Doctor());
+            Player doctor2 = new Player(4L, new Doctor());
+            Player citizen = new Player(5L, new Citizen());
 
             List<Player> p = new List<Player>
             {

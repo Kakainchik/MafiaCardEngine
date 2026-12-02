@@ -13,7 +13,7 @@ namespace GameLogic.Cycles.Night.Visitors
 
         public override ActionLog VisitTarget(ITarget target)
         {
-            if(target is GodfatherRole)
+            if(target is Godfather)
             {
                 //Godfather cannot get killed at the night
                 Success = false;

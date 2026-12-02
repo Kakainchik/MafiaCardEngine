@@ -10,10 +10,10 @@ namespace GameLogic.Tests.Role
         public void MafiaKill_WitchControlMafia_MafiaKillAnother()
         {
             //Arrange
-            Player witch1 = new Player(1L, new WitchRole());
-            Player mafia1 = new Player(2L, new MafiaRole());
-            Player citizen1 = new Player(3L, new CitizenRole());
-            Player citizen2 = new Player(4L, new CitizenRole());
+            Player witch1 = new Player(1L, new Witch());
+            Player mafia1 = new Player(2L, new Mafia());
+            Player citizen1 = new Player(3L, new Citizen());
+            Player citizen2 = new Player(4L, new Citizen());
 
             List<Player> players = new List<Player>()
             {

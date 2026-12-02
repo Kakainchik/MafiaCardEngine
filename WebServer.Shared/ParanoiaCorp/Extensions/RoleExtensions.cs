@@ -3,11 +3,11 @@ using GameLogic.Attributes;
 using GameLogic.ParanoiaCorp.Roles;
 using System.Reflection;
 using WebServer.Shared.Attributes;
-using WebServer.Shared.ParanoiaCorp.GameObjects;
 using Role = GameLogic.Roles.Role;
 using Team = GameLogic.ParanoiaCorp.Attributes.Team;
 using TeamAttribute = GameLogic.ParanoiaCorp.Attributes.TeamAttribute;
 using ChatScopeAttribute = GameLogic.ParanoiaCorp.Attributes.ChatScopeAttribute;
+using WebServer.Shared.ParanoiaCorp.Model;
 
 namespace WebServer.Shared.ParanoiaCorp.Extensions
 {
@@ -46,27 +46,27 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
 
         public static RoleSignature IntoSignature(this Type roleType)
         {
-            if(roleType == typeof(GeneralDirectorRole)) return RoleSignature.GENERAL_DIRECTOR;
-            if(roleType == typeof(ClerkRole)) return RoleSignature.CLERK;
-            if(roleType == typeof(SecuritySpecialistRole)) return RoleSignature.SECURITY_SPECIALIST;
-            if(roleType == typeof(AuditorRole)) return RoleSignature.AUDITOR;
-            if(roleType == typeof(HRManagerRole)) return RoleSignature.HR_MANAGER;
-            if(roleType == typeof(SystemAdministratorRole)) return RoleSignature.SYSTEM_ADMINISTRATOR;
-            if(roleType == typeof(AnticrisisManagerRole)) return RoleSignature.ANTICRISIS_MANAGER;
-            if(roleType == typeof(InternRole)) return RoleSignature.INTERN;
-            if(roleType == typeof(ScrumMasterRole)) return RoleSignature.SCRUM_MASTER;
-            if(roleType == typeof(ShareholderRole)) return RoleSignature.SHAREHOLDER;
-            if(roleType == typeof(LayoffCandidateRole)) return RoleSignature.LAYOFF_CANDIDATE;
-            if(roleType == typeof(MasterOfCompromisingRole)) return RoleSignature.MASTER_OF_COMPROMISING;
-            if(roleType == typeof(SpyRole)) return RoleSignature.SPY;
-            if(roleType == typeof(HackerRole)) return RoleSignature.HACKER;
-            if(roleType == typeof(ShadowDirectorRole)) return RoleSignature.SHADOW_DIRECTOR;
-            if(roleType == typeof(StartupFounderRole)) return RoleSignature.STARUP_FOUNDER;
-            if(roleType == typeof(EvangelistRole)) return RoleSignature.EVANGELIST;
-            if(roleType == typeof(RaiderRole)) return RoleSignature.RAIDER;
-            if(roleType == typeof(PoliticalStrategistRole)) return RoleSignature.POLITICAL_STRATEGIST;
-            if(roleType == typeof(OutsourcerRole)) return RoleSignature.OUTSOURCER;
-            if(roleType == typeof(AlumniManagerRole)) return RoleSignature.ALUMNI_MANAGER;
+            if(roleType == typeof(GeneralDirector)) return RoleSignature.GENERAL_DIRECTOR;
+            if(roleType == typeof(Clerk)) return RoleSignature.CLERK;
+            if(roleType == typeof(SecuritySpecialist)) return RoleSignature.SECURITY_SPECIALIST;
+            if(roleType == typeof(Auditor)) return RoleSignature.AUDITOR;
+            if(roleType == typeof(HRManager)) return RoleSignature.HR_MANAGER;
+            if(roleType == typeof(SystemAdministrator)) return RoleSignature.SYSTEM_ADMINISTRATOR;
+            if(roleType == typeof(AnticrisisManager)) return RoleSignature.ANTICRISIS_MANAGER;
+            if(roleType == typeof(Intern)) return RoleSignature.INTERN;
+            if(roleType == typeof(ScrumMaster)) return RoleSignature.SCRUM_MASTER;
+            if(roleType == typeof(Shareholder)) return RoleSignature.SHAREHOLDER;
+            if(roleType == typeof(LayoffCandidate)) return RoleSignature.LAYOFF_CANDIDATE;
+            if(roleType == typeof(MasterOfCompromising)) return RoleSignature.MASTER_OF_COMPROMISING;
+            if(roleType == typeof(Spy)) return RoleSignature.SPY;
+            if(roleType == typeof(Hacker)) return RoleSignature.HACKER;
+            if(roleType == typeof(ShadowDirector)) return RoleSignature.SHADOW_DIRECTOR;
+            if(roleType == typeof(StartupFounder)) return RoleSignature.STARUP_FOUNDER;
+            if(roleType == typeof(Evangelist)) return RoleSignature.EVANGELIST;
+            if(roleType == typeof(Raider)) return RoleSignature.RAIDER;
+            if(roleType == typeof(PoliticalStrategist)) return RoleSignature.POLITICAL_STRATEGIST;
+            if(roleType == typeof(Outsourcer)) return RoleSignature.OUTSOURCER;
+            if(roleType == typeof(AlumniManager)) return RoleSignature.ALUMNI_MANAGER;
             throw new ArgumentException(ROLE_VALID_ERROR, nameof(roleType));
         }
 
@@ -78,27 +78,27 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
         {
             return role switch
             {
-                GeneralDirectorRole => RoleSignature.GENERAL_DIRECTOR,
-                ClerkRole => RoleSignature.CLERK,
-                SecuritySpecialistRole => RoleSignature.SECURITY_SPECIALIST,
-                AuditorRole => RoleSignature.AUDITOR,
-                HRManagerRole => RoleSignature.HR_MANAGER,
-                SystemAdministratorRole => RoleSignature.SYSTEM_ADMINISTRATOR,
-                AnticrisisManagerRole => RoleSignature.ANTICRISIS_MANAGER,
-                InternRole => RoleSignature.INTERN,
-                ScrumMasterRole => RoleSignature.SCRUM_MASTER,
-                ShareholderRole => RoleSignature.SHAREHOLDER,
-                LayoffCandidateRole => RoleSignature.LAYOFF_CANDIDATE,
-                MasterOfCompromisingRole => RoleSignature.MASTER_OF_COMPROMISING,
-                SpyRole => RoleSignature.SPY,
-                HackerRole => RoleSignature.HACKER,
-                ShadowDirectorRole => RoleSignature.SHADOW_DIRECTOR,
-                StartupFounderRole => RoleSignature.STARUP_FOUNDER,
-                EvangelistRole => RoleSignature.EVANGELIST,
-                RaiderRole => RoleSignature.RAIDER,
-                PoliticalStrategistRole => RoleSignature.POLITICAL_STRATEGIST,
-                OutsourcerRole => RoleSignature.OUTSOURCER,
-                AlumniManagerRole => RoleSignature.ALUMNI_MANAGER,
+                GeneralDirector => RoleSignature.GENERAL_DIRECTOR,
+                Clerk => RoleSignature.CLERK,
+                SecuritySpecialist => RoleSignature.SECURITY_SPECIALIST,
+                Auditor => RoleSignature.AUDITOR,
+                HRManager => RoleSignature.HR_MANAGER,
+                SystemAdministrator => RoleSignature.SYSTEM_ADMINISTRATOR,
+                AnticrisisManager => RoleSignature.ANTICRISIS_MANAGER,
+                Intern => RoleSignature.INTERN,
+                ScrumMaster => RoleSignature.SCRUM_MASTER,
+                Shareholder => RoleSignature.SHAREHOLDER,
+                LayoffCandidate => RoleSignature.LAYOFF_CANDIDATE,
+                MasterOfCompromising => RoleSignature.MASTER_OF_COMPROMISING,
+                Spy => RoleSignature.SPY,
+                Hacker => RoleSignature.HACKER,
+                ShadowDirector => RoleSignature.SHADOW_DIRECTOR,
+                StartupFounder => RoleSignature.STARUP_FOUNDER,
+                Evangelist => RoleSignature.EVANGELIST,
+                Raider => RoleSignature.RAIDER,
+                PoliticalStrategist => RoleSignature.POLITICAL_STRATEGIST,
+                Outsourcer => RoleSignature.OUTSOURCER,
+                AlumniManager => RoleSignature.ALUMNI_MANAGER,
                 _ => throw new ArgumentException(ROLE_VALID_ERROR, nameof(role))
             };
         }

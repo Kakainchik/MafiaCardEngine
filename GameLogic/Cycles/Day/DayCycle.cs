@@ -166,7 +166,7 @@ namespace GameLogic.Cycles.Day
         {
             public ICollection<IVoter> Voters { get; set; }
 
-            public ulong Id => 0L;
+            public long Id => 0L;
             public int Votes => Voters.Count;
 
             public string? LastMessage { get; set; } = null;

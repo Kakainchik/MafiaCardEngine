@@ -5,9 +5,17 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using WebServer.Model.User;
+using WebServer.Shared.Common.Model;
 
 namespace WebServer.Services
 {
+    public interface IJwtService
+    {
+        string GenerateJwtToken(long userId, bool isAdmin = false, bool isGuest = false);
+        Task<RefreshTokenDTO> GenerateRefreshToken();
+        long? ValidateJwtToken(string token);
+    }
+
     public class JwtService : IJwtService
     {
         private readonly JwtSettings jwtSettings;
@@ -23,29 +31,41 @@ namespace WebServer.Services
         /// Gets random token sized 40 bytes.
         /// </summary>
         /// <returns>Token string.</returns>
-        public string GenerateJwtToken(ulong userId, string username, bool isAdmin = false)
+        public string GenerateJwtToken(long userId, bool isAdmin = false, bool isGuest = false)
         {
-            //Generate token that is valid for 20 day
+            // Generate token that is valid for 20 day
             byte[] key = Encoding.ASCII.GetBytes(jwtSettings.Secret);
             JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
             List<Claim> claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, userId.ToString(), ClaimValueTypes.Integer64),
-                new Claim(ClaimTypes.Name, username, ClaimValueTypes.String)
+                new Claim(ClaimTypes.NameIdentifier, userId.ToString(), ClaimValueTypes.Integer64)
             };
+
             if(isAdmin)
             {
                 claims.Add(new Claim(ClaimTypes.Role, "Admin", ClaimValueTypes.String));
             }
+
+            DateTime expires;
+            if(isGuest)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, "Guest", ClaimValueTypes.String));
+                expires = DateTime.UtcNow.AddHours(6);
+            }
+            else
+            {
+                expires = DateTime.UtcNow.AddDays(20);
+            }
+
             SecurityTokenDescriptor tokenDescriptor = new SecurityTokenDescriptor()
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddDays(20),
+                Expires = expires,
                 Audience = jwtSettings.Audience,
                 Issuer = jwtSettings.Issuer,
                 SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(key),
-                    SecurityAlgorithms.HmacSha256Signature)
+                        new SymmetricSecurityKey(key),
+                        SecurityAlgorithms.HmacSha256Signature)
             };
             SecurityToken token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
@@ -69,17 +89,20 @@ namespace WebServer.Services
             }
 
             string newToken = await GetUniqueToken();
-            RefreshTokenDTO entity = new RefreshTokenDTO(refreshToken: newToken,
-                created: DateTime.UtcNow,
-                expires: DateTime.UtcNow.AddMonths(4));
+            RefreshTokenDTO entity = new RefreshTokenDTO
+            {
+                RefreshToken = newToken,
+                Created = DateTime.UtcNow,
+                Experies = DateTime.UtcNow.AddMonths(4)
+            };
 
             return entity;
         }
 
-        public int? ValidateJwtToken(string token)
+        public long? ValidateJwtToken(string token)
         {
             byte[] key = Encoding.ASCII.GetBytes(token);
-            var tokenHandler = new JwtSecurityTokenHandler();
+            JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
 
             try
             {
@@ -95,8 +118,8 @@ namespace WebServer.Services
                     ClockSkew = TimeSpan.Zero
                 }, out SecurityToken validatedToken);
 
-                var jwtToken =(JwtSecurityToken)validatedToken;
-                var userId = int.Parse(jwtToken.Claims.First(x => x.Type == "Id").Value);
+                JwtSecurityToken jwtToken = (JwtSecurityToken)validatedToken;
+                long userId = long.Parse(jwtToken.Claims.First(x => x.Type == "Id").Value);
 
                 return userId;
             }

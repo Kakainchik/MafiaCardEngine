@@ -75,7 +75,7 @@ const API = {
 
     // Auth Endpoints
     async signIn(username, password) {
-        const res = await this.request('/api/auth/sign_in', {
+        const res = await this.request('/api/auth/sign-in', {
             method: 'POST',
             body: JSON.stringify({ username, password })
         });
@@ -84,7 +84,7 @@ const API = {
     },
 
     async signUp(username, password, inviteCode, nickname) {
-        await this.request('/api/auth/sign_up', {
+        await this.request('/api/auth/sign-up', {
             method: 'POST',
             body: JSON.stringify({ username, password, inviteCode, nickname })
         });
@@ -102,7 +102,7 @@ const API = {
     },
 
     async adminLogin(login, password) {
-        const res = await this.request('/api/auth/admin_login', {
+        const res = await this.request('/api/auth/admin-sign-in', {
             method: 'POST',
             body: JSON.stringify({ login, password })
         });
@@ -111,7 +111,7 @@ const API = {
     },
 
     async guestLogin(username) {
-        const res = await this.request('/api/auth/guest', {
+        const res = await this.request('/api/auth/guest-sign-in', {
             method: 'POST',
             body: JSON.stringify({ username: username || null })
         });
@@ -119,13 +119,13 @@ const API = {
         return res;
     },
 
-    // Hall & Lobby Endpoints
+    // Hall & Room Endpoints
     async getRooms(page = 1) {
         return await this.request(`/api/hall/${page}/true`);
     },
 
     async createRoom(title, description, maxSeats = 8) {
-        return await this.request('/api/hall/new_lobby', {
+        return await this.request('/api/hall/room', {
             method: 'POST',
             body: JSON.stringify({
                 title,
@@ -152,7 +152,7 @@ const API = {
     },
 
     async clearRolePool(roomId) {
-        return await this.request(`/api/paranoia/room/${roomId}/clear_roles`, {
+        return await this.request(`/api/paranoia/room/${roomId}/clear-roles`, {
             method: 'POST'
         });
     },
@@ -193,10 +193,6 @@ const API = {
         });
     },
 
-    async getChat(roomId, scope = 'PUBLIC') {
-        return await this.request(`/api/paranoia/room/${roomId}/chat?scope=${encodeURIComponent(scope)}`);
-    },
-
     async sendChat(roomId, scope, message) {
         return await this.request(`/api/paranoia/room/${roomId}/chat`, {
             method: 'POST',
@@ -211,7 +207,7 @@ const API = {
 
         if (this.hubConnection && this.hubConnection.state === 'Connected') {
             try {
-                await this.hubConnection.invoke('JoinParanoiaRoom', roomId);
+                await this.hubConnection.invoke('JoinRoom', roomId);
             } catch (e) {
                 // Continue with REST polling if the hub cannot be joined.
             }
@@ -225,7 +221,7 @@ const API = {
 
         try {
             this.hubConnection = new signalR.HubConnectionBuilder()
-                .withUrl(`/hub/lobby?accessToken=${encodeURIComponent(this.token)}`, {
+                .withUrl(`/hub/room?accessToken=${encodeURIComponent(this.token)}`, {
                     headers: { 'Accept-Language': Locales.culture },
                     skipNegotiation: false,
                     transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.LongPolling
@@ -259,7 +255,7 @@ const API = {
             });
 
             await this.hubConnection.start();
-            await this.hubConnection.invoke('JoinParanoiaRoom', roomId);
+            await this.hubConnection.invoke('JoinRoom', roomId);
         } catch (err) {
             this.startPollingFallback(roomId);
         }

@@ -1,5 +1,4 @@
 ﻿using GameLogic.Cycles;
-using GameLogic.ParanoiaCorp.Roles;
 
 namespace GameLogic.ParanoiaCorp.Cycles
 {
@@ -16,10 +15,11 @@ namespace GameLogic.ParanoiaCorp.Cycles
         public DirectorBoardCycle(GameEngine engine)
         {
             this.engine = engine;
-            CandidatesForFiring = engine.AlivePlayers.Where(player => !player.Role.IsAlive
-                    && player.Role is not GeneralDirectorRole);
+            // Note: Player.IsAlive = false means the player is eliminated,
+            // while Role.IsAlive = false itself means the player is a candidate for firing
+            CandidatesForFiring = engine.AlivePlayers.Where(player => !player.Role.IsAlive);
 
-            EndGameRoundHistory roundHistory = engine.History.Peek();
+            EndGameRoundHistory roundHistory = engine.History.Last();
             roundHistory.CandidatesForFiring = CandidatesForFiring.Select(p => p.Id).ToArray();
         }
 

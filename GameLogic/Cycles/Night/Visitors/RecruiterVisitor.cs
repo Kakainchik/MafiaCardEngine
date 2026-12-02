@@ -15,12 +15,12 @@ namespace GameLogic.Cycles.Night.Visitors
         {
             switch(Visitor)
             {
-                case GodfatherRole:
+                case Godfather:
                 {
                     GodfatherRecruit(target);
                     break;
                 }
-                case CultusLeaderRole:
+                case CultusLeader:
                 {
                     CultusRecruit(target);
                     break;
@@ -38,19 +38,19 @@ namespace GameLogic.Cycles.Night.Visitors
 
         private void GodfatherRecruit(ITarget target)
         {
-            if(target is RecruitRole)
+            if(target is Recruit)
             {
                 if(target.IsAlive)
                 {
-                    target.Owner?.ChangeRole(new RecruitRole());
+                    target.Owner?.ChangeRole(new Recruit());
                 }
                 Success = true;
             }
-            else if(target is ProstituteRole)
+            else if(target is Prostitute)
             {
                 if(target.IsAlive)
                 {
-                    target.Owner?.ChangeRole(new ProstituteRole());
+                    target.Owner?.ChangeRole(new Prostitute());
                 }
                 Success = true;
             }
@@ -62,9 +62,9 @@ namespace GameLogic.Cycles.Night.Visitors
 
         private void CultusRecruit(ITarget target)
         {
-            if(target is CultistRole
-                || target is GodfatherRole
-                || target is CultusLeaderRole)
+            if(target is Cultist
+                || target is Godfather
+                || target is CultusLeader)
             {
                 Success = false;
             }
@@ -72,7 +72,7 @@ namespace GameLogic.Cycles.Night.Visitors
             {
                 if(target.IsAlive)
                 {
-                    target.Owner?.ChangeRole(new CultistRole());
+                    target.Owner?.ChangeRole(new Cultist());
                 }
                 Success = true;
             }

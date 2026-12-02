@@ -13,7 +13,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
             this.engine = engine;
             Elected = fired;
 
-            EndGameRoundHistory roundHistory = engine.History.Peek();
+            EndGameRoundHistory roundHistory = engine.History.Last();
             roundHistory.FiredPlayer = Elected.Id;
         }
 

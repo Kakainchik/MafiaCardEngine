@@ -14,7 +14,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
         private GameEngine engine;
         private List<IAbility> abilities = new List<IAbility>();
         private EndGameRoundHistory endGameRoundHistory;
-        private Queue<EndGameOvernightHistory> endGameOvernightHistory;
+        private IList<EndGameOvernightHistory> endGameOvernightHistory;
 
         protected IDictionary<Player, bool> alivePlayers;
 
@@ -22,8 +22,8 @@ namespace GameLogic.ParanoiaCorp.Cycles
         {
             this.engine = engine;
             alivePlayers = engine.AlivePlayers.ToDictionary(p => p, p => false);
-            endGameRoundHistory = this.engine.History.Peek();
-            endGameOvernightHistory = new Queue<EndGameOvernightHistory>();
+            endGameRoundHistory = this.engine.History.Last();
+            endGameOvernightHistory = new List<EndGameOvernightHistory>();
             endGameRoundHistory.OvertimeActions = endGameOvernightHistory;
         }
 
@@ -47,8 +47,8 @@ namespace GameLogic.ParanoiaCorp.Cycles
 
         public void ConfirmAction(IRoleOwner executor, int selectAbility, params IRoleOwner[] targets)
         {
-            //Actions can only be confirmed once, and the order of actions is determined by the first time they are confirmed.
-            //So if actions has been comfirmed, no more action can be added.
+            // Actions can only be confirmed once, and the order of actions is determined by the first time they are confirmed.
+            // So if actions has been comfirmed, no more action can be added.
             if(actionsComfirmed) return;
 
             if(executor.Role is not IExecutor)
@@ -84,7 +84,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
             actionsComfirmed = true;
             abilities.Sort(AbilityComparer.Instance);
 
-            //Run conditions
+            // Run conditions
             IEnumerable<Role> aliveRoles = engine.AlivePlayers.Select(a => a.Role);
             for(int i = 0; i < abilities.Count; i++)
             {
@@ -96,19 +96,19 @@ namespace GameLogic.ParanoiaCorp.Cycles
                         ExecutorRoleType = abilities[i].Holder.Owner!.Role.GetType(),
                         Targets = abilities[i].Targets.Select(t => t.Owner!.Id).ToArray()
                     };
-                    endGameOvernightHistory.Enqueue(overnightRecord);
+                    endGameOvernightHistory.Add(overnightRecord);
                 }
 
                 abilities[i].Condition(ref abilities, aliveRoles);
             }
 
-            //Conditions been set, send visitors
+            // Conditions been set, send visitors
             for(int i = 0; i < abilities.Count; i++)
             {
                 abilities[i].SendVisitor();
             }
 
-            //Visitor been set, accept them
+            // Visitor been set, accept them
             IList<ActionLog> logs = new List<ActionLog>();
             for(int i = 0; i < engine.AlivePlayers.Count; i++)
             {
@@ -118,7 +118,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
                 }
             }
 
-            //All actions has done, record and clear visitors
+            // All actions have done, record and clear visitors
             for(int i = 0; i < engine.Players.Length; i++)
             {
                 engine.Players[i].Role.Visitors.Clear();

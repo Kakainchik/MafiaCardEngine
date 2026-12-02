@@ -11,6 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="ParanoiaCorp\Resources\ErrorMessages.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ErrorMessages.resx</DependentUpon>
+    </Compile>
     <Compile Update="ParanoiaCorp\Resources\Miscellaneous.Designer.cs">
       <DependentUpon>Miscellaneous.resx</DependentUpon>
       <DesignTime>True</DesignTime>
@@ -39,6 +44,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Update="ParanoiaCorp\Resources\ErrorMessages.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>ErrorMessages.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Update="ParanoiaCorp\Resources\Miscellaneous.resx">
       <LastGenOutput>Miscellaneous.Designer.cs</LastGenOutput>
       <Generator>ResXFileCodeGenerator</Generator>
@@ -49,18 +58,18 @@
     </EmbeddedResource>
     <EmbeddedResource Update="ParanoiaCorp\Resources\RoleNames.resx">
       <LastGenOutput>RoleNames.Designer.cs</LastGenOutput>
-      <Generator>ResXFileCodeGenerator</Generator>
+      <Generator>PublicResXFileCodeGenerator</Generator>
     </EmbeddedResource>
     <EmbeddedResource Update="ParanoiaCorp\Resources\RoleNames.ru-RU.resx">
       <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Update="ParanoiaCorp\Resources\TeamNames.resx">
       <LastGenOutput>TeamNames.Designer.cs</LastGenOutput>
-      <Generator>ResXFileCodeGenerator</Generator>
+      <Generator>PublicResXFileCodeGenerator</Generator>
     </EmbeddedResource>
     <EmbeddedResource Update="ParanoiaCorp\Resources\VisitorDescriptions.resx">
       <LastGenOutput>VisitorDescriptions.Designer.cs</LastGenOutput>
-      <Generator>ResXFileCodeGenerator</Generator>
+      <Generator>PublicResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
 

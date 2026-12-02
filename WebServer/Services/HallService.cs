@@ -1,44 +1,46 @@
-﻿using WebServer.Model.Room;
+﻿using WebServer.Helpers;
+using WebServer.Model.Game;
+using WebServer.Model.Room;
 using WebServer.Model.User;
 using WebServer.Resources;
+using WebServer.Shared.Common;
+using WebServer.Shared.Common.Contracts;
+using WebServer.Shared.Common.Model;
 
 namespace WebServer.Services
 {
+    public interface IHallService
+    {
+        IEnumerable<HallRoomDTO> GetRooms(int page, bool onlyValid);
+        Result<HallRoomDTO> GetRoom(int roomId);
+        Task<Result<HallRoomDTO>> CreateRoom(long userId, CreateRoomRequest request);
+        Task<Result<GameSignature>> JoinRoom(long userId, int roomId);
+    }
+
     public class HallService : IHallService
     {
         private const int PAGE_SIZE = 100;
 
-        private readonly IWaitRoomRepository roomRepository;
+        private readonly IRoomRepository roomRepository;
+        private readonly IUserRepository userRepository;
+        private readonly IServiceProvider serviceProvider;
 
-        public HallService(IWaitRoomRepository roomyRepository)
+        public HallService(IRoomRepository roomRepository,
+            IUserRepository userRepository,
+            IServiceProvider serviceProvider)
         {
-            this.roomRepository = roomyRepository;
+            this.roomRepository = roomRepository;
+            this.userRepository = userRepository;
+            this.serviceProvider = serviceProvider;
         }
 
-        public WaitRoomDTO CreateRoom(CreateRoomDTO dto, UserDTO host)
-        {
-            UserRoomDomain hostDomain = new UserRoomDomain(host.Id, host.Username)
-            {
-                IsReady = true
-            };
-            WaitRoomDomain domain = new WaitRoomDomain(hostDomain, dto.Title, dto.Description, dto.MaxSeats);
-            bool success = roomRepository.AddRoom(domain);
-
-            if(!success)
-            {
-                throw new BadHttpRequestException(ParanoiaMessages.GetCurrent("DublicateLobbyError"), StatusCodes.Status403Forbidden);
-            }
-
-            return new WaitRoomDTO(domain.Id, host, domain.Title, domain.Description, domain.Fullness, domain.MaxSeats);
-        }
-
-        public IEnumerable<WaitRoomDTO> GetRooms(int page, bool onlyValid = true)
+        public IEnumerable<HallRoomDTO> GetRooms(int page, bool onlyValid = true)
         {
             page = Math.Abs(page);
-            int offset = PAGE_SIZE *(page - 1);
+            int offset = PAGE_SIZE * (page - 1);
             Range listRange = offset..(offset + PAGE_SIZE);
 
-            IEnumerable<WaitRoomDomain> domains;
+            IEnumerable<RoomDomain> domains;
             if(onlyValid)
             {
                 domains = roomRepository.GetValidRooms(listRange);
@@ -50,72 +52,141 @@ namespace WebServer.Services
 
             return domains.Select(domain =>
             {
-                UserDTO hostDto = new UserDTO(domain.Host.Id, domain.Host.Username);
-                return new WaitRoomDTO(domain.Id, hostDto, domain.Title, domain.Description, domain.Fullness, domain.MaxSeats);
+                HostRoomDisplayDTO hostDto = new HostRoomDisplayDTO
+                {
+                    Id = domain.Host.Id,
+                    Nickname = domain.Host.Nickname
+                };
+
+                return new HallRoomDTO
+                {
+                    Id = domain.Id,
+                    Host = hostDto,
+                    Game = domain.Game,
+                    Title = domain.Title,
+                    Description = domain.Description,
+                    Fullness = domain.Fullness,
+                    MaxSeats = domain.MaxSeats
+                };
             });
         }
 
-        public WaitRoomDTO? GetRoom(int id)
+        public Result<HallRoomDTO> GetRoom(int roomId)
         {
-            WaitRoomDomain? domain = roomRepository.GetRoom(id);
+            RoomDomain? domain = roomRepository.GetRoom(roomId);
             if(domain is null)
             {
-                return null;
+                return Errors.RoomNotFound(roomId);
             }
 
-            UserDTO hostDto = new UserDTO(domain.Host.Id, domain.Host.Username);
-            return new WaitRoomDTO(domain.Id, hostDto, domain.Title, domain.Description, domain.Fullness, domain.MaxSeats);
-        }
-
-        public IEnumerable<UserDTO> GetPlayers(int roomId)
-        {
-            IEnumerable<UserRoomDomain> domains = roomRepository.GetPlayers(roomId);
-            return domains.Select(d => new UserDTO(d.Id, d.Username));
-        }
-
-        public bool JoinRoom(int roomId, UserDTO user, out bool isHost)
-        {
-            isHost = false;
-
-            WaitRoomDomain? lobby = roomRepository.GetRoom(roomId);
-            if(lobby is not null)
+            HostRoomDisplayDTO hostDto = new HostRoomDisplayDTO
             {
-                bool doPlayerExist = roomRepository.IsPlayerExist(user.Id);
-                if(!doPlayerExist)
-                {
-                    isHost = lobby.Host == user;
-                    if(!isHost && !roomRepository.IsHostPresent(roomId))
-                    {
-                        //Not allow to join if host is not present yet
-                        return false;
-                    }
+                Id = domain.Host.Id,
+                Nickname = domain.Host.Nickname
+            };
 
-                    UserRoomDomain userDomain = new UserRoomDomain(user.Id, user.Username)
-                    {
-                        IsReady = isHost
-                    };
-                    roomRepository.AddPlayerToRoom(roomId, userDomain);
-                }
-                return !doPlayerExist;
-            }
-            else return false;
+            return new HallRoomDTO
+            {
+                Id = domain.Id,
+                Host = hostDto,
+                Game = domain.Game,
+                Title = domain.Title,
+                Description = domain.Description,
+                Fullness = domain.Fullness,
+                MaxSeats = domain.MaxSeats
+            };
         }
 
-        /// <summary>
-        /// Remove the player instance from a lobby it is affiliated.
-        /// Note: This method always return a value and is successful.
-        /// </summary>
-        /// <param name="user">The player instance.</param>
-        /// <returns>The lobby identification number. Returns 0 if no lobby found attached to the player.</returns>
-        public int KickPlayer(UserDTO user)
+        public async Task<Result<HallRoomDTO>> CreateRoom(long userId, CreateRoomRequest request)
         {
-            int? roomId = roomRepository.GetRoomIdByPlayer(user.Id);
-            if(roomId.HasValue)
+            UserEntity? user = await userRepository.GetUser(userId);
+            if(user is null)
             {
-                roomRepository.KickPlayerFromRoom(roomId.Value, user.Id);
+                return Errors.Unauthorized();
             }
 
-            return roomId ?? 0;
+            UserRoomDomain hostDomain = new UserRoomDomain
+            {
+                Id = userId,
+                Nickname = user.Nickname,
+                IsReady = true
+            };
+            RoomDomain domain = new RoomDomain(roomRepository.ObtainNextFreeId(),
+                hostDomain,
+                request.Game,
+                request.Title,
+                request.Description,
+                request.MaxSeats);
+            bool success = roomRepository.AddRoom(domain);
+
+            if(!success)
+            {
+                return new Error(ErrorType.CONFLICT, ServerErrors.DublicateRoomError);
+            }
+
+            IGameSessionRepository repo = serviceProvider.GetRequiredKeyedService<IGameSessionRepository>(domain.Game);
+            repo.CreateLobby(domain.Id, domain.Host.Id);
+
+            HostRoomDisplayDTO hostDto = new HostRoomDisplayDTO
+            {
+                Id = userId,
+                Nickname = hostDomain.Nickname
+            };
+
+            return new HallRoomDTO
+            {
+                Id = domain.Id,
+                Host = hostDto,
+                Game = domain.Game,
+                Title = domain.Title,
+                Description = domain.Description,
+                Fullness = domain.Fullness,
+                MaxSeats = domain.MaxSeats
+            };
+        }
+
+        public async Task<Result<GameSignature>> JoinRoom(long userId, int roomId)
+        {
+            if(roomRepository.IsUserPresent(userId))
+            {
+                return new Error(ErrorType.FORBIDDEN, ServerErrors.PlayerPresentInOtherRoom);
+            }
+
+            RoomDomain? room = roomRepository.GetRoom(roomId);
+            if(room is null)
+            {
+                return Errors.RoomNotFound(roomId);
+            }
+
+            bool isHost = room.Host.Id == userId; // If we are host
+            bool isHostPresent = roomRepository.IsHostPresent(roomId);
+            if(!isHost && !isHostPresent)
+            {
+                // Not allow to join if host is not present yet
+                return new Error(ErrorType.FORBIDDEN, ServerErrors.HostNotPresentInRoom);
+            }
+
+            if(isHost && roomRepository.IsHostPresent(roomId))
+            {
+                // Just return the result
+                return room.Game;
+            }
+
+            // We are not in the room. Add and return the result
+            UserEntity? userEntity = await userRepository.GetUser(userId);
+            if(userEntity is null)
+            {
+                return Errors.Unauthorized();
+            }
+
+            UserRoomDomain userDomain = new UserRoomDomain
+            {
+                Id = userId,
+                Nickname = userEntity.Nickname,
+                IsReady = false
+            };
+            roomRepository.AddUserToRoom(roomId, userDomain);
+            return room.Game;
         }
     }
 }

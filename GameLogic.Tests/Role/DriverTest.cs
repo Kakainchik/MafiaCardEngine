@@ -12,12 +12,12 @@ namespace GameLogic.Tests.Role
             //Arrange
             List<Player> p = new List<Player>
             {
-                new Player(1L, new MafiaRole()),
-                new Player(2L, new CitizenRole()),
-                new Player(3L, new DoctorRole()),
-                new Player(4L, new PolicemanRole()),
-                new Player(5L, new DriverRole()),
-                new Player(6L, new DriverRole())
+                new Player(1L, new Mafia()),
+                new Player(2L, new Citizen()),
+                new Player(3L, new Doctor()),
+                new Player(4L, new Policeman()),
+                new Player(5L, new Driver()),
+                new Player(6L, new Driver())
             };
             NightCycle night = new NightCycle(p);
 
@@ -41,12 +41,12 @@ namespace GameLogic.Tests.Role
             //Arrange
             List<Player> p = new List<Player>
             {
-                new Player(1L, new MafiaRole()),
-                new Player(2L, new CitizenRole()),
-                new Player(3L, new DoctorRole()),
-                new Player(4L, new PolicemanRole()),
-                new Player(5L, new DriverRole()),
-                new Player(6L, new DriverRole())
+                new Player(1L, new Mafia()),
+                new Player(2L, new Citizen()),
+                new Player(3L, new Doctor()),
+                new Player(4L, new Policeman()),
+                new Player(5L, new Driver()),
+                new Player(6L, new Driver())
             };
             NightCycle night = new NightCycle(p);
 
@@ -70,12 +70,12 @@ namespace GameLogic.Tests.Role
             //Arrange
             List<Player> p = new List<Player>
             {
-                new Player(1L, new MafiaRole()),
-                new Player(2L, new CitizenRole()),
-                new Player(3L, new DoctorRole()),
-                new Player(4L, new PolicemanRole()),
-                new Player(5L, new DriverRole()),
-                new Player(6L, new DriverRole())
+                new Player(1L, new Mafia()),
+                new Player(2L, new Citizen()),
+                new Player(3L, new Doctor()),
+                new Player(4L, new Policeman()),
+                new Player(5L, new Driver()),
+                new Player(6L, new Driver())
             };
             NightCycle night = new NightCycle(p);
 
@@ -100,9 +100,9 @@ namespace GameLogic.Tests.Role
             //Arrange
             List<Player> p = new List<Player>
             {
-                new Player(1L, new MafiaRole()),
-                new Player(2L, new CitizenRole()),
-                new Player(3L, new DriverRole())
+                new Player(1L, new Mafia()),
+                new Player(2L, new Citizen()),
+                new Player(3L, new Driver())
             };
             NightCycle night = new NightCycle(p);
 
@@ -125,9 +125,9 @@ namespace GameLogic.Tests.Role
             //Arrange
             List<Player> p = new List<Player>
             {
-                new Player(1L, new SerialKillerRole()),
-                new Player(2L, new CitizenRole()),
-                new Player(3L, new DriverRole())
+                new Player(1L, new SerialKiller()),
+                new Player(2L, new Citizen()),
+                new Player(3L, new Driver())
             };
             NightCycle night = new NightCycle(p);
 
@@ -150,11 +150,11 @@ namespace GameLogic.Tests.Role
             //Arrange
             List<Player> p = new List<Player>
             {
-                new Player(1L, new MafiaRole()),
-                new Player(2L, new DriverRole()),
-                new Player(3L, new DoctorRole()),
-                new Player(4L, new CitizenRole()),
-                new Player(5L, new WitchRole())
+                new Player(1L, new Mafia()),
+                new Player(2L, new Driver()),
+                new Player(3L, new Doctor()),
+                new Player(4L, new Citizen()),
+                new Player(5L, new Witch())
             };
             NightCycle night = new NightCycle(p);
 
@@ -178,10 +178,10 @@ namespace GameLogic.Tests.Role
             //Arrange
             List<Player> p = new List<Player>
             {
-                new Player(1L, new MafiaRole()),
-                new Player(2L, new CitizenRole()),
-                new Player(3L, new DriverRole()),
-                new Player(4L, new PolicemanRole())
+                new Player(1L, new Mafia()),
+                new Player(2L, new Citizen()),
+                new Player(3L, new Driver()),
+                new Player(4L, new Policeman())
             };
             NightCycle night = new NightCycle(p);
 

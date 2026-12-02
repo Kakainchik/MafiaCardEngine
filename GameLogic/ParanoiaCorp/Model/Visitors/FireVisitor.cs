@@ -15,7 +15,7 @@ namespace GameLogic.ParanoiaCorp.Model.Visitors
 
         public override ActionLog VisitTarget(ITarget target)
         {
-            if(target is ShadowDirectorRole)
+            if(target is ShadowDirector)
             {
                 //Shadow Director cannot get killed at the night
                 Success = false;
