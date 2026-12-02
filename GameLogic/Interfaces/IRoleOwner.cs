@@ -1,6 +1,4 @@
-﻿using GameLogic.Roles;
-
-namespace GameLogic.Interfaces
+﻿namespace GameLogic.Interfaces
 {
     public interface IRoleOwner : IIdentifiable
     {

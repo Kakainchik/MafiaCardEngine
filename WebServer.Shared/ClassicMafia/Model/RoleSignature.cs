@@ -1,4 +1,4 @@
-﻿using GameLogic.Roles;
+﻿using GameLogic.ClassicMafia.Roles;
 using WebServer.Shared.Attributes;
 
 namespace WebServer.Shared.ClassicMafia.Model

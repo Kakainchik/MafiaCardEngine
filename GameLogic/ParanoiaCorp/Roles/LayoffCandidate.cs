@@ -1,9 +1,6 @@
-﻿using GameLogic.Roles;
-using GameLogic.Attributes;
-using GameLogic.Cycles.Night;
+﻿using GameLogic.Attributes;
+using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Model.Visitors;
-using Team = GameLogic.ParanoiaCorp.Attributes.Team;
-using TeamAttribute = GameLogic.ParanoiaCorp.Attributes.TeamAttribute;
 
 namespace GameLogic.ParanoiaCorp.Roles
 {

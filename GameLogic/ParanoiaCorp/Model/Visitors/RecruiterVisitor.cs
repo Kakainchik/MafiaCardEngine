@@ -1,9 +1,5 @@
-﻿using GameLogic.Cycles.Night;
-using GameLogic.Cycles.Night.Visitors;
-using GameLogic.Interfaces;
-using GameLogic.Model;
+﻿using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp.Roles;
-using GameLogic.Roles;
 
 namespace GameLogic.ParanoiaCorp.Model.Visitors
 {

@@ -1,4 +1,4 @@
-﻿using GameLogic.Roles;
+﻿using GameLogic.ClassicMafia.Roles;
 
 namespace GameLogic.Tests.Configs
 {

@@ -1,6 +1,6 @@
-﻿using GameLogic.Cycles.Night;
-using GameLogic.Cycles.Night.Visitors;
-using GameLogic.Roles;
+﻿using GameLogic.ClassicMafia.Cycles.Night;
+using GameLogic.ClassicMafia.Cycles.Night.Visitors;
+using GameLogic.ClassicMafia.Roles;
 using GameLogic.Tests.Configs;
 
 namespace GameLogic.Tests.Role

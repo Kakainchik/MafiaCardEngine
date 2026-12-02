@@ -3,7 +3,6 @@ using GameLogic.ParanoiaCorp;
 using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Extensions;
 using GameLogic.ParanoiaCorp.Roles;
-using GameLogic.Roles;
 using Microsoft.AspNetCore.SignalR;
 using WebServer.Dispatchers;
 using WebServer.Helpers;

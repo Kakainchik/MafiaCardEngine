@@ -1,9 +1,7 @@
 ﻿using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Extensions;
-using GameLogic.Cycles;
-using GameLogic.Cycles.Night;
 using GameLogic.ParanoiaCorp.Roles;
-using GameLogic.Roles;
+using GameLogic.Interfaces;
 
 namespace GameLogic.ParanoiaCorp.Cycles
 {

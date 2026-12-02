@@ -1,11 +1,6 @@
-﻿using GameLogic.Roles;
-using GameLogic.Attributes;
-using GameLogic.Cycles.Night.Abilities;
+﻿using GameLogic.Attributes;
 using GameLogic.Interfaces;
-using Team = GameLogic.ParanoiaCorp.Attributes.Team;
-using TeamAttribute = GameLogic.ParanoiaCorp.Attributes.TeamAttribute;
-using ChatScope = GameLogic.ParanoiaCorp.Attributes.ChatScope;
-using ChatScopeAttribute = GameLogic.ParanoiaCorp.Attributes.ChatScopeAttribute;
+using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Model.Abilities;
 
 namespace GameLogic.ParanoiaCorp.Roles

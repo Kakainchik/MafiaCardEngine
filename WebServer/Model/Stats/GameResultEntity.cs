@@ -1,6 +1,8 @@
 namespace WebServer.Model.Stats
 {
-    /// <summary>One finished game for one player. Plain types only, so the table is portable(SQLite / PostgreSQL).</summary>
+    /// <summary>
+    /// One finished game for one player. Plain types only, so the table is portable.
+    /// </summary>
     public class GameResultEntity
     {
         public string Id { get; set; } = Guid.NewGuid().ToString("N");

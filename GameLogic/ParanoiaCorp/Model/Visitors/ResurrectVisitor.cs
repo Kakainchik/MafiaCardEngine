@@ -1,7 +1,4 @@
-﻿using GameLogic.Cycles.Night;
-using GameLogic.Cycles.Night.Visitors;
-using GameLogic.Interfaces;
-using GameLogic.Model;
+﻿using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Roles;
 using System.Reflection;

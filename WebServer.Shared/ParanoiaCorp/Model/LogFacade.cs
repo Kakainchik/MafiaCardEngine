@@ -1,9 +1,8 @@
-using GameLogic.Cycles.Night;
+using GameLogic;
 using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Extensions;
 using GameLogic.ParanoiaCorp.Roles;
 using WebServer.Shared.ParanoiaCorp.Extensions;
-using ActionType = GameLogic.Model.ActionType;
 
 namespace WebServer.Shared.ParanoiaCorp.Model
 {

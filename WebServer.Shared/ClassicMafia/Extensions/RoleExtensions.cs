@@ -1,6 +1,8 @@
-﻿using GameLogic.Attributes;
+﻿using GameLogic;
+using GameLogic.Attributes;
+using GameLogic.ClassicMafia.Attributes;
+using GameLogic.ClassicMafia.Roles;
 using GameLogic.Interfaces;
-using GameLogic.Roles;
 using System.Reflection;
 using WebServer.Shared.Attributes;
 using WebServer.Shared.ClassicMafia.Model;

@@ -1,4 +1,4 @@
-﻿using GameLogic.Roles;
+﻿using GameLogic;
 
 namespace WebServer.Shared.Attributes
 {

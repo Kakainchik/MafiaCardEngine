@@ -1,4 +1,4 @@
-﻿using GameLogic.Cycles;
+﻿using GameLogic.Interfaces;
 
 namespace GameLogic.ParanoiaCorp.Cycles
 {

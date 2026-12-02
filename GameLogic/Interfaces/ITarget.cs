@@ -1,7 +1,4 @@
-﻿using GameLogic.Cycles.Night;
-using GameLogic.Cycles.Night.Visitors;
-
-namespace GameLogic.Interfaces
+﻿namespace GameLogic.Interfaces
 {
     public interface ITarget
     {

@@ -1,5 +1,5 @@
-﻿using GameLogic.Cycles.Night;
-using GameLogic.Roles;
+﻿using GameLogic.ClassicMafia.Cycles.Night;
+using GameLogic.ClassicMafia.Roles;
 using GameLogic.Tests.Configs;
 
 namespace GameLogic.Tests.Role

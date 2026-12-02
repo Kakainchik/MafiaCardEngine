@@ -1,8 +1,6 @@
 ﻿using GameLogic.Attributes;
-using GameLogic.Cycles.Night.Abilities;
 using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp.Model.Visitors;
-using GameLogic.Roles;
 
 namespace GameLogic.ParanoiaCorp.Model.Abilities
 {

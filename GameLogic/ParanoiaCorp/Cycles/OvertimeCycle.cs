@@ -1,9 +1,5 @@
-﻿using GameLogic.Cycles;
-using GameLogic.Cycles.Night;
-using GameLogic.Cycles.Night.Abilities;
-using GameLogic.Extensions;
+﻿using GameLogic.Extensions;
 using GameLogic.Interfaces;
-using GameLogic.Roles;
 using System.Collections.ObjectModel;
 
 namespace GameLogic.ParanoiaCorp.Cycles

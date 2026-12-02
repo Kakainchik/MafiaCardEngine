@@ -1,11 +1,10 @@
 ﻿using GameLogic.ParanoiaCorp.Attributes;
 using System.Reflection;
-using ExecutorAttribute = GameLogic.Attributes.ExecutorAttribute;
 using WebServer.Shared.ParanoiaCorp.Model;
 using WebServer.Shared.ParanoiaCorp.Resources;
 using WebServer.Shared.Attributes;
-using GameLogic.Cycles;
 using GameLogic.ParanoiaCorp.Cycles;
+using GameLogic.Interfaces;
 
 namespace WebServer.Shared.ParanoiaCorp.Extensions
 {

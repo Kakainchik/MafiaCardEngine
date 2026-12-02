@@ -1,6 +1,4 @@
-﻿using GameLogic.Cycles.Night.Abilities;
-
-namespace GameLogic.Interfaces
+﻿namespace GameLogic.Interfaces
 {
     public interface IExecutor : ITarget
     {

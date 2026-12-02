@@ -1,8 +1,8 @@
 ﻿using GameLogic.Exceptions;
 using GameLogic.Extensions;
 using GameLogic.ParanoiaCorp.Roles;
-using GameLogic.Roles;
-using GameLogic.Cycles;
+using GameLogic.Interfaces;
+using GameLogic.ParanoiaCorp.Cycles;
 
 namespace GameLogic.ParanoiaCorp
 {

@@ -3,7 +3,7 @@ using GameLogic.Attributes;
 using GameLogic.ParanoiaCorp.Roles;
 using System.Reflection;
 using WebServer.Shared.Attributes;
-using Role = GameLogic.Roles.Role;
+using Role = GameLogic.Role;
 using Team = GameLogic.ParanoiaCorp.Attributes.Team;
 using TeamAttribute = GameLogic.ParanoiaCorp.Attributes.TeamAttribute;
 using ChatScopeAttribute = GameLogic.ParanoiaCorp.Attributes.ChatScopeAttribute;

@@ -1,9 +1,6 @@
-﻿using GameLogic.Roles;
-using GameLogic.Attributes;
-using GameLogic.Cycles.Night.Abilities;
+﻿using GameLogic.Attributes;
 using GameLogic.Interfaces;
-using Team = GameLogic.ParanoiaCorp.Attributes.Team;
-using TeamAttribute = GameLogic.ParanoiaCorp.Attributes.TeamAttribute;
+using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Model.Abilities;
 
 namespace GameLogic.ParanoiaCorp.Roles
@@ -13,7 +10,6 @@ namespace GameLogic.ParanoiaCorp.Roles
     /// Each overtime can swap two people, causing the actions directed at them at night to swap between them.
     /// </summary>
     [Executor(ExecutorType.TARGET_TARGET)]
-    [Category(RoleCategory.SUPPORT)]
     [Team(Team.CORPORATION)]
     public class ScrumMaster : Role, IExecutor
     {
