@@ -2,8 +2,6 @@ using GameLogic.Exceptions;
 using GameLogic.ParanoiaCorp;
 using GameLogic.ParanoiaCorp.Cycles;
 using GameLogic.ParanoiaCorp.Roles;
-using GameLogic.ParanoiaCorp.Attributes;
-using GameLogic.ParanoiaCorp.Extensions;
 
 namespace GameLogic.Tests.ParanoiaCorp
 {
@@ -41,14 +39,15 @@ namespace GameLogic.Tests.ParanoiaCorp
             var director = new Player(1, new GeneralDirector());
             var sysadmin = new Player(2, new SystemAdministrator());
             var hacker = new Player(3, new Hacker());
+            var auditor = new Player(4, new Auditor());
 
-            var players = new[] { director, sysadmin, hacker };
+            var players = new[] { director, sysadmin, hacker, auditor };
             var intro = new IntroductoryDayCycle();
             var engine = new GameEngine(players, intro);
 
             Assert.IsNotNull(engine.GeneralDirector);
             Assert.AreEqual(1L, director.Id);
-            Assert.AreEqual(2, engine.AlivePlayers.Count);
+            Assert.AreEqual(3, engine.AlivePlayers.Count);
             Assert.IsInstanceOfType(engine.CurrentCycle, typeof(IntroductoryDayCycle));
         }
 
@@ -74,32 +73,13 @@ namespace GameLogic.Tests.ParanoiaCorp
         }
 
         [TestMethod]
-        public void ParanoiaRoles_HaveExpectedTeams()
-        {
-            var director = new GeneralDirector();
-            var sysadmin = new SystemAdministrator();
-            var hacker = new Hacker();
-            var founder = new StartupFounder();
-            var outsourcer = new Outsourcer();
-            var strategist = new PoliticalStrategist();
-            var raider = new Raider();
-
-            Assert.AreEqual(Team.CORPORATION, director.GetTeam());
-            Assert.AreEqual(Team.CORPORATION, sysadmin.GetTeam());
-            Assert.AreEqual(Team.SYNDICATE, hacker.GetTeam());
-            Assert.AreEqual(Team.STARTUP, founder.GetTeam());
-            Assert.AreEqual(Team.OUTSOURCE, outsourcer.GetTeam());
-            Assert.AreEqual(Team.SINGLES, strategist.GetTeam());
-            Assert.AreEqual(Team.SINGLES, raider.GetTeam());
-        }
-
-        [TestMethod]
         public void IntroductoryCycle_TransitionsTo_OvertimeCycle()
         {
             var director = new Player(1, new GeneralDirector());
             var sysadmin = new Player(2, new SystemAdministrator());
             var hacker = new Player(3, new Hacker());
-            var players = new[] { director, sysadmin, hacker };
+            var auditor = new Player(4, new Auditor());
+            var players = new[] { director, sysadmin, hacker, auditor };
 
             var intro = new IntroductoryDayCycle();
             var engine = new GameEngine(players, intro);

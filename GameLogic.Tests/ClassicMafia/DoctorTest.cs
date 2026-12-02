@@ -1,9 +1,8 @@
 ﻿using GameLogic.ClassicMafia.Cycles.Night;
 using GameLogic.ClassicMafia.Cycles.Night.Visitors;
 using GameLogic.ClassicMafia.Roles;
-using GameLogic.Tests.Configs;
 
-namespace GameLogic.Tests.Role
+namespace GameLogic.Tests.ClassicMafia
 {
     [TestClass]
     public class DoctorTest

@@ -1,7 +1,7 @@
 ﻿using GameLogic.ClassicMafia.Cycles.Night;
 using GameLogic.ClassicMafia.Roles;
 
-namespace GameLogic.Tests.Role
+namespace GameLogic.Tests.ClassicMafia
 {
     [TestClass]
     public class TerroristTest

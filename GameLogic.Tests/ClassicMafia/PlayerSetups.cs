@@ -1,6 +1,6 @@
 ﻿using GameLogic.ClassicMafia.Roles;
 
-namespace GameLogic.Tests.Configs
+namespace GameLogic.Tests.ClassicMafia
 {
     internal static class PlayerSetups
     {
