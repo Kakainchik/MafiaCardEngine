@@ -14,7 +14,6 @@ using WebServer.Model.Game;
 using WebServer.Model.ParanoiaCorp;
 using WebServer.Model.Room;
 using WebServer.Model.User;
-using WebServer.Resources;
 using WebServer.Services;
 using WebServer.Services.ParanoiaCorp;
 using WebServer.Shared.Common;
@@ -171,7 +170,6 @@ builder.Services.AddSingleton<IGameSessionRepository<ParanoiaLobby, ParanoiaSess
     sp => sp.GetRequiredService<ParanoiaSessionRepository>());
 builder.Services.AddKeyedSingleton<IGameSessionRepository>(
     GameSignature.PARANOIA_CORP, (sp, _) => sp.GetRequiredService<ParanoiaSessionRepository>());
-builder.Services.AddSingleton<GameStatsRecorder>();
 
 var app = builder.Build();
 

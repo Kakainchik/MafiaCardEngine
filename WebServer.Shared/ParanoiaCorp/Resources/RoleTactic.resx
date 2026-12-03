@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlumniManager" xml:space="preserve">
+    <value>You gather information from departed players in the "dismissed" chat and pass leads on to the Outsourcer. Send memos to potential contract targets, encouraging them to act more proactively and provoke the Syndicate into launching a nighttime strike.</value>
+  </data>
+  <data name="AnticrisisManager" xml:space="preserve">
+    <value>Your supply of executive memos is limited, so do not spend them blindly on the first Night. Use a memo when the Corporation has a confirmed lead "dangerous", or in the endgame to seize initiative. Always explain your choice at the Board Meeting: if multiple names are on the list, the CEO needs to know which one is yours.</value>
+  </data>
+  <data name="Auditor" xml:space="preserve">
+    <value>Your report arrives delayed by a full turn. Investigate players who play cautiously and are unlikely to be dismissed during the upcoming day, so you do not waste a check on someone already eliminated. Once you get the report, check the timeline carefully: during the elapsed day, a Trainee or System Administrator could have been recruited.</value>
+  </data>
+  <data name="Clerk" xml:space="preserve">
+    <value>Send memos to players whose honesty is hard to verify directly, or to those who loudly claim they were "blocked" or "redirected" overnight. At the Board Meeting, first ask the target to state whether they received a memo and its exact topic before revealing your own action. Keep in mind that the other Clerks and Alumni-manager can also send memos.</value>
+  </data>
+  <data name="Evangelist" xml:space="preserve">
+    <value>Because the Startup Founder reads your chat without being able to reply, write clear, actionable overnight notes: name the candidate, their likely role. By Board meeting, avoid defending teammates too blatantly so you do not expose the entire group if one of you is dismissed.</value>
+  </data>
+  <data name="GeneralDirector" xml:space="preserve">
+    <value>Your role is public from the start of the game, so every faction will try to manipulate your decision at the Board Meeting. Do not rush to sign an order when there is only one file on the list: force the author of the incriminating evidence to reveal their source, and make the suspect provide an alibi. Save your two veto charges for critical rounds—when only a confirmed investigator is on the list, or when you need to eliminate an obvious enemy faction leader outside the list.</value>
+  </data>
+  <data name="Hacker" xml:space="preserve">
+    <value>You cannot block the same target two shifts in a row. Build a rotation: lock down the HR Manager on one Night (clearing the way for the Master of Compromising), then switch to the Security Specialist or Auditor on the next Night to starve the Corporation of intel. Always alert the Master of Compromising in chat when you are forced to rotate targets.</value>
+  </data>
+  <data name="HRManager" xml:space="preserve">
+    <value>Prioritize protecting a revealed Security Specialist, Auditor, or active Crisis Manager. Remember that protection removes exactly one attack: if two factions (for example, the Syndicate and the Raider) strike the same target, they will still end up on the list. If there are two HR Managers in the game, coordinate subtly at the Board Meeting so you do not overlap protection on the same colleague.</value>
+  </data>
+  <data name="Intern" xml:space="preserve">
+    <value>While loyal to the Corporation, your main role is acting as a human shield for key specialists: do not hesitate to reveal yourself as the Intern to draw fire away from the Auditor or Security Specialist. Keep in mind that revealing makes you a prime recruitment target for the Shadow Director (turning you into a Master of Compromising). Once converted, immediately sync up in the Syndicate chat so you do not duplicate targets.</value>
+  </data>
+  <data name="LayoffCandidate" xml:space="preserve">
+    <value>You want to be targeted by an overnight compromising file—that way you transition into Outsource and are cleared from the morning dismissal list. By Board meeting, bait the Syndicate or Raider into attacking you at night by acting like a dangerous investigator, but avoid getting dismissed directly by the CEO's daytime order (daytime dismissal eliminates you without a contract).</value>
+  </data>
+  <data name="MasterOfCompromising" xml:space="preserve">
+    <value>If there are multiple Masters in the Syndicate, always agree on a single target in your private chat so random selection does not ruin coordination. Before submitting a file, make sure the Hacker is blocking the suspected HR Manager, otherwise your strike will be wasted. Prepare a plausible corporate justification in advance to convince the CEO at the Board Meeting.</value>
+  </data>
+  <data name="Outsourcer" xml:space="preserve">
+    <value>Your contract triggers only when unblocked incriminating evidence remains on your chosen target by Morning. Pick players likely to be targeted by the Syndicate or Raider. If there are multiple Outsourcers, coordinate on one shared target so you do not dilute your recruitment odds.</value>
+  </data>
+  <data name="PoliticalStrategist" xml:space="preserve">
+    <value>You force any active player to use their ability on your chosen recipient. Redirect a suspected HR Manager onto yourself or turn a Master of Compromising against your enemies.</value>
+  </data>
+  <data name="Raider" xml:space="preserve">
+    <value>Pick targets for whom either outcome is devastating: revealed investigators (Security Specialist, Auditor) or key protectors (HR Manager). In the endgame, winning any 1-on-1 pairing against another faction makes you a lethal duelist.</value>
+  </data>
+  <data name="ScrumMaster" xml:space="preserve">
+    <value>You redirect all incoming actions between two chosen players. In the early game, use the swap to shield revealed investigators (swapping them with quiet suspects), and in the late game, use it to bounce Syndicate's file back onto their own allies. Always inform the table in the Morning if you swapped someone being investigated, otherwise Security and the Auditor will draw false conclusions.</value>
+  </data>
+  <data name="SecuritySpecialist" xml:space="preserve">
+    <value>Always state the exact system verdict "loyal" or "dangerous". A "dangerous" result is solid grounds to demand a dismissal or the use of a Anticrisis Manager's executive memo.</value>
+  </data>
+  <data name="ShadowDirector" xml:space="preserve">
+    <value>Do not waste recruitment blindly: a failed attempt notifies the target, alerting the entire table in the Morning that the Syndicate is actively recruiting. Wait for the Spy's intel on the Intern or System Administrator. Leverage your Overnight immunity to compromising file and Startup recruitment, but keep a low profile during the day—your immunity does not stop a direct dismissal order from the CEO.</value>
+  </data>
+  <data name="Shareholder" xml:space="preserve">
+    <value>Your strength is a private chat with fellow Shareholders where you can safely cross-check observations and build a unified line of defense. Do not reveal your chat's members at the Board meeting: speak as a sharp analyst using voting patterns and contradictions in suspects' statements. If one of the Shareholders gets recruited, they loose their access to Shareholders' chat.</value>
+  </data>
+  <data name="Spy" xml:space="preserve">
+    <value>Your top priority is finding the Intern and the System Administrator for the Shadow Director to recruit, as well as identifying the HR Manager for the Hacker to block. Remember that investigating the Startup Founder returns a random Corporation role: if a player acts like a third-faction leader but shows up as someone unexpected, warn your team about a possible Startup Founder.</value>
+  </data>
+  <data name="StartupFounder" xml:space="preserve">
+    <value>You read the Evangelists' chat silently without posting, keeping your identity hidden even from your own team. Prioritize recruiting active investigators (Security Specialist, Auditor) and players whom the CEO already trusts.</value>
+  </data>
+  <data name="SystemAdministrator" xml:space="preserve">
+    <value>Block the most likely dangerous players. If you block a suspect, yet a Syndicate file still appears in the morning news, your suspect is not the only Master of Compromising (or the Scrum Master swapped their target). Avoid revealing your role too early: if the Shadow Director learns you are the System Administrator, they will try to recruit you into a Hacker.</value>
+  </data>
+</root>

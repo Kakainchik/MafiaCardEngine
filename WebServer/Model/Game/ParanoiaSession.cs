@@ -97,7 +97,10 @@ namespace WebServer.Model.ParanoiaCorp
             }
         }
 
-        public async Task HandleOvertimeActionAsync(long userId, long[] targets, bool isSkip)
+        public async Task HandleOvertimeActionAsync(long userId,
+            long[] targets,
+            bool isSkip,
+            int? selectedAbility = null)
         {
             bool turnAdvanced = false;
             PostmanPresenter? postman = null;
@@ -132,7 +135,15 @@ namespace WebServer.Model.ParanoiaCorp
                        .Cast<IRoleOwner>()
                        .ToArray();
 
-                    overtime.ConfirmAction(p, targetOwners);
+                    if(selectedAbility.HasValue)
+                    {
+                        // For example, PingAbility has the parameter selected ability
+                        overtime.ConfirmAction(p, selectedAbility.Value, targetOwners);
+                    }
+                    else
+                    {
+                        overtime.ConfirmAction(p, targetOwners);
+                    }
                 }
 
                 if(overtime.CanFinish())

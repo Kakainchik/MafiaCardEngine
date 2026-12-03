@@ -18,7 +18,7 @@ namespace GameLogic.ParanoiaCorp.Model.Abilities
 
         public void Condition(ref List<IAbility> order, IEnumerable<Role> aliveRoles)
         {
-            //No pre-condition
+            // No pre-condition
         }
 
         public void SendVisitor()

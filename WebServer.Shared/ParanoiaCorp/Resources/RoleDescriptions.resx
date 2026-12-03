@@ -118,100 +118,66 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AlumniManager" xml:space="preserve">
-    <value>You can communicate overtime in the "Former Colleagues Club" chat (with dismissed players).
-You can communicate overtime in the Outsource faction chat.
-You cannot be lured to the Startup.
-Unique position.</value>
+    <value>You connect Outsource with former and current colleagues.</value>
   </data>
   <data name="AnticrisisManager" xml:space="preserve">
-    <value>You submit a "Critical Incompetence Memo" to the Director on any target (works like a Compromising Material).
-You have a limited number of memos per game. Formula: number of players / 4. Minimum 2.</value>
+    <value>Your memo could lead to a colleague facing a dismissal hearing.</value>
   </data>
   <data name="Auditor" xml:space="preserve">
-    <value>During overtime, you investigate the activity of one employee. The next shift, you find out their exact position.
-If the target is a Shadow Director, the system generates any existing loyal position.</value>
+    <value>You determine an employee's position based on the traces of their work.</value>
   </data>
   <data name="Clerk" xml:space="preserve">
-    <value>No extra-curricular duties (just sleep at home).</value>
+    <value>You maintain contact with the employees and check who is willing to openly confirm the nighttime interaction.</value>
   </data>
   <data name="Evangelist" xml:space="preserve">
-    <value>During overtime, you can communicate with other Startup Evangelists.
-You do not know who the Startup Founder is and cannot communicate with them directly.</value>
+    <value>You work for a Startup, keeping its personnel secret.</value>
   </data>
   <data name="GeneralDirector" xml:space="preserve">
-    <value>A mandatory, unique, open role.
-You cannot be targeted. No overtime authority. During the day, you make sole decisions on dismissals.
-You have two "Veto Powers" per game.</value>
+    <value>Your position is open. You are the only one who signs the termination order.</value>
   </data>
   <data name="Hacker" xml:space="preserve">
-    <value>During overtime, you can lock the account of one target. A locked target cancels all their actions during that overtime. You cannot hack the same employee on two consecutive shifts.
-Can communicate with the Syndicate during overtime.</value>
+    <value>You are denying the adversary operational access on behalf of the Syndicate.</value>
   </data>
   <data name="HRManager" xml:space="preserve">
-    <value>During each overtime, you hide the personnel file of one employee (protection). If compromising information was collected on this target during this overtime, it will not be submitted to the Director in the morning.
-If there were more than one attempt to fire the target during this shift, the HR manager will be unable to save them from dismissal, regardless of the number of HR managers who tried to save the employee.</value>
+    <value>Under your watch, a personnel file can vanish right off the CEO's desk.</value>
   </data>
   <data name="Intern" xml:space="preserve">
-    <value>No overtime authority.
-You can be recruited by the Shadow Director to become a Master of Compromising.</value>
+    <value>You start in the Corporation, though the Syndicate may offer you a promotion.</value>
   </data>
   <data name="LayoffCandidate" xml:space="preserve">
-    <value>No overtime authority.
-If incriminating evidence is fabricated against you during overtime, the file is mysteriously lost and doesn't appear on the Director's desk in the morning. Instead, you secretly switch to the Outsource faction and assume the Outsourcer role.
-If incriminating evidence is collected on you two or more times during a single overtime period, you manage to switch roles, but the incriminating evidence still ends up on the Director's desk.</value>
+    <value>You start in the Corporation, but an overnight kompromat file can open the door to Outsource.</value>
   </data>
   <data name="MasterOfCompromising" xml:space="preserve">
-    <value>You can select one target to fabricate incriminating evidence. In the morning, this target will be placed on the Director's mandatory dismissal list.
-If there are multiple Masters in the game, the target is randomly selected from among those suggested by them.
-You can communicate with all Syndicate members in encrypted chat during overtime.</value>
+    <value>You decide whose file the Syndicate places on the CEO's desk.</value>
   </data>
   <data name="Outsourcer" xml:space="preserve">
-    <value>During overtime, you offer a contract to a dismissed employee, regardless of how many attempts to dismiss the employee were made during the shift.
-If the selected target is dismissed during the same shift, they become an Outsourcer.
-If there are multiple Outsourcers, they only select one target for all. Cannot hire dismissed employees from the Outsource faction.
-You can chat with the Outsource faction during overtime.</value>
+    <value>You offer an external contract to an employee who is about to be hit with incriminating evidence.</value>
   </data>
   <data name="PoliticalStrategist" xml:space="preserve">
-    <value>During overtime, you can select two employees and force the first to use their job ability on the second (even if the first intended to skip a turn).
-The first target and the second target can be the same (the employee uses the skill on themselves).
-You can select yourself as the second target.
-If there are multiple Masters of Compromising and the Political Consultant forces one of them to fire someone, more than one person can be fired during this shift (this Master acts outside of the Syndicate's random target selection).</value>
+    <value>You decide who another employee directs their abilities toward.</value>
   </data>
   <data name="Raider" xml:space="preserve">
-    <value>During overtime, either block or dismiss the target. The result is determined randomly.</value>
+    <value>You destabilize the company in your personal interest.</value>
   </data>
   <data name="ScrumMaster" xml:space="preserve">
-    <value>During the overtime, you swap the tasks of two employees. As a result, all overtime activities directed at them are redirected toward each other.</value>
+    <value>You swap the recipients of other employees' actions for a single shift.</value>
   </data>
   <data name="SecuritySpecialist" xml:space="preserve">
-    <value>You check one employee against the database during overtime. During the same shift, their loyalty (faction) is also determined.
-If the target is a Shadow Director or Startup Founder, the system displays them as loyal to the Corporation.</value>
+    <value>You verify whether an employee is loyal to the Corporation.</value>
   </data>
   <data name="ShadowDirector" xml:space="preserve">
-    <value>During overtime, you can select a target for recruitment into the Syndicate. The transition occurs by morning.
-If the target is an Intern, he becomes a Spy.
-If the target is a System Administrator, he becomes a Hacker.
-Other targets remain in their positions but receive an email notification about a tempting contract (recruitment attempt).
-He has a golden parachute: attempting to fabricate incriminating evidence during overtime will end in failure.
-Cannot be recruited into the Startup.
-Can communicate with the Syndicate during overtime.
-Unique position.</value>
+    <value>You lead the Syndicate and recruit talent from the shadows.</value>
   </data>
   <data name="Shareholder" xml:space="preserve">
-    <value>No overtime authority.
-You have an access to a private chat with other Corporation Shareholders.</value>
+    <value>You have access to a private channel with fellow Shareholders.</value>
   </data>
   <data name="Spy" xml:space="preserve">
-    <value>During overtime, you infiltrate databases and studies the activities of a single employee. At the end of overtime, you learn the exact role of the targeted player.
-You can communicate with all Syndicate members via encrypted chat during overtime.</value>
+    <value>You strip opponents of system access on behalf of the Syndicate.</value>
   </data>
   <data name="StartupFounder" xml:space="preserve">
-    <value>During overtime, you entice one employee with stock options, luring him to the Startup.
-You see the work chat of all his Evangelists, but doesn't post there yourself. You know all the people you've lured.
-A unique position.</value>
+    <value>You build your team with stock options and read their chat in silence.</value>
   </data>
   <data name="SystemAdministrator" xml:space="preserve">
-    <value>During overtime, you can block access to a single target's servers. The target cancels all their actions.
-You can be recruited by the Shadow Director and become a Hacker.</value>
+    <value>You control your colleagues' access to corporate systems.</value>
   </data>
 </root>

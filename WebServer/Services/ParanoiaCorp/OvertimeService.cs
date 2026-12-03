@@ -7,7 +7,8 @@ using WebServer.Shared.ParanoiaCorp.Model;
 
 namespace WebServer.Services.ParanoiaCorp
 {
-    public class OvertimeService : IPlayerActionHandler<OvertimeActionRequest>
+    public class OvertimeService : IPlayerActionHandler<OvertimeActionRequest>,
+        IPlayerActionHandler<ParameterizedOvertimeActionRequest>
     {
         private readonly IGameRequestContext gameContext;
         private readonly IGameSessionRepository<ParanoiaLobby, ParanoiaSession, LobbySettings, SettingsValidation> gameRepository;
@@ -23,8 +24,7 @@ namespace WebServer.Services.ParanoiaCorp
         {
             if(!gameContext.RoomId.HasValue)
             {
-                // TODO: Failure handler
-                return new Error(ErrorType.VALIDATION, "");
+                return Errors.RoomNotExist();
             }
 
             ParanoiaSession? session = gameRepository.GetSession(gameContext.RoomId.Value);
@@ -34,6 +34,27 @@ namespace WebServer.Services.ParanoiaCorp
             }
 
             await session.HandleOvertimeActionAsync(gameContext.UserId, request.TargetIds, isSkip: false);
+
+            return Result.Success();
+        }
+
+        public async Task<Result> HandleAsync(ParameterizedOvertimeActionRequest request)
+        {
+            if(!gameContext.RoomId.HasValue)
+            {
+                return Errors.RoomNotExist();
+            }
+
+            ParanoiaSession? session = gameRepository.GetSession(gameContext.RoomId.Value);
+            if(session == null)
+            {
+                return Errors.SessionNotFound(gameContext.RoomId.Value);
+            }
+
+            await session.HandleOvertimeActionAsync(gameContext.UserId,
+                request.TargetIds,
+                isSkip: false,
+                selectedAbility: request.SelectedAbility);
 
             return Result.Success();
         }

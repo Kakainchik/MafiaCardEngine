@@ -117,19 +117,67 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Corporation" xml:space="preserve">
-    <value>Korporacja</value>
+  <data name="AlumniManager" xml:space="preserve">
+    <value>During Overtime, communicate with dismissed players and the Outsource chat. You may send one memo to a specific employee. The recipient will receive it after the night phase. A memo does not alter the employee's in-game status. The startup founder cannot poach you.</value>
   </data>
-  <data name="Outsource" xml:space="preserve">
-    <value>Outsource</value>
+  <data name="AnticrisisManager" xml:space="preserve">
+    <value>Select a target and spend an executive memo to add them to the dismissal list. Your supply per game is strictly limited.</value>
   </data>
-  <data name="Singles" xml:space="preserve">
-    <value>Samotni</value>
+  <data name="Auditor" xml:space="preserve">
+    <value>Select a target during Overtime to reveal their exact role. The report arrives at the start of the following Overtime phase. Investigating the Shadow Director or the Startup Founder returns a random Corporation position.</value>
   </data>
-  <data name="Startup" xml:space="preserve">
-    <value>Podejrzany Startup</value>
+  <data name="Clerk" xml:space="preserve">
+    <value>During Overtime, you may send one memo to a specific employee. The recipient will receive it after the night phase. A memo does not alter the employee's in-game status.</value>
   </data>
-  <data name="Syndicate" xml:space="preserve">
-    <value>Syndykat</value>
+  <data name="Evangelist" xml:space="preserve">
+    <value>During Overtime, communicate with other Evangelists in your private chat. The Startup Founder reads the chat without replying, and their identity remains hidden from you.</value>
+  </data>
+  <data name="GeneralDirector" xml:space="preserve">
+    <value>During the Board Meeting, choose one employee from the dismissal list. If the list is empty, you may dismiss anyone or skip your turn. Twice per game, your veto grants the same free choice. You cannot be targeted by abilities.</value>
+  </data>
+  <data name="Hacker" xml:space="preserve">
+    <value>Block one employee during Overtime. After a successful block, you must switch to a different target or skip your action on the following shift. You have access to the Syndicate chat.</value>
+  </data>
+  <data name="HRManager" xml:space="preserve">
+    <value>During Overtime, protect another employee. One successful attempt to add them to the dismissal list is canceled. Two or more attempts break through the protection, even if multiple HR Managers protect the same target.</value>
+  </data>
+  <data name="Intern" xml:space="preserve">
+    <value>You have no action during Overtime. If the Shadow Director successfully recruits you, switch sides and take the Master of Compromising role.</value>
+  </data>
+  <data name="LayoffCandidate" xml:space="preserve">
+    <value>You are passive during Overtime. If at least one compromising file remains on you, you become an Outsourcer. Your new role removes you from the dismissal list even if multiple attempts targeted you.</value>
+  </data>
+  <data name="MasterOfCompromising" xml:space="preserve">
+    <value>During Overtime, propose a target in the Syndicate chat and submit your action. If multiple  Masters of Compromising submit targets, one is chosen at random to take effect.</value>
+  </data>
+  <data name="Outsourcer" xml:space="preserve">
+    <value>During Overtime, pre-select an active employee outside Outsource. If at least one compromising file remains on them they become an Outsourcer. If multiple Outsourcers submit contracts, one is chosen at random to trigger.</value>
+  </data>
+  <data name="PoliticalStrategist" xml:space="preserve">
+    <value>Select an actor who has an authority, then select their recipient. The actor executes their ability even if they chose to skip their turn. You or the actor themselves may be chosen as the recipient. Controlling a role without an active single-target skill has no effect.</value>
+  </data>
+  <data name="Raider" xml:space="preserve">
+    <value>Select one employee during Overtime. With equal probability, they are either blocked or hit with an attempt to add them to the dismissal list. You choose only the target.</value>
+  </data>
+  <data name="ScrumMaster" xml:space="preserve">
+    <value>During Overtime, select two other employees. Actions targeting the first are redirected to the second, and vice versa. The swap also affects protection and investigations.</value>
+  </data>
+  <data name="SecuritySpecialist" xml:space="preserve">
+    <value>During Overtime, select an employee. In the Morning, you receive the verdict "loyal" or "dangerous." The Shadow Director and the Startup Founder both register as "loyal."</value>
+  </data>
+  <data name="ShadowDirector" xml:space="preserve">
+    <value>Recruit one target during Overtime. An Intern becomes a Master of Compromising, and a System Administrator becomes a Hacker. All other targets receive a notification of the failed recruitment attempt. You are immune overnight and you cannot be recruited.</value>
+  </data>
+  <data name="Shareholder" xml:space="preserve">
+    <value>During Overtime, communicate with other Shareholders in your private chat.</value>
+  </data>
+  <data name="Spy" xml:space="preserve">
+    <value>Select an employee during Overtime to learn their exact position by Morning. Investigating the Shadow Director or the Startup Founder returns a random Corporation position. You have access to the Syndicate chat.</value>
+  </data>
+  <data name="StartupFounder" xml:space="preserve">
+    <value>During Overtime, recruit another employee into an Evangelist. The Shadow Director, Alumni Manager, and existing Startup members cannot be recruited.</value>
+  </data>
+  <data name="SystemAdministrator" xml:space="preserve">
+    <value>During Overtime, block one employee's action. If recruited by the Shadow Director, you become a Syndicate Hacker.</value>
   </data>
 </root>

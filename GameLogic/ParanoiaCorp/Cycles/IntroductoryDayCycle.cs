@@ -20,7 +20,7 @@ namespace GameLogic.ParanoiaCorp.Cycles
 
             EndGameRoundHistory roundHistory = new EndGameRoundHistory()
             {
-                Turn = 0,
+                Turn = Engine.Day++,
             };
             Engine.History.Add(roundHistory);
 

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using WebServer.Resources;
-using WebServer.Services.ParanoiaCorp;
 using WebServer.Shared.Common.Model;
 using WebServer.Shared.Common.Contracts;
 using WebServer.Services;
@@ -28,11 +27,9 @@ namespace WebServer.Controllers
             ? d : Path.Combine(AppContext.BaseDirectory, "data", "avatars");
 
         private readonly IUserService userService;
-        private readonly GameStatsRecorder recorder;
 
-        public ProfileController(IUserService userService, GameStatsRecorder recorder)
+        public ProfileController(IUserService userService)
         {
-            this.recorder = recorder;
             this.userService = userService;
         }
 
@@ -66,6 +63,12 @@ namespace WebServer.Controllers
         [RequestSizeLimit(MaxBytes + 1024)]
         public async Task<IActionResult> PutAvatar()
         {
+            long userId = this.GetCurrentUserId();
+            if(userId < 0)
+            {
+                return Forbid(ServerErrors.RegisteredUsersOnly);
+            }
+
             using MemoryStream ms = new();
             await Request.Body.CopyToAsync(ms);
             byte[] b = ms.ToArray();
@@ -89,7 +92,6 @@ namespace WebServer.Controllers
                 return BadRequest(ServerErrors.AvatarTypeInvalid);
             }
 
-            long userId = this.GetCurrentUserId();
             Directory.CreateDirectory(Dir);
             string tmp = Path.Combine(Dir, $"{userId}.{Guid.NewGuid():N}.tmp");
             await System.IO.File.WriteAllBytesAsync(tmp, b);
@@ -108,19 +110,15 @@ namespace WebServer.Controllers
         }
 
         [Authorize]
-        [HttpGet("stats")]
-        public async Task<IActionResult> Stats()
-        {
-            long userId = this.GetCurrentUserId();
-            object stats = await recorder.GetStatsAsync(userId);
-            return Ok(stats);
-        }
-
-        [Authorize]
         [HttpGet("me")]
         public async Task<IActionResult> Me()
         {
             long userId = this.GetCurrentUserId();
+            if(userId < 0)
+            {
+                return Forbid(ServerErrors.RegisteredUsersOnly);
+            }
+
             UserProfileDTO? user = await userService.GetUser(userId);
             if(user is null)
             {
@@ -141,6 +139,11 @@ namespace WebServer.Controllers
             }
 
             long userId = this.GetCurrentUserId();
+            if(userId < 0)
+            {
+                return Forbid(ServerErrors.RegisteredUsersOnly);
+            }
+
             Result result = await userService.UpdateNickname(userId, request.Nickname);
 
             return !result.IsSuccess ? Ok() : this.MapError(result.Error);

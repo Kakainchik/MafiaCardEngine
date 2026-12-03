@@ -12,7 +12,7 @@ namespace GameLogic.ClassicMafia.Cycles.Night.Visitors
 
         public override ActionLog VisitTarget(ITarget target)
         {
-            //No restriction
+            // No restriction
             Success = true;
 
             if(Visitor is Hacker hacker)

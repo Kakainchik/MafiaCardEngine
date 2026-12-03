@@ -10,6 +10,7 @@
         PROTECT,
         RECRUIT,
         RESSURECT,
-        BLOW
+        BLOW,
+        PING
     }
 }

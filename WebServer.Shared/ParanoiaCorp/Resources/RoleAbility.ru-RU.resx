@@ -118,100 +118,66 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AlumniManager" xml:space="preserve">
-    <value>Możesz komunikować się w nadgodzinach na czacie „Klubu Byłych Kolegów” (z graczami zwolnionymi).
-Możliwość komunikacji w nadgodzinach na czacie frakcji Outsource.
-Nie można Cię zwabić do Startupu.
-Unikalne stanowisko.</value>
+    <value>Ночью общайтесь с уволенными и с Аутсорсом. Можете отправить одно письмо на почту. После ночи его получит только адресат. На Совете можете спросить, получал ли он письмо и какого оно было типа. Письмо не меняет игровое состояние цели. Основатель стартапа не может вас переманить.</value>
   </data>
   <data name="AnticrisisManager" xml:space="preserve">
-    <value>Przesyłasz Prezesowi „Notatkę o Krytycznej Niekompetencji” dotyczącą dowolnego celu (działa jak Materiał Kompromitujący).
-Masz ograniczoną liczbę notatek na grę. Wzór: liczba graczy / 4. Minimum 2.</value>
+    <value>Ночью выберите цель и потратьте служебную записку, чтобы внести её в список на увольнение. Запас на партию строго ограничен.</value>
   </data>
   <data name="Auditor" xml:space="preserve">
-    <value>Analizujesz działania jednego pracownika w nadgodzinach. Następną zmianą poznasz jego dokładne stanowisko.
-Jeśli celem jest Szary Kardynał, system przypisze mu dowolne istniejące, lojalne stanowisko.</value>
+    <value>Ночью выберите цель, чтобы узнать её точную должность. Ответ придёт в начале следующей игровой фазы. Для Теневого директора и Основателя стартапа выпадет случайная должность Корпорации.</value>
   </data>
   <data name="Clerk" xml:space="preserve">
-    <value>Nie masz uprawnień (po prostu śpisz w domu).</value>
+    <value>Ночью выберите одного сотрудника и отправьте ему одно письмо на почту. После ночи его получит только адресат. На Совете можете спросить, получал ли он письмо и какого оно было типа. Письмо не меняет игровое состояние цели.</value>
   </data>
   <data name="Evangelist" xml:space="preserve">
-    <value>W nadgodzinach możesz komunikować się z innymi ewangelistami startupów.
-Nie wiesz, kim jest założyciel startupu i nie możesz się z nim bezpośrednio komunikować.</value>
+    <value>Ночью общайтесь с другими Евангелистами. Основатель Стартапа читает чат, но не отвечает. Его личность вам не раскрывается.</value>
   </data>
   <data name="GeneralDirector" xml:space="preserve">
-    <value>Permanentnie ustalona, unikalna, jawna rola.
-Nie można Cię wybrać jako opcja w nadgodzinach. Nie masz uprawnień do gry w nadgodzinach. W ciągu dnia podejmujesz samodzielne decyzje o zwolnieniach.
-Masz dwa „weta” na grę.</value>
+    <value>На Совете выберите одного сотрудника из списка. Если список пуст, можно уволить любого или пропустить ход. Дважды за игру вето даёт тот же свободный выбор. Вы недоступны как цель.</value>
   </data>
   <data name="Hacker" xml:space="preserve">
-    <value>W nadgodzinach możesz zablokować konto jednego pracownika. Zablokowany pracownik anuluje wszystkie swoje akcje w nadgodzinach. Nie można zhakować tego samego pracownika na dwóch kolejnych zmianach.
-Można komunikować się z Syndykatem w czasie nadgodzin.</value>
+    <value>Ночью блокируйте одного сотрудника. После успешной блокировки в следующую смену нужно сменить цель или пропустить действие. Вам доступен чат Синдиката.</value>
   </data>
   <data name="HRManager" xml:space="preserve">
-    <value>Podczas nadgodziny ukrywasz akta osobowe jednego pracownika (ochrona). Jeśli podczas nadgodziny zebrano kompromitujące informacje na temat tego pracownika, nie zostaną one przekazane Prezesowi rano.
-Jeśli podczas tej zmiany doszło do więcej niż jednej próby zwolnienia celu, HR nie będzie mógł go uratować przed zwolnieniem, niezależnie od liczby HR-ów, którzy próbowali go uratować.</value>
+    <value>Ночью защитите другого сотрудника. Одна успешная попытка внести его в список снимается. Две и более пробивают защиту, даже если к цели пришли несколько HR.</value>
   </data>
   <data name="Intern" xml:space="preserve">
-    <value>Nie masz uprawnień.
-Możesz zostać zwabiony przez Szarego Kardynału, aby zostać Mistrzem Kompromitacji.</value>
+    <value>Ночью у вас нет действия. Если Теневой Директор успешно завербует вас, смените сторону и станьте Мастером Компромата.</value>
   </data>
   <data name="LayoffCandidate" xml:space="preserve">
-    <value>Nie masz uprawnień.
-Jeśli w trakcie nadgodzin zostaną sfabrykowane obciążające dowody przeciwko Ciebie, akta w tajemniczy sposób giną i rano nie pojawiają się na biurku Prezesa. Zamiast tego potajemnie przechodzisz do frakcji Outsourcerów i przyjmujesz rolę Outsourcera.
-Jeśli obciążające dowody zostaną zebrane na Ciebie dwa lub więcej razy w trakcie jednej nadgodziny, udaje się zmienić rolę, ale obciążające dowody i tak lądują na biurku Prezesa.</value>
+    <value>Ночью вы пассивны. Если на вас остался компромат, станьте Аутсорсером. Новая должность снимает вас со списка на увольнение даже при нескольких компроматах.</value>
   </data>
   <data name="MasterOfCompromising" xml:space="preserve">
-    <value>Możesz wybrać jeden cel, aby sfabrykować obciążające dowody. Rano ten cel zostanie umieszczony na liście Dyrektora do obowiązkowego zwolnienia.
-Jeśli w grze jest wielu Mistrzów, cel jest wybierany losowo spośród zaproponowanych przez nich.
-Możesz komunikować się ze wszystkimi członkami Syndykatu na zaszyfrowanym czacie w trakcie dogrywki.</value>
+    <value>Ночью предложите цель в закрытом чате и отправьте компромат на неё. Из заявок нескольких Мастеров случайно срабатывает одна.</value>
   </data>
   <data name="Outsourcer" xml:space="preserve">
-    <value>W nadgodzinach oferujesz umowę zwolnionemu pracownikowi, niezależnie od liczby decyzji o zwolnieniu pracownika podjętych podczas zmiany.
-Jeśli wybrany cel zostanie zwolniony podczas tej samej zmiany, staje się on outsourcerem.
-Jeśli jest wielu outsourcerów, wybierają oni tylko jeden cel dla wszystkich. Nie można zatrudniać zwolnionych pracowników z frakcji outsourcerów.
-Masz dostęp do czatu z frakcją outsourcerów podczas nadgodzin.</value>
+    <value>Ночью заранее выберите действующего сотрудника вне Аутсорса. Если на него составлен компромат, он станет Аутсорсером. Из нескольких заявок Аутсорсеров сработает одна случайная.</value>
   </data>
   <data name="PoliticalStrategist" xml:space="preserve">
-    <value>Możesz wybrać dwóch pracowników i zmusić pierwszego do wykonania czynności na drugim (nawet jeśli pierwszy zamierzał pominąć turę).
-Pierwszy i drugi cel mogą być tym samym jako opcja do wyboru (pracownik używa uprawnienia na sobie).
-Możesz wybrać siebie jako drugi cel.
-Jeśli jest wielu Mistrzów Kompromitacji, a Konsultant Polityczny zmusi jednego z nich do zwolnienia kogoś, podczas tej zmiany może zostać zwolnionych więcej niż jedna osoba (ten Mistrz działa poza losowym wyborem celu przez Syndykat).</value>
+    <value>Ночью выберите сотрудника с полномочиями (исполнителя), затем адресата. Исполнитель действует даже при пропуске хода. Адресатом можете быть вы или сам исполнитель. Если у исполнителя нет активного навыка, контроль бесполезен.</value>
   </data>
   <data name="Raider" xml:space="preserve">
-    <value>Możesz wybrać jeden cel, aby sfabrykować obciążające dowody albo go zablokować. Wynik jest ustalany losowo.</value>
+    <value>Ночью выберите одного сотрудника. С равной вероятностью он получит блокировку или попадёт под попытку внесения в список на увольнение. Вы выбираете только цель.</value>
   </data>
   <data name="ScrumMaster" xml:space="preserve">
-    <value>W nadgodzinach zamieniasz się zadaniami z dwoma pracownikami. W rezultacie wszystkie zadania w nadgodzinach, do których są przypisani, są wymieniane między sobą.</value>
+    <value>Ночью выберите двух других сотрудников. Действия, направленные на первого, переходят ко второму, и наоборот. Обмен затрагивает также защиту и проверки.</value>
   </data>
   <data name="SecuritySpecialist" xml:space="preserve">
-    <value>Weryfikujesz jednego pracownika w bazie danych podczas nadgodzin. Podczas tej samej zmiany określana jest również jego lojalność (frakcja).
-Jeśli celem jest Szary Kardynał lub Założyciel Startupu, system wyświetla go jako lojalnego wobec korporacji.</value>
+    <value>Ночью выберите сотрудника. Утром получите ответ «лоялен» или «опасен». Теневой Директор и Основатель Стартапа проходят проверку как лояльные.</value>
   </data>
   <data name="ShadowDirector" xml:space="preserve">
-    <value>W nadgodzinach możesz wybrać cel rekrutacji do Syndykatu. Przejście następuje rano.
-Jeśli celem jest stażysta, to staje się Szpiegiem.
-Jeśli celem jest administrator systemu, to staje się Hakerem.
-Inni kandydaci pozostają na swoich stanowiskach, ale otrzymują powiadomienie e-mail o kuszącym kontrakcie (próba rekrutacji).
-Masz złoty spadochron: próba sfabrykowania obciążających dowodów w nadgodzinach zakończy się niepowodzeniem.
-Nie można Cię zrekrutować do Startupu.
-Możliwość komunikacji z Syndykatem w nadgodzinach pracy.
-Unikalne stanowisko.</value>
+    <value>Ночью вербуйте одну цель. Стажёр станет Мастером Компромата, Системный Администратор — Хакером. Прочие получат извещение о попытке. Ночной компромат и вербовка на вас не действуют.</value>
   </data>
   <data name="Shareholder" xml:space="preserve">
-    <value>Nie masz uprawnień.
-Masz dostęp do prywatnego czatu z innymi akcjonariuszami korporacji.</value>
+    <value>Ночью отдельного действия на сотрудника у вас нет.</value>
   </data>
   <data name="Spy" xml:space="preserve">
-    <value>W nadgodzinach infiltrujesz bazy danych i analizujesz działania pojedynczego pracownika. Pod koniec godzin nadliczbowych poznajesz dokładną rolę wybranego gracza.
-W nadgodzinach możesz komunikować się ze wszystkimi członkami Syndykatu za pośrednictwem szyfrowanego czatu.</value>
+    <value>Ночью выберите сотрудника, чтобы узнать его должность. Теневой Директор и Основатель Стартапа дают случайную корпоративную должность. У вас есть доступ к чату Синдиката.</value>
   </data>
   <data name="StartupFounder" xml:space="preserve">
-    <value>W nadgodzinach przekonujesz jednego pracownika, biorąc go do Startupu.
-Widzisz rozmowy na czacie służbowym wszystkich swoich Ewangelistów, ale sam tam nie piszesz. Znasz wszystkich, których zwabił.
-Unikalne stanowisko.</value>
+    <value>Ночью завербуйте другого сотрудника в Евангелисты. Теневой директор, Alumni-менеджер и участники Стартапа недоступны для вербовки.</value>
   </data>
   <data name="SystemAdministrator" xml:space="preserve">
-    <value>W nadgodzinach możesz zablokować dostęp do serwerów pojedynczego celu. Cel anuluje wszystkie swoje akcje.
-Możesz zostać zwabiony przez Dyrektora Cienia i stać się hakerem.</value>
+    <value>Ночью заблокируйте действие одного сотрудника. Если вас завербует Теневой Директор, вы станете Хакером Синдиката.</value>
   </data>
 </root>

@@ -1,7 +1,9 @@
 using GameLogic;
 using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Extensions;
+using GameLogic.ParanoiaCorp.Model;
 using GameLogic.ParanoiaCorp.Roles;
+using System.ComponentModel;
 using WebServer.Shared.ParanoiaCorp.Extensions;
 
 namespace WebServer.Shared.ParanoiaCorp.Model
@@ -54,6 +56,9 @@ namespace WebServer.Shared.ParanoiaCorp.Model
 
                 if(action.Executor is StartupFounder)
                 {
+                    if(!action.Success && action.Target is Evangelist)
+                        continue;
+
                     InfoType exInfo = action.Success
                         ? InfoType.EXECUTOR_STARTUP_FOUNDER_RECRUIT_SUCCESS
                         : InfoType.EXECUTOR_STARTUP_FOUNDER_RECRUIT_FAIL;
@@ -131,6 +136,7 @@ namespace WebServer.Shared.ParanoiaCorp.Model
                 }
                 else if(action.Executor is Auditor)
                 {
+                    // The role in the message is provided as the RoleSignature value
                     RoleSignature investigatedRole = CheckAndGetRandomPeacefulRole(action);
                     Memo executor =
                         new Memo(action.Executor.Owner!.Id, InfoType.EXECUTOR_INVESTIGATE_ROLE_POSTPONE, Target: investigatedRole);
@@ -209,6 +215,27 @@ namespace WebServer.Shared.ParanoiaCorp.Model
                     privateMemos.Add(targetRessurect);
 
                     publicNews.Add(InfoType.ALL_RESURRECT);
+                }
+            }
+
+            // 9. Process Ping Actions
+            IEnumerable<ActionLog> pingActions = logs.Where(log => log.Action == ActionType.PING);
+            foreach(ActionLog action in pingActions)
+            {
+                if(action.Success && action.Parameter is not null)
+                {
+                    PingType ping = (PingType)action.Parameter;
+                    InfoType info = ping switch
+                    {
+                        PingType.HELP => InfoType.TARGET_PING_HELP,
+                        PingType.WARNING => InfoType.TARGET_PING_WARNING,
+                        PingType.STATUS => InfoType.TARGET_PING_STATUS,
+                        PingType.COFFEE => InfoType.TARGET_PING_COFFEE,
+                        _ => throw new InvalidEnumArgumentException()
+                    };
+
+                    Memo targetPing = new Memo(action.Target.Owner!.Id, info);
+                    privateMemos.Add(targetPing);
                 }
             }
 

@@ -1,5 +1,8 @@
 ﻿using GameLogic.Attributes;
+using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp.Attributes;
+using GameLogic.ParanoiaCorp.Model;
+using GameLogic.ParanoiaCorp.Model.Abilities;
 
 namespace GameLogic.ParanoiaCorp.Roles
 {
@@ -9,12 +12,16 @@ namespace GameLogic.ParanoiaCorp.Roles
     /// Is Unique.
     /// </summary>
     [Unique]
-    [Executor(ExecutorType.NONE)]
+    [Executor(ExecutorType.TARGET)]
     [ChatScope(ChatScope.OUTSOURCE, CanWrite = true)]
     [ChatScope(ChatScope.FIRED, CanWrite = true)]
     [Team(Team.OUTSOURCE)]
-    public class AlumniManager : Role
+    public class AlumniManager : Role, IExecutor
     {
-
+        public IAbility GetAbility(int selectAbility, params ITarget[] targets)
+        {
+            PingType ping = (PingType)selectAbility;
+            return new PingAbility(this, targets[0], ping);
+        }
     }
 }

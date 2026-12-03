@@ -256,6 +256,7 @@ namespace WebServer.Services.ParanoiaCorp
                 {
                     FiscalDay = session.Engine.Day,
                     Stage = session.Engine.CurrentCycle.MapStage(),
+                    GeneralDirectorId = session.Engine.GeneralDirector.Owner!.Id,
                     Players = playersDto
                 };
 

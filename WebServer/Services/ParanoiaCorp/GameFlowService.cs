@@ -23,8 +23,7 @@ namespace WebServer.Services.ParanoiaCorp
         {
             if(!gameContext.RoomId.HasValue)
             {
-                // TODO: Failure handler
-                return new Error(ErrorType.VALIDATION, "");
+                return Errors.RoomNotExist();
             }
 
             ParanoiaSession? session = gameRepository.GetSession(gameContext.RoomId.Value);

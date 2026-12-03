@@ -21,6 +21,8 @@ namespace GameLogic.ParanoiaCorp.Roles
         {
             if(PreviousTarget is not null && targets[0] == PreviousTarget)
             {
+                // In case of someone forced to use the ability
+                // but the hacker is on cooldown
                 return new IdleAbility(this);
             }
             else

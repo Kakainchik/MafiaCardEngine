@@ -177,8 +177,14 @@
   <data name="PlayerPresentInOtherRoom" xml:space="preserve">
     <value>Игрок {0} находится в другой комнате. Для начала игрок должен покинуть комнату.</value>
   </data>
+  <data name="RegisteredUsersOnly" xml:space="preserve">
+    <value>Только зарегистрированные пользователи могут совершить это действие.</value>
+  </data>
   <data name="RegistrationUnavailable" xml:space="preserve">
     <value>Регистрация в данный момент недоступна.</value>
+  </data>
+  <data name="RoomNotExist" xml:space="preserve">
+    <value>Комната не найдена либо игра уже окончена.</value>
   </data>
   <data name="RoomNotFound" xml:space="preserve">
     <value>Комната {0} не найдена.</value>

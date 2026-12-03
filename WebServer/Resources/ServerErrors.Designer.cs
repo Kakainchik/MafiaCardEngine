@@ -241,11 +241,29 @@ namespace WebServer.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only registered users may do that action.
+        /// </summary>
+        internal static string RegisteredUsersOnly {
+            get {
+                return ResourceManager.GetString("RegisteredUsersOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Registration is unavailable..
         /// </summary>
         internal static string RegistrationUnavailable {
             get {
                 return ResourceManager.GetString("RegistrationUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The room does not exist or the game session is already finished..
+        /// </summary>
+        internal static string RoomNotExist {
+            get {
+                return ResourceManager.GetString("RoomNotExist", resourceCulture);
             }
         }
         

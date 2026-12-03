@@ -57,7 +57,7 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
             {
                 LocalizedDescriptionAttribute attr =
                     fi.GetCustomAttributes<LocalizedDescriptionAttribute>()
-                    .Single(a => a.Locilize == RoleLocilize.NAME);
+                    .Single(a => a.Localize == RoleLocalize.NAME);
 
                 return attr?.Description ?? standart;
             }
@@ -72,7 +72,7 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
             {
                 LocalizedDescriptionAttribute attr =
                     fi.GetCustomAttributes<LocalizedDescriptionAttribute>()
-                    .Single(a => a.Locilize == RoleLocilize.DESCRIPTION);
+                    .Single(a => a.Localize == RoleLocalize.DESCRIPTION);
 
                 return attr?.Description ?? standart;
             }
@@ -87,7 +87,22 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
             {
                 LocalizedDescriptionAttribute attr =
                     fi.GetCustomAttributes<LocalizedDescriptionAttribute>()
-                    .Single(a => a.Locilize == RoleLocilize.ABILITY);
+                    .Single(a => a.Localize == RoleLocalize.ABILITY);
+
+                return attr?.Description ?? standart;
+            }
+            return standart;
+        }
+
+        public static string GetLocilizedTactic(this RoleSignature role)
+        {
+            string standart = string.Empty;
+            FieldInfo? fi = role.GetType().GetField(role.ToString());
+            if(fi is not null)
+            {
+                LocalizedDescriptionAttribute attr =
+                    fi.GetCustomAttributes<LocalizedDescriptionAttribute>()
+                    .Single(a => a.Localize == RoleLocalize.TACTIC);
 
                 return attr?.Description ?? standart;
             }

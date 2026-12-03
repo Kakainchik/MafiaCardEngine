@@ -8,5 +8,6 @@ namespace GameLogic
         public required ITarget Executor { get; init; }
         public required ITarget Target { get; init; }
         public required bool Success { get; init; }
+        public object? Parameter { get; init; }
     }
 }

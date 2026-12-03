@@ -48,6 +48,7 @@ namespace WebServer.Shared.ParanoiaCorp.Model
     {
         public required int FiscalDay { get; init; }
         public required GameStage Stage { get; init; }
+        public required long GeneralDirectorId { get; init; }
         public required PlayerStateDTO[] Players { get; init; }
     }
 
@@ -85,5 +86,6 @@ namespace WebServer.Shared.ParanoiaCorp.Model
         public required string Faction { get; init; }
         public required string Description { get; init; }
         public required string Ability { get; init; }
+        public required string Tactic { get; init; }
     }
 }

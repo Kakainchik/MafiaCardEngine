@@ -25,13 +25,14 @@ namespace WebServer.Shared.Attributes
             }
         }
 
-        public RoleLocilize Locilize { get; set; }
+        public RoleLocalize Localize { get; set; }
     }
 
-    public enum RoleLocilize : byte
+    public enum RoleLocalize : byte
     {
         NAME,
         DESCRIPTION,
-        ABILITY
+        ABILITY,
+        TACTIC
     }
 }

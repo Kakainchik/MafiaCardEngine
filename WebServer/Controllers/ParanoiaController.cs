@@ -1,3 +1,4 @@
+using GameLogic;
 using GameLogic.ParanoiaCorp.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,6 @@ using WebServer.Shared.Common.Model;
 using WebServer.Shared.ParanoiaCorp.Contracts;
 using WebServer.Shared.ParanoiaCorp.Extensions;
 using WebServer.Shared.ParanoiaCorp.Model;
-using WebServer.Shared.ParanoiaCorp.Resources;
 using ExecutorAttribute = GameLogic.Attributes.ExecutorAttribute;
 
 namespace WebServer.Controllers
@@ -20,28 +20,14 @@ namespace WebServer.Controllers
     [ApiController]
     public class ParanoiaController : ControllerBase
     {
-        private static readonly IReadOnlyDictionary<string, long> cachedPlayerActionSignature;
-
         private readonly IRoomService roomService;
         private readonly IParanoiaService sessionService;
-
-        static ParanoiaController()
-        {
-            cachedPlayerActionSignature = typeof(SubmitPlayerAction).GetSignature();
-        }
 
         public ParanoiaController(IRoomService roomService,
             IParanoiaService sessionService)
         {
             this.roomService = roomService;
             this.sessionService = sessionService;
-        }
-
-        [AllowAnonymous]
-        [HttpGet("signature/player-action")]
-        public IActionResult GetPlayerActionSignature()
-        {
-            return Ok(cachedPlayerActionSignature);
         }
 
         [AllowAnonymous]
@@ -82,7 +68,8 @@ namespace WebServer.Controllers
                 Name = role.GetLocalizedName(),
                 Faction = role.GetLocilizedBelonging(),
                 Description = role.GetLocilizedDescription(),
-                Ability = role.GetLocilizedAbility()
+                Ability = role.GetLocilizedAbility(),
+                Tactic = role.GetLocilizedTactic()
             };
             return Ok(dto);
         }
@@ -92,16 +79,17 @@ namespace WebServer.Controllers
         public IActionResult GetRoleDirectory()
         {
             IEnumerable<RoleDisplayDataDTO> allRoles = Enum.GetValues<RoleSignature>().
-                    Select(r =>
+                    Select(role =>
                     {
                         RoleDisplayDataDTO item = new RoleDisplayDataDTO
                         {
-                            Signature = r,
-                            IsUnique = r.IsUnique(),
-                            Name = r.GetLocalizedName(),
-                            Faction = r.GetLocilizedBelonging(),
-                            Description = r.GetLocilizedDescription(),
-                            Ability = r.GetLocilizedAbility()
+                            Signature = role,
+                            IsUnique = role.IsUnique(),
+                            Name = role.GetLocalizedName(),
+                            Faction = role.GetLocilizedBelonging(),
+                            Description = role.GetLocilizedDescription(),
+                            Ability = role.GetLocilizedAbility(),
+                            Tactic = role.GetLocilizedTactic()
                         };
                         return item;
                     });

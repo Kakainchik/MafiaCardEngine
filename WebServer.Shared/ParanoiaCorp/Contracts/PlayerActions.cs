@@ -12,4 +12,7 @@ namespace WebServer.Shared.ParanoiaCorp.Contracts
 
     public sealed record class OvertimeActionRequest(long[] TargetIds)
         : PlayerActionRequest(SubmitPlayerAction.OVERTIME_ACTION);
+
+    public sealed record class ParameterizedOvertimeActionRequest(long[] TargetIds, int SelectedAbility)
+        : PlayerActionRequest(SubmitPlayerAction.OVERTIME_ACTION);
 }

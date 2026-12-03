@@ -16,10 +16,10 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>ErrorMessages.resx</DependentUpon>
     </Compile>
-    <Compile Update="ParanoiaCorp\Resources\Miscellaneous.Designer.cs">
-      <DependentUpon>Miscellaneous.resx</DependentUpon>
+    <Compile Update="ParanoiaCorp\Resources\RoleAbility.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
+      <DependentUpon>RoleAbility.resx</DependentUpon>
     </Compile>
     <Compile Update="ParanoiaCorp\Resources\RoleDescriptions.Designer.cs">
       <DependentUpon>RoleDescriptions.resx</DependentUpon>
@@ -31,13 +31,13 @@
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
     </Compile>
-    <Compile Update="ParanoiaCorp\Resources\TeamNames.Designer.cs">
-      <DependentUpon>TeamNames.resx</DependentUpon>
+    <Compile Update="ParanoiaCorp\Resources\RoleTactic.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
+      <DependentUpon>RoleTactic.resx</DependentUpon>
     </Compile>
-    <Compile Update="ParanoiaCorp\Resources\VisitorDescriptions.Designer.cs">
-      <DependentUpon>VisitorDescriptions.resx</DependentUpon>
+    <Compile Update="ParanoiaCorp\Resources\TeamNames.Designer.cs">
+      <DependentUpon>TeamNames.resx</DependentUpon>
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
     </Compile>
@@ -48,13 +48,13 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>ErrorMessages.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="ParanoiaCorp\Resources\Miscellaneous.resx">
-      <LastGenOutput>Miscellaneous.Designer.cs</LastGenOutput>
-      <Generator>ResXFileCodeGenerator</Generator>
+    <EmbeddedResource Update="ParanoiaCorp\Resources\RoleAbility.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>RoleAbility.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="ParanoiaCorp\Resources\RoleDescriptions.resx">
       <LastGenOutput>RoleDescriptions.Designer.cs</LastGenOutput>
-      <Generator>ResXFileCodeGenerator</Generator>
+      <Generator>PublicResXFileCodeGenerator</Generator>
     </EmbeddedResource>
     <EmbeddedResource Update="ParanoiaCorp\Resources\RoleNames.resx">
       <LastGenOutput>RoleNames.Designer.cs</LastGenOutput>
@@ -63,12 +63,12 @@
     <EmbeddedResource Update="ParanoiaCorp\Resources\RoleNames.ru-RU.resx">
       <SubType>Designer</SubType>
     </EmbeddedResource>
+    <EmbeddedResource Update="ParanoiaCorp\Resources\RoleTactic.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>RoleTactic.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
     <EmbeddedResource Update="ParanoiaCorp\Resources\TeamNames.resx">
       <LastGenOutput>TeamNames.Designer.cs</LastGenOutput>
-      <Generator>PublicResXFileCodeGenerator</Generator>
-    </EmbeddedResource>
-    <EmbeddedResource Update="ParanoiaCorp\Resources\VisitorDescriptions.resx">
-      <LastGenOutput>VisitorDescriptions.Designer.cs</LastGenOutput>
       <Generator>PublicResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>

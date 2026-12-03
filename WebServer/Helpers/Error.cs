@@ -31,6 +31,10 @@ namespace WebServer.Helpers
             new Error(ErrorType.NOT_FOUND,
                     string.Format(ServerErrors.RoomNotFound, roomId));
 
+        public static Error RoomNotExist() =>
+            new Error(ErrorType.NOT_FOUND,
+                    ServerErrors.RoomNotExist);
+
         public static Error SessionNotFound(int roomId) =>
             new Error(ErrorType.NOT_FOUND,
                     string.Format(ServerErrors.ActiveGameNotFound, roomId));

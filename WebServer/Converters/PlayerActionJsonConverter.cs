@@ -11,7 +11,8 @@ namespace WebServer.Converters
             new Dictionary<SubmitPlayerAction, Type>
             {
                 [SubmitPlayerAction.DIRECTOR_SELECT_CANDIDATE] = typeof(SelectCandidateRequest),
-                [SubmitPlayerAction.OVERTIME_ACTION] = typeof(OvertimeActionRequest)
+                [SubmitPlayerAction.OVERTIME_ACTION] = typeof(OvertimeActionRequest),
+                [SubmitPlayerAction.OVERTIME_PARAMETERIZED_ACTION] = typeof(ParameterizedOvertimeActionRequest)
             };
 
         public override bool CanWrite => false;
@@ -44,7 +45,7 @@ namespace WebServer.Converters
             }
 
             // If no specific type found - fallback with the simple player action request
-            Type targetType = PayloadMap.TryGetValue(actionType, out var specificType)
+            Type targetType = PayloadMap.TryGetValue(actionType, out Type? specificType)
                 ? specificType
                 : typeof(SimplePlayerActionRequest);
 
