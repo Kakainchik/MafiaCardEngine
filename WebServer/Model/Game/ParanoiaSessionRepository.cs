@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using WebServer.Model.ParanoiaCorp;
-using WebServer.Shared.Common;
+using WebServer.Shared;
 using WebServer.Shared.ParanoiaCorp.Model;
 
 namespace WebServer.Model.Game

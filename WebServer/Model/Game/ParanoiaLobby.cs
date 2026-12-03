@@ -1,5 +1,5 @@
 ﻿using GameLogic.ParanoiaCorp;
-using WebServer.Shared.Common;
+using WebServer.Shared;
 using WebServer.Shared.ParanoiaCorp.Extensions;
 using WebServer.Shared.ParanoiaCorp.Model;
 

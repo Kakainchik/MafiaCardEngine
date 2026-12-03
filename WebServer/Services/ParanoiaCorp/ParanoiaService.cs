@@ -11,7 +11,7 @@ using WebServer.Model.Game;
 using WebServer.Model.ParanoiaCorp;
 using WebServer.Model.Room;
 using WebServer.Resources;
-using WebServer.Shared.Common.Model;
+using WebServer.Shared.Model;
 using WebServer.Shared.ParanoiaCorp.Contracts;
 using WebServer.Shared.ParanoiaCorp.Extensions;
 using WebServer.Shared.ParanoiaCorp.Model;

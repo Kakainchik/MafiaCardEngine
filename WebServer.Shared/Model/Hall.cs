@@ -1,4 +1,4 @@
-﻿namespace WebServer.Shared.Common.Model
+﻿namespace WebServer.Shared.Model
 {
     public record class HostRoomDisplayDTO
     {

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace WebServer.Shared.Common.Contracts
+namespace WebServer.Shared.Contracts
 {
     public class CreateRoomRequest
     {

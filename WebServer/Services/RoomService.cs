@@ -3,7 +3,7 @@ using WebServer.Helpers;
 using WebServer.Hubs;
 using WebServer.Model.Game;
 using WebServer.Model.Room;
-using WebServer.Shared.Common.Model;
+using WebServer.Shared.Model;
 
 namespace WebServer.Services
 {

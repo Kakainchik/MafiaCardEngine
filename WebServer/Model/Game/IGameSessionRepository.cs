@@ -1,4 +1,4 @@
-﻿using WebServer.Shared.Common;
+﻿using WebServer.Shared;
 
 namespace WebServer.Model.Game
 {

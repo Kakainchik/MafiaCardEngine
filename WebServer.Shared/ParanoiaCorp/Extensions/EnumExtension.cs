@@ -10,31 +10,6 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
 {
     public static class EnumExtension
     {
-        public static IReadOnlyDictionary<string, long> GetSignature<TEnum>(this TEnum _)
-            where TEnum : struct, Enum
-        {
-            return GetSignature(typeof(TEnum));
-        }
-
-        public static IReadOnlyDictionary<string, long> GetSignature(this Type enumType)
-        {
-            if(!enumType.IsEnum)
-            {
-                throw new ArgumentException($"Type {enumType.Name} is not Enum.", nameof(enumType));
-            }
-
-            Array values = Enum.GetValues(enumType);
-            IDictionary<string, long> result = new Dictionary<string, long>(values.Length, StringComparer.Ordinal);
-
-            for(int i = 0; i < values.Length; i++)
-            {
-                object value = values.GetValue(i)!;
-                result.Add(value.ToString()!, Convert.ToInt64(value));
-            }
-
-            return result.AsReadOnly();
-        }
-
         public static GameStage MapStage(this ICycle cycle)
         {
             return cycle switch
@@ -64,7 +39,7 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
             return standart;
         }
 
-        public static string GetLocilizedDescription(this RoleSignature role)
+        public static string GetLocalizedDescription(this RoleSignature role)
         {
             string standart = string.Empty;
             FieldInfo? fi = role.GetType().GetField(role.ToString());
@@ -79,7 +54,7 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
             return standart;
         }
 
-        public static string GetLocilizedAbility(this RoleSignature role)
+        public static string GetLocalizedAbility(this RoleSignature role)
         {
             string standart = string.Empty;
             FieldInfo? fi = role.GetType().GetField(role.ToString());
@@ -94,7 +69,7 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
             return standart;
         }
 
-        public static string GetLocilizedTactic(this RoleSignature role)
+        public static string GetLocalizedTactic(this RoleSignature role)
         {
             string standart = string.Empty;
             FieldInfo? fi = role.GetType().GetField(role.ToString());
@@ -109,7 +84,7 @@ namespace WebServer.Shared.ParanoiaCorp.Extensions
             return standart;
         }
 
-        public static string GetLocilizedBelonging(this RoleSignature role)
+        public static string GetLocalizedBelonging(this RoleSignature role)
         {
             switch(role.GetTeam())
             {

@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.SignalR;
 using WebServer.Helpers;
 using WebServer.Resources;
 using WebServer.Services;
-using WebServer.Shared.Common;
-using WebServer.Shared.Common.Model;
+using WebServer.Shared;
+using WebServer.Shared.Model;
 
 namespace WebServer.Hubs
 {

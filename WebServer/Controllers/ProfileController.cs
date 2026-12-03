@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using WebServer.Resources;
-using WebServer.Shared.Common.Model;
-using WebServer.Shared.Common.Contracts;
+using WebServer.Shared.Model;
+using WebServer.Shared.Contracts;
 using WebServer.Services;
 using WebServer.Helpers;
 

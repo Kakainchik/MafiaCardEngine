@@ -5,7 +5,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using WebServer.Model.User;
-using WebServer.Shared.Common.Model;
+using WebServer.Shared.Model;
 
 namespace WebServer.Services
 {

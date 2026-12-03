@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
-using WebServer.Shared.Common;
+using WebServer.Shared;
 
 namespace WebServer.Model.Room
 {

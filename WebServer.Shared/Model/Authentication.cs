@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace WebServer.Shared.Common.Model
+namespace WebServer.Shared.Model
 {
     public record class GuestDTO
     {

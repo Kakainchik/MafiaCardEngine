@@ -16,7 +16,7 @@ using WebServer.Model.Room;
 using WebServer.Model.User;
 using WebServer.Services;
 using WebServer.Services.ParanoiaCorp;
-using WebServer.Shared.Common;
+using WebServer.Shared;
 using WebServer.Shared.ParanoiaCorp.Model;
 
 var builder = WebApplication.CreateBuilder(args);

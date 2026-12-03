@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 
-namespace WebServer.Shared.Common.Contracts
+namespace WebServer.Shared.Contracts
 {
     public class GuestSignInRequest
     {
@@ -45,7 +45,7 @@ namespace WebServer.Shared.Common.Contracts
 
         [MinLength(3)]
         [MaxLength(20)]
-        //[GeneratedRegex(@"^[\p{L}\p{N}_\-]{3,16}$")]
+        //[GeneratedRegex(@"^[^\p{C}]{3,24}$")]
         public string? Nickname { get; }
     }
 }

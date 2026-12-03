@@ -9,8 +9,8 @@ using WebServer.Helpers;
 using WebServer.Model.User;
 using WebServer.Resources;
 using WebServer.Services;
-using WebServer.Shared.Common.Contracts;
-using WebServer.Shared.Common.Model;
+using WebServer.Shared.Contracts;
+using WebServer.Shared.Model;
 
 namespace WebServer.Controllers
 {

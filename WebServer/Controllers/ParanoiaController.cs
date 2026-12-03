@@ -1,4 +1,3 @@
-using GameLogic;
 using GameLogic.ParanoiaCorp.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +6,7 @@ using WebServer.Helpers;
 using WebServer.Resources;
 using WebServer.Services;
 using WebServer.Services.ParanoiaCorp;
-using WebServer.Shared.Common.Model;
+using WebServer.Shared.Model;
 using WebServer.Shared.ParanoiaCorp.Contracts;
 using WebServer.Shared.ParanoiaCorp.Extensions;
 using WebServer.Shared.ParanoiaCorp.Model;
@@ -66,10 +65,10 @@ namespace WebServer.Controllers
                 Signature = role,
                 IsUnique = role.IsUnique(),
                 Name = role.GetLocalizedName(),
-                Faction = role.GetLocilizedBelonging(),
-                Description = role.GetLocilizedDescription(),
-                Ability = role.GetLocilizedAbility(),
-                Tactic = role.GetLocilizedTactic()
+                Faction = role.GetLocalizedBelonging(),
+                Description = role.GetLocalizedDescription(),
+                Ability = role.GetLocalizedAbility(),
+                Tactic = role.GetLocalizedTactic()
             };
             return Ok(dto);
         }
@@ -86,10 +85,10 @@ namespace WebServer.Controllers
                             Signature = role,
                             IsUnique = role.IsUnique(),
                             Name = role.GetLocalizedName(),
-                            Faction = role.GetLocilizedBelonging(),
-                            Description = role.GetLocilizedDescription(),
-                            Ability = role.GetLocilizedAbility(),
-                            Tactic = role.GetLocilizedTactic()
+                            Faction = role.GetLocalizedBelonging(),
+                            Description = role.GetLocalizedDescription(),
+                            Ability = role.GetLocalizedAbility(),
+                            Tactic = role.GetLocalizedTactic()
                         };
                         return item;
                     });

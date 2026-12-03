@@ -1,7 +1,7 @@
 ﻿using WebServer.Helpers;
 using WebServer.Model.User;
 using WebServer.Resources;
-using WebServer.Shared.Common.Model;
+using WebServer.Shared.Model;
 
 namespace WebServer.Services
 {

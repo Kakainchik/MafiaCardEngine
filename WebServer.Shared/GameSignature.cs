@@ -1,4 +1,4 @@
-﻿namespace WebServer.Shared.Common
+﻿namespace WebServer.Shared
 {
     public enum GameSignature
     {
