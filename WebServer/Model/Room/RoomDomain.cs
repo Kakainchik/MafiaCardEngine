@@ -40,10 +40,7 @@ namespace WebServer.Model.Room
 
             Created = DateTime.UtcNow;
             Expires = DateTime.UtcNow.AddHours(1);
-            Players = new ConcurrentDictionary<long, UserRoomDomain>()
-            {
-                [Host.Id] = Host
-            };
+            Players = new ConcurrentDictionary<long, UserRoomDomain>();
         }
     }
 }

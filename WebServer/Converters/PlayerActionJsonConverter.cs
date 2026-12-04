@@ -5,7 +5,7 @@ using WebServer.Shared.ParanoiaCorp.Model;
 
 namespace WebServer.Converters
 {
-    public class PlayerActionJsonConverter : JsonConverter<PlayerActionRequest>
+    public class PlayerActionJsonConverter : JsonConverter
     {
         private static readonly IReadOnlyDictionary<SubmitPlayerAction, Type> PayloadMap =
             new Dictionary<SubmitPlayerAction, Type>
@@ -17,11 +17,9 @@ namespace WebServer.Converters
 
         public override bool CanWrite => false;
 
-        public override PlayerActionRequest? ReadJson(JsonReader reader,
-            Type objectType,
-            PlayerActionRequest? existingValue,
-            bool hasExistingValue,
-            JsonSerializer serializer)
+        public override bool CanConvert(Type objectType) => objectType == typeof(PlayerActionRequest);
+
+        public override object? ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
         {
             if(reader.TokenType == JsonToken.Null)
             {
@@ -53,9 +51,7 @@ namespace WebServer.Converters
             return (PlayerActionRequest?)serializer.Deserialize(targetReader, targetType);
         }
 
-        public override void WriteJson(JsonWriter writer,
-            PlayerActionRequest? value,
-            JsonSerializer serializer)
+        public override void WriteJson(JsonWriter writer, object? value, JsonSerializer serializer)
         {
             throw new NotSupportedException("(CanWrite = false) is used.");
         }

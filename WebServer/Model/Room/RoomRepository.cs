@@ -79,9 +79,6 @@ namespace WebServer.Model.Room
             if(!domain.IsValid)
                 return false;
 
-            if(!playerRoomIndex.TryAdd(domain.Host.Id, domain.Id))
-                return false;
-
             if(!rooms.TryAdd(domain.Id, domain))
             {
                 playerRoomIndex.TryRemove(domain.Host.Id, out _);

@@ -2,7 +2,7 @@
 {
     public enum GameSignature
     {
-        CLASSIC_MAFIA,
+        CLASSIC_MAFIA, // NOT IMPLEMENTED YET
         PARANOIA_CORP
     }
 }

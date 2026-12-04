@@ -18,49 +18,40 @@ namespace WebServer.Controllers
     [ApiController]
     public class ProfileController : ControllerBase
     {
-        private const int MaxBytes = 300 * 1024;
-        private static readonly string[] Exts = { ".webp", ".jpg" };
+        private const int MAX_BYTES = 300 * 1024;
+
         // Nickname is a display name: any printable text, 3-24 chars(no control characters).
         private static readonly Regex NickRegex = new(@"^[^\p{C}]{3,24}$", RegexOptions.Compiled);
 
-        private static string Dir => Environment.GetEnvironmentVariable("AVATAR_DIR") is { Length: > 0 } d
-            ? d : Path.Combine(AppContext.BaseDirectory, "data", "avatars");
-
         private readonly IUserService userService;
+        private readonly AvatarStorageService avatarService;
 
-        public ProfileController(IUserService userService)
+        public ProfileController(IUserService userService,
+            AvatarStorageService avatarService)
         {
             this.userService = userService;
-        }
-
-        private static void RemoveFiles(long id)
-        {
-            foreach(string ext in Exts)
-            {
-                string p = Path.Combine(Dir, id + ext);
-                if(System.IO.File.Exists(p)) System.IO.File.Delete(p);
-            }
+            this.avatarService = avatarService;
         }
 
         [HttpGet("avatar/{userId:long}")]
         public IActionResult GetAvatar([FromRoute] long userId)
         {
-            foreach(string ext in Exts)
+            AvatarFileInfo? avatar = avatarService.GetAvatar(userId);
+            if(avatar is null)
             {
-                string p = Path.Combine(Dir, userId + ext);
-                if(!System.IO.File.Exists(p))
-                    continue;
-
-                DateTimeOffset modified = new(System.IO.File.GetLastWriteTimeUtc(p));
-                return PhysicalFile(p, ext == ".webp" ? "image/webp" : "image/jpeg", modified,
-                    new EntityTagHeaderValue($"\"{modified.Ticks}\""));
+                return NotFound();
             }
-            return NotFound();
+
+            return PhysicalFile(
+                avatar.FullPath,
+                avatar.ContentType,
+                avatar.LastModified,
+                new EntityTagHeaderValue($"\"{avatar.LastModified.Ticks}\""));
         }
 
-        [Authorize]
+        [Authorize(Policy = "NotGuest")]
         [HttpPut("avatar")]
-        [RequestSizeLimit(MaxBytes + 1024)]
+        [RequestSizeLimit(MAX_BYTES + 1024)]
         public async Task<IActionResult> PutAvatar()
         {
             long userId = this.GetCurrentUserId();
@@ -72,40 +63,32 @@ namespace WebServer.Controllers
             using MemoryStream ms = new();
             await Request.Body.CopyToAsync(ms);
             byte[] b = ms.ToArray();
-            if(b.Length < 16 || b.Length > MaxBytes)
+            if(b.Length < 16 || b.Length > MAX_BYTES)
             {
                 return BadRequest(ServerErrors.AvatarTooLarge);
             }
 
-            string? ext = null;
-            if(b[0] == 0x52 && b[1] == 0x49 && b[2] == 0x46 && b[3] == 0x46 && b[8] == 0x57 && b[9] == 0x45 && b[10] == 0x42 && b[11] == 0x50)
-            {
-                ext = ".webp";
-            }
-            else if(b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF)
-            {
-                ext = ".jpg";
-            }
-
+            string? ext = DetectImageExtension(b);
             if(ext is null)
             {
                 return BadRequest(ServerErrors.AvatarTypeInvalid);
             }
 
-            Directory.CreateDirectory(Dir);
-            string tmp = Path.Combine(Dir, $"{userId}.{Guid.NewGuid():N}.tmp");
-            await System.IO.File.WriteAllBytesAsync(tmp, b);
-            RemoveFiles(userId);
-            System.IO.File.Move(tmp, Path.Combine(Dir, userId + ext), true);
+            await avatarService.SaveAvatarAsync(userId, b, ext);
             return Ok(new { size = b.Length });
         }
 
-        [Authorize]
+        [Authorize(Policy = "NotGuest")]
         [HttpDelete("avatar")]
         public IActionResult DeleteAvatar()
         {
             long userId = this.GetCurrentUserId();
-            RemoveFiles(userId);
+            if(userId < 0)
+            {
+                return Forbid(ServerErrors.RegisteredUsersOnly);
+            }
+
+            avatarService.DeleteAvatar(userId);
             return Ok();
         }
 
@@ -147,6 +130,26 @@ namespace WebServer.Controllers
             Result result = await userService.UpdateNickname(userId, request.Nickname);
 
             return !result.IsSuccess ? Ok() : this.MapError(result.Error);
+        }
+
+        private static string? DetectImageExtension(ReadOnlySpan<byte> bytes)
+        {
+            // RIFF....WEBP
+            if(bytes.Length >= 12 &&
+                bytes[0] == 0x52 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x46 &&
+                bytes[8] == 0x57 && bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50)
+            {
+                return ".webp";
+            }
+
+            // JPEG SOI marker
+            if(bytes.Length >= 3 &&
+                bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)
+            {
+                return ".jpg";
+            }
+
+            return null;
         }
     }
 }

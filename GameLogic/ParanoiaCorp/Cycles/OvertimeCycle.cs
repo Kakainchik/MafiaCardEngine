@@ -25,8 +25,9 @@ namespace GameLogic.ParanoiaCorp.Cycles
 
         public bool CanFinish()
         {
-            //The cycle can only be finished when all alive players have confirmed their actions.
-            return alivePlayers.Values.All(ready => ready);
+            // The cycle can only be finished when
+            // all active alive players have confirmed their actions.
+            return alivePlayers.All(kvp => kvp.Value);
         }
 
         public ICycle NextCycle()
@@ -37,8 +38,8 @@ namespace GameLogic.ParanoiaCorp.Cycles
 
         public void ConfirmAction(IRoleOwner executor, params IRoleOwner[] targets)
         {
-            //There is only one ability
-            ConfirmAction(executor, 1, targets);
+            // There is only one ability
+            ConfirmAction(executor, 0, targets);
         }
 
         public void ConfirmAction(IRoleOwner executor, int selectAbility, params IRoleOwner[] targets)

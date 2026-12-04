@@ -5,9 +5,12 @@ namespace WebServer.Shared.ParanoiaCorp.Contracts
 {
     public class SendChatMessageRequest
     {
-        public ChatScope Scope { get; }
+        [Required]
+        public required ChatScope Scope { get; init; }
 
+        [Required]
+        [MinLength(1)]
         [MaxLength(100)]
-        public string Message { get; } = string.Empty;
+        public string Message { get; init; } = string.Empty;
     }
 }

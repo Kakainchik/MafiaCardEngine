@@ -75,8 +75,6 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     Engine.NextTurn();
                     turnAdvanced = true;
-
-                    playersReadiness.Clear();
                 }
             }
 
@@ -94,6 +92,7 @@ namespace WebServer.Model.ParanoiaCorp
             if(turnAdvanced)
             {
                 await hubContext.Clients.Group(groupName).SendAsync("ParanoiaStageChanged");
+                playersReadiness.Clear();
             }
         }
 
@@ -115,10 +114,6 @@ namespace WebServer.Model.ParanoiaCorp
                 if(p == null || !p.IsAlive)
                     return;
 
-                // Non-executor roles cannot submit any overtime actions
-                if(p.Role.GetExecutorType() == GameLogic.Attributes.ExecutorType.NONE)
-                    return;
-
                 // Once the player confirmed readiness the choice is locked
                 if(playersReadiness.ContainsKey(userId))
                     return;
@@ -135,9 +130,13 @@ namespace WebServer.Model.ParanoiaCorp
                        .Cast<IRoleOwner>()
                        .ToArray();
 
+                    // Non-executor roles cannot submit any overtime actions
+                    if(p.Role.GetExecutorType() == GameLogic.Attributes.ExecutorType.NONE)
+                        return;
+
                     if(selectedAbility.HasValue)
                     {
-                        // For example, PingAbility has the parameter selected ability
+                        // For example, PingAbility has the parameter 'selected ability'
                         overtime.ConfirmAction(p, selectedAbility.Value, targetOwners);
                     }
                     else
@@ -165,6 +164,7 @@ namespace WebServer.Model.ParanoiaCorp
             if(turnAdvanced)
             {
                 await hubContext.Clients.Group(groupName).SendAsync("ParanoiaStageChanged");
+                playersReadiness.Clear();
             }
 
             // The game has not ended, broadcast memos

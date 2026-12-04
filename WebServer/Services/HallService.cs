@@ -23,14 +23,17 @@ namespace WebServer.Services
 
         private readonly IRoomRepository roomRepository;
         private readonly IUserRepository userRepository;
+        private readonly IGuestRepository guestRepository;
         private readonly IServiceProvider serviceProvider;
 
         public HallService(IRoomRepository roomRepository,
             IUserRepository userRepository,
+            IGuestRepository guestRepository,
             IServiceProvider serviceProvider)
         {
             this.roomRepository = roomRepository;
             this.userRepository = userRepository;
+            this.guestRepository = guestRepository;
             this.serviceProvider = serviceProvider;
         }
 
@@ -173,16 +176,33 @@ namespace WebServer.Services
             }
 
             // We are not in the room. Add and return the result
-            UserEntity? userEntity = await userRepository.GetUser(userId);
-            if(userEntity is null)
+            string nickname;
+            if(userId < 0L)
             {
-                return Errors.Unauthorized();
+                // It's guest
+                GuestEntity? guestEntity = guestRepository.GetGuest(userId);
+                if(guestEntity is null)
+                {
+                    return Errors.Unauthorized();
+                }
+
+                nickname = guestEntity.Username;
+            }
+            else
+            {
+                UserEntity? userEntity = await userRepository.GetUser(userId);
+                if(userEntity is null)
+                {
+                    return Errors.Unauthorized();
+                }
+
+                nickname = userEntity.Nickname;
             }
 
             UserRoomDomain userDomain = new UserRoomDomain
             {
                 Id = userId,
-                Nickname = userEntity.Nickname,
+                Nickname = nickname,
                 IsReady = false
             };
             roomRepository.AddUserToRoom(roomId, userDomain);

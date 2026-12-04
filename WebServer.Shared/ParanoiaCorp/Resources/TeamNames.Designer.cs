@@ -88,7 +88,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Suspicious Startup.
+        ///   Looks up a localized string similar to Startup.
         /// </summary>
         public static string Startup {
             get {

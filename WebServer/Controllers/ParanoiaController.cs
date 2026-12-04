@@ -31,7 +31,7 @@ namespace WebServer.Controllers
 
         [AllowAnonymous]
         [HttpGet("role-metadata")]
-        public IActionResult GetRoleMetadata([FromBody] RoleSignature role)
+        public IActionResult GetRoleMetadata([FromQuery] RoleSignature role)
         {
             ExecutorAttribute executorAttr = role.GetExecutorAttribute();
             ChatScopeAttribute[] scopeAttrs = role.GetChatScopes();

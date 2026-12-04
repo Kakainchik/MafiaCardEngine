@@ -21,16 +21,19 @@ namespace WebServer.Services
         private const int PAGE_SIZE = 100;
 
         private readonly IUserRepository userRepository;
+        private readonly IGuestRepository guestRepository;
 
-        public UserService(IUserRepository userRepository)
+        public UserService(IUserRepository userRepository,
+            IGuestRepository guestRepository)
         {
             this.userRepository = userRepository;
+            this.guestRepository = guestRepository;
         }
 
         public async Task<Result> CreateUser(string username, string password, string? nickname)
         {
             bool usernameExist = await userRepository.IsUserExist(username);
-            bool guestRemoved = userRepository.TryRemoveExpiredGuest(username);
+            bool guestRemoved = guestRepository.TryRemoveExpiredGuest(username);
             if(usernameExist || !guestRemoved)
             {
                 return new Error(ErrorType.CONFLICT, ServerErrors.UsernameAlreadyUsed);
@@ -103,7 +106,7 @@ namespace WebServer.Services
         {
             return await userRepository.IsUserExist(username)
                 || await userRepository.IsNicknameExist(username)
-                || userRepository.IsGuestExist(username);
+                || guestRepository.IsGuestExist(username);
         }
 
         public async Task<bool> IsUserExist(string username)
@@ -133,7 +136,7 @@ namespace WebServer.Services
 
         public Result<GuestDTO> AddGuest(string username)
         {
-            GuestEntity? entity = userRepository.AddGuest(username);
+            GuestEntity? entity = guestRepository.AddGuest(username);
             if(entity is null)
             {
                 return new Error(ErrorType.CONFLICT, ServerErrors.UsernameAlreadyUsed);

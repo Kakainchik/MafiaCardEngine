@@ -26,7 +26,7 @@ namespace WebServer.Filters
         {
             string? userIdClaim = context.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
             long userId;
-            if(!long.TryParse(userIdClaim, out userId))
+            if(long.TryParse(userIdClaim, out userId))
             {
                 gameContext.UserId = userId;
             }

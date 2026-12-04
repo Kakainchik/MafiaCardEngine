@@ -9,6 +9,7 @@ namespace WebServer.Model
 
         public AuthContext(DbContextOptions options) : base(options)
         {
+
         }
 
         /// <summary>
@@ -19,9 +20,6 @@ namespace WebServer.Model
         public void EnsureSchema()
         {
             Database.EnsureCreated();
-            {
-                try { Database.ExecuteSqlRaw("ALTER TABLE \"Users\" ADD COLUMN \"Nickname\" TEXT NULL"); } catch { }
-            }
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

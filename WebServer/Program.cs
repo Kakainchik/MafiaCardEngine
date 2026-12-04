@@ -58,7 +58,26 @@ builder.Services.Configure<AdminSettings>(admin =>
     admin.Password = adminSettings.Password;
 });
 
-// Reverse proxy(Caddy) support: trust X-Forwarded-* so Request.IsHttps / client IP are correct
+builder.Services.AddOptions<StorageOptions>()
+    .BindConfiguration(StorageOptions.SECTION_NAME)
+    .ValidateDataAnnotations()
+    .Validate(options =>
+    {
+        try
+        {
+            string fullPath = Path.GetFullPath(options.AvatarDir);
+            Directory.CreateDirectory(fullPath);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }, "Storage:AvatarDir must be a valid, writable directory path.")
+    .ValidateOnStart();
+
+
+// Reverse proxy (Caddy) support: trust X-Forwarded-* so Request.IsHttps / client IP are correct
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -103,7 +122,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("NotGuest", policy =>
+    {
+        policy.RequireAuthenticatedUser()
+            .RequireAssertion(context => !context.User.IsInRole("Guest"));
+    });
+});
 
 // Exception handler
 builder.Services.AddExceptionHandler(options =>
@@ -152,16 +178,25 @@ else
 builder.Services.AddSignalR();
 
 // Add custom services
+builder.Services.AddTransient<AvatarStorageService>();
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<ITokenService, TokenService>();
 builder.Services.AddTransient<IJwtService, JwtService>();
 builder.Services.AddTransient<IHallService, HallService>();
 builder.Services.AddTransient<IRoomService, RoomService>();
 builder.Services.AddTransient<IParanoiaService, ParanoiaService>();
+builder.Services.AddTransient<IGameHubRouteFactory, GameHubRouteFactory>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenRepository, TokenRepository>();
 builder.Services.AddScoped<IGameRequestContext, GameRequestContext>();
+builder.Services.AddScoped<GameRequestContext>();
+builder.Services.AddScoped<IGameRequestContext>(
+    serviceProvider => serviceProvider.GetRequiredService<GameRequestContext>());
 builder.Services.AddScoped<GameRequestFilter>();
+builder.Services.AddPlayerActionHandlers(typeof(DirectorBoardService).Assembly);
+builder.Services.AddPlayerActionHandlers(typeof(GameFlowService).Assembly);
+builder.Services.AddPlayerActionHandlers(typeof(OvertimeService).Assembly);
+builder.Services.AddSingleton<IGuestRepository, GuestRepository>();
 builder.Services.AddSingleton<IRoomRepository, RoomRepository>();
 
 // Paranoia services

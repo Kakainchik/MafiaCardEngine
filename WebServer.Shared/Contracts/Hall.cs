@@ -6,14 +6,15 @@ namespace WebServer.Shared.Contracts
     {
         [Required]
         [MinLength(1)]
-        public string Title { get; } = string.Empty;
+        [MaxLength(50)]
+        public required string Title { get; init; }
 
         [MaxLength(50)]
-        public string? Description { get; }
+        public string? Description { get; init; }
 
         [Range(5, 50)]
-        public int MaxSeats { get; }
+        public required int MaxSeats { get; init; }
 
-        public GameSignature Game { get; }
+        public required GameSignature Game { get; init; }
     }
 }

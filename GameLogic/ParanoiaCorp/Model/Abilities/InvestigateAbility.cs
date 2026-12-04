@@ -1,8 +1,10 @@
-﻿using GameLogic.Interfaces;
+﻿using GameLogic.Attributes;
+using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp.Model.Visitors;
 
 namespace GameLogic.ParanoiaCorp.Model.Abilities
 {
+    [AbilityPriority(APriority.B32)]
     public class InvestigateAbility : IAbility
     {
         public ITarget[] Targets { get; }

@@ -104,7 +104,7 @@ namespace WebServer.Controllers
             Result result = await userService.CreateUser(request.Username.Trim(),
                 request.Password,
                 request.Nickname);
-
+            
             return result.IsSuccess ? Ok() : this.MapError(result.Error);
         }
 
@@ -212,7 +212,9 @@ namespace WebServer.Controllers
                 }
             }
 
-            Result<JwtDTO> jwtResult = await tokenService.Authenticate(adminSettings.Username, adminSettings.Password);
+            Result<JwtDTO> jwtResult = await tokenService.Authenticate(adminSettings.Username,
+                adminSettings.Password,
+                isAdmin: true);
             if(!jwtResult.IsSuccess)
             {
                 return this.MapError(jwtResult.Error);

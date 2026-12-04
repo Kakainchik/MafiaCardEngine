@@ -7,7 +7,7 @@ namespace WebServer.Services
 {
     public interface ITokenService
     {
-        Task<Result<JwtDTO>> Authenticate(string username, string password);
+        Task<Result<JwtDTO>> Authenticate(string username, string password, bool isAdmin = false);
         Task<Result<JwtDTO>> RefreshToken(string token);
         Task<Result> RevokeToken(string token);
     }
@@ -25,7 +25,7 @@ namespace WebServer.Services
             this.tokenRepository = tokenRepository;
         }
 
-        public async Task<Result<JwtDTO>> Authenticate(string username, string password)
+        public async Task<Result<JwtDTO>> Authenticate(string username, string password, bool isAdmin = false)
         {
             UserEntity? user = await userRepository.GetUser(username);
 
@@ -50,7 +50,7 @@ namespace WebServer.Services
             {
                 Id = user.Id,
                 Username = user.Username,
-                JwtToken = jwtService.GenerateJwtToken(user.Id),
+                JwtToken = jwtService.GenerateJwtToken(user.Id, isAdmin: isAdmin),
                 RefreshToken = tokenEntity.Token
             };
         }

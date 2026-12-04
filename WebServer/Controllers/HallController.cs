@@ -39,7 +39,7 @@ namespace WebServer.Controllers
         /// <summary>
         /// Request to create a new game room.
         /// </summary>
-        [Authorize(Roles = "Admin")]
+        [Authorize(Policy = "NotGuest")]
         [HttpPost("room")]
         public async Task<IActionResult> CreateNewRoom([FromBody] CreateRoomRequest request)
         {

@@ -149,12 +149,16 @@ namespace WebServer.Services.ParanoiaCorp
 
                 if(!validation.MinEmployeesValid)
                 {
-                    errors.Add(ErrorMessages.MinimumEmployeesRequired);
+                    string error = string.Format(ErrorMessages.MinimumEmployeesRequired, GameEngine.MIN_PLAYERS);
+                    errors.Add(error);
                 }
 
                 if(!validation.HeadcountMatch)
                 {
-                    errors.Add(ErrorMessages.HeadcountMismatch);
+                    string error = string.Format(ErrorMessages.HeadcountMismatch,
+                        lobby.Settings.RolePool.Count,
+                        users.Length);
+                    errors.Add(error);
                 }
 
                 if(!validation.MinFactionsValid)
@@ -202,7 +206,7 @@ namespace WebServer.Services.ParanoiaCorp
             {
                 Role role = shuffledRoles[i].MakeGameRole();
                 Player logicPlayer = new Player(playerIds[i], role);
-                string username = users[playerIds[i]].Nickname;
+                string username = users[i].Nickname;
                 domains[i] = new PlayerDomain(username, logicPlayer);
             }
 

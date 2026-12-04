@@ -1,281 +1,249 @@
 // Paranoia Corp - API Client & SignalR Real-Time Manager
 
 const API = {
-    token: localStorage.getItem('paranoia_jwt') || null,
-    user: JSON.parse(localStorage.getItem('paranoia_user') || 'null'),
-    hubConnection: null,
+    token: localStorage.getItem('jwt') || null,
+    user: JSON.parse(localStorage.getItem('user') || 'null'),
+    roomConnection: null,
+    paranoiaConnection: null,
     activeRoomId: null,
+    avatarV: Date.now(),
 
-    setAuth(authResponse) {
+    setAuth(authResponse, isAdmin = false) {
         this.token = authResponse.jwtToken;
         this.user = {
             id: authResponse.id,
             username: authResponse.username,
-            isAdmin: !!authResponse.isAdmin
+            isAdmin: isAdmin || this.tokenHasRole(authResponse.jwtToken, 'Admin')
         };
-        localStorage.setItem('paranoia_jwt', this.token);
-        localStorage.setItem('paranoia_user', JSON.stringify(this.user));
+        localStorage.setItem('jwt', this.token);
+        localStorage.setItem('user', JSON.stringify(this.user));
+    },
+
+    tokenHasRole(token, expectedRole) {
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            return Object.entries(payload).some(([key, value]) =>
+                (key === 'role' || key.endsWith('/role')) &&
+                (Array.isArray(value) ? value : [value]).includes(expectedRole));
+        } catch (_) {
+            return false;
+        }
     },
 
     clearAuth() {
         this.token = null;
         this.user = null;
-        localStorage.removeItem('paranoia_jwt');
-        localStorage.removeItem('paranoia_user');
-        if (this.hubConnection) {
-            try { this.hubConnection.stop(); } catch (e) { }
-            this.hubConnection = null;
+        localStorage.removeItem('jwt');
+        localStorage.removeItem('user');
+        this.disconnect();
+    },
+
+    isAdmin() { return !!this.user?.isAdmin || this.tokenHasRole(this.token, 'Admin'); },
+    isAuthenticated() { return !!this.token && !!this.user; },
+
+    async request(path, options = {}, retryAfterRefresh = true) {
+        const headers = { ...(options.headers || {}), 'Accept-Language': Locales.culture };
+        if (options.body != null && typeof options.body === 'string') {
+            headers['Content-Type'] = 'application/json';
         }
-    },
+        if (this.token) headers.Authorization = `Bearer ${this.token}`;
 
-    isAdmin() {
-        return !!this.user?.isAdmin;
-    },
-
-    isAuthenticated() {
-        return !!this.token && !!this.user;
-    },
-
-    async request(path, options = {}) {
-        const headers = options.headers || {};
-        headers['Content-Type'] = 'application/json';
-        headers['Accept-Language'] = Locales.culture;
-        if (this.token) {
-            headers['Authorization'] = `Bearer ${this.token}`;
+        const res = await fetch(path, { ...options, headers, credentials: 'same-origin' });
+        const raw = await res.text();
+        let data = null;
+        if (raw) {
+            try { data = JSON.parse(raw); } catch (_) { data = raw; }
         }
 
-        const config = {
-            ...options,
-            headers
-        };
-
-        const res = await fetch(path, config);
         if (res.status === 401) {
+            if (retryAfterRefresh && !path.includes('/api/auth/refresh-token')) {
+                try {
+                    const refresh = await fetch('/api/auth/refresh-token', {
+                        method: 'POST',
+                        headers: { 'Accept-Language': Locales.culture },
+                        credentials: 'same-origin'
+                    });
+                    if (refresh.ok) {
+                        const authResponse = await refresh.json();
+                        this.setAuth(authResponse, !!this.user?.isAdmin);
+                        return this.request(path, options, false);
+                    }
+                } catch (_) { }
+            }
             this.clearAuth();
             window.dispatchEvent(new CustomEvent('auth-expired'));
-            throw new Error(Locales.t('sessionExpired'));
+            throw new Error(typeof data === 'string' && data ? data : Locales.t('sessionExpired'));
         }
-
         if (!res.ok) {
-            let errorMsg = Locales.t('requestFailed').replace('{status}', res.status);
-            try {
-                const data = await res.json();
-                errorMsg = data.error || data.message || errorMsg;
-            } catch (e) { }
-            throw new Error(errorMsg);
+            const validationErrors = data?.errors && typeof data.errors === 'object'
+                ? Object.values(data.errors).flat().filter(Boolean).join('\n')
+                : '';
+            const message = typeof data === 'string' ? data
+                : data?.error || data?.message || validationErrors || data?.title ||
+                (Array.isArray(data) ? data.join('\n') : null) ||
+                Locales.t('requestFailed').replace('{status}', res.status);
+            throw new Error(message);
         }
-
-        // Return json if available
-        const contentType = res.headers.get('content-type');
-        if (contentType && contentType.includes('application/json')) {
-            return await res.json();
-        }
-        return null;
+        return data;
     },
 
-    // Auth Endpoints
     async signIn(username, password) {
-        const res = await this.request('/api/auth/sign-in', {
-            method: 'POST',
-            body: JSON.stringify({ username, password })
-        });
+        const res = await this.request('/api/auth/sign-in', { method: 'POST', body: JSON.stringify({ username, password }) });
         this.setAuth(res);
         return res;
     },
-
     async signUp(username, password, inviteCode, nickname) {
-        await this.request('/api/auth/sign-up', {
-            method: 'POST',
-            body: JSON.stringify({ username, password, inviteCode, nickname })
-        });
-        return await this.signIn(username, password);
+        const request = { username, password, inviteCode };
+        if (nickname?.trim()) request.nickname = nickname.trim();
+        await this.request('/api/auth/sign-up', { method: 'POST', body: JSON.stringify(request) });
+        return this.signIn(username, password);
     },
-
-    avatarV: Date.now(),
-    avatarUrl(id) { return `/api/profile/avatar/${id}?v=${this.avatarV}`; },
-    async uploadAvatar(blob) { await this.request('/api/profile/avatar', { method: 'PUT', body: blob }); this.avatarV = Date.now(); },
-    async deleteAvatar() { await this.request('/api/profile/avatar', { method: 'DELETE' }); this.avatarV = Date.now(); },
-    async changeNickname(username) {
-        const res = await this.request('/api/profile/nickname', { method: 'POST', body: JSON.stringify({ nickname: username }) });
-        this.setAuth(res);
+    async adminLogin(username, password) {
+        const res = await this.request('/api/auth/admin-sign-in', { method: 'POST', body: JSON.stringify({ username, password }) });
+        this.setAuth(res, true);
         return res;
     },
-
-    async adminLogin(login, password) {
-        const res = await this.request('/api/auth/admin-sign-in', {
-            method: 'POST',
-            body: JSON.stringify({ login, password })
-        });
-        this.setAuth(res);
-        return res;
+    async signOut() {
+        try { await this.request('/api/auth/revoke-token', { method: 'POST' }); } catch (_) { }
+        this.clearAuth();
     },
-
     async guestLogin(username) {
-        const res = await this.request('/api/auth/guest-sign-in', {
-            method: 'POST',
-            body: JSON.stringify({ username: username || null })
-        });
+        const res = await this.request('/api/auth/guest-sign-in', { method: 'POST', body: JSON.stringify({ username }) });
         this.setAuth(res);
         return res;
     },
 
-    // Hall & Room Endpoints
-    async getRooms(page = 1) {
-        return await this.request(`/api/hall/${page}/true`);
+    avatarUrl(id) { return `/api/profile/avatar/${id}?v=${this.avatarV}`; },
+    async uploadAvatar(blob) {
+        await this.request('/api/profile/avatar', { method: 'PUT', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob });
+        this.avatarV = Date.now();
+    },
+    async deleteAvatar() {
+        await this.request('/api/profile/avatar', { method: 'DELETE' });
+        this.avatarV = Date.now();
+    },
+    async getProfile() { return this.request('/api/profile/me'); },
+    async changeNickname(nickname) {
+        await this.request('/api/profile/nickname', { method: 'POST', body: JSON.stringify({ nickname }) });
     },
 
-    async createRoom(title, description, maxSeats = 8) {
-        return await this.request('/api/hall/room', {
+    async getRooms(page = 1) { return this.request(`/api/hall/${page}?onlyValid=true`); },
+    async getHallRoom(roomId) { return this.request(`/api/hall/room?id=${encodeURIComponent(roomId)}`); },
+    async createRoom(title, description, maxSeats = 6) {
+        return this.request('/api/hall/room', {
             method: 'POST',
-            body: JSON.stringify({
-                title,
-                description,
-                maxSeats: parseInt(maxSeats, 10)
-            })
+            body: JSON.stringify({ title, description, maxSeats: parseInt(maxSeats, 10), game: window.GameSignature.PARANOIA_CORP })
         });
     },
 
-    // Paranoia Corp Endpoints
-    async getRoleDirectory() {
-        return await this.request('/api/paranoia/roles');
+    async getRoleDirectory() { return this.request('/api/paranoia/roles'); },
+    async getRoleMetadata(role) {
+        const roleSignature = typeof role === 'string' ? window.RoleSignature[role] : Number(role);
+        return this.request(`/api/paranoia/role-metadata?role=${encodeURIComponent(roleSignature)}`);
     },
-
-    async getParanoiaRoom(roomId) {
-        return await this.request(`/api/paranoia/room/${roomId}`);
-    },
-
-    async updateRolePool(roomId, role, count) {
-        return await this.request(`/api/paranoia/room/${roomId}/role`, {
-            method: 'POST',
-            body: JSON.stringify({ role, count })
-        });
-    },
-
-    async clearRolePool(roomId) {
-        return await this.request(`/api/paranoia/room/${roomId}/clear-roles`, {
-            method: 'POST'
-        });
-    },
-
-    async endParanoiaSession(roomId) {
-        return await this.request(`/api/paranoia/room/${roomId}/end`, {
-            method: 'POST'
-        });
-    },
-
-    async closeParanoiaRoom(roomId) {
-        return await this.request(`/api/paranoia/room/${roomId}/close`, {
-            method: 'POST'
-        });
-    },
-
-    async leaveParanoiaRoom(roomId) {
-        if (this.hubConnection && this.hubConnection.state === 'Connected') {
-            await this.hubConnection.invoke('LeaveParanoiaRoom', roomId);
-        }
-        this.activeRoomId = null;
-    },
-
-    async startParanoiaGame(roomId) {
-        return await this.request(`/api/paranoia/room/${roomId}/start`, {
-            method: 'POST'
-        });
-    },
-
+    async getLobbySettings(roomId) { return this.request(`/api/paranoia/room/${roomId}`); },
+    async startParanoiaGame(roomId) { return this.request(`/api/paranoia/room/${roomId}/start`, { method: 'POST' }); },
     async getGameState(roomId) {
-        return await this.request(`/api/paranoia/room/${roomId}/state`);
+        const result = await this.request(`/api/paranoia/room/${roomId}/game-state`);
+        return result?.value ?? result;
     },
-
-    async submitAction(roomId, actionType, targets = [], candidateId = null) {
-        return await this.request(`/api/paranoia/room/${roomId}/action`, {
-            method: 'POST',
-            body: JSON.stringify({ actionType, targets, candidateId })
-        });
+    async getPlayerSelfState(roomId) {
+        const result = await this.request(`/api/paranoia/room/${roomId}/self-state`);
+        return result?.value ?? result;
     },
-
-    async sendChat(roomId, scope, message) {
-        return await this.request(`/api/paranoia/room/${roomId}/chat`, {
-            method: 'POST',
-            body: JSON.stringify({ scope, message })
-        });
-    },
-
-    // SignalR Real-Time Manager
-    async connectSignalR(roomId) {
-        if (!this.token) return;
-        this.activeRoomId = roomId;
-
-        if (this.hubConnection && this.hubConnection.state === 'Connected') {
-            try {
-                await this.hubConnection.invoke('JoinRoom', roomId);
-            } catch (e) {
-                // Continue with REST polling if the hub cannot be joined.
-            }
-            return;
+    async closeParanoiaRoom(roomId) { return this.request(`/api/paranoia/room/${roomId}/close`, { method: 'POST' }); },
+    async submitAction(roomId, actionType, targetIds = [], targetId = null, selectedAbility = null) {
+        const action = typeof actionType === 'string' ? window.SubmitPlayerAction[actionType] : actionType;
+        const body = { actionType: action };
+        if (action === window.SubmitPlayerAction.OVERTIME_ACTION) body.targetIds = targetIds;
+        if (action === window.SubmitPlayerAction.OVERTIME_PARAMETERIZED_ACTION) {
+            body.targetIds = targetIds;
+            body.selectedAbility = selectedAbility;
         }
+        if (action === window.SubmitPlayerAction.DIRECTOR_SELECT_CANDIDATE) body.targetId = targetId;
+        return this.request(`/api/paranoia/room/${roomId}/action`, { method: 'POST', body: JSON.stringify(body) });
+    },
+    async sendChat(roomId, scope, message) {
+        const chatScope = typeof scope === 'string' ? window.ChatScope[scope] : scope;
+        return this.request(`/api/paranoia/room/${roomId}/chat`, { method: 'POST', body: JSON.stringify({ scope: chatScope, message }) });
+    },
 
+    async connectSignalR(roomId) {
+        if (!this.token) return null;
+        this.activeRoomId = roomId;
         if (typeof signalR === 'undefined') {
-            this.startPollingFallback(roomId);
-            return;
+            throw new Error(Locales.t('hubUnavailable'));
         }
 
         try {
-            this.hubConnection = new signalR.HubConnectionBuilder()
-                .withUrl(`/hub/room?accessToken=${encodeURIComponent(this.token)}`, {
-                    headers: { 'Accept-Language': Locales.culture },
-                    skipNegotiation: false,
-                    transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.LongPolling
-                })
-                .withAutomaticReconnect([0, 2000, 5000, 10000])
-                .configureLogging(signalR.LogLevel.Warning)
-                .build();
-
-            this.hubConnection.on('ParanoiaRoomUpdated', (rId) => {
-                window.dispatchEvent(new CustomEvent('paranoia-room-updated', { detail: { roomId: rId } }));
-            });
-
-            this.hubConnection.on('ParanoiaRoomClosed', (rId) => {
-                window.dispatchEvent(new CustomEvent('paranoia-room-closed', { detail: { roomId: rId } }));
-            });
-
-            this.hubConnection.on('ParanoiaGameStarted', (rId) => {
-                window.dispatchEvent(new CustomEvent('paranoia-game-started', { detail: { roomId: rId } }));
-            });
-
-            this.hubConnection.on('ParanoiaStateChanged', (rId) => {
-                window.dispatchEvent(new CustomEvent('paranoia-state-changed', { detail: { roomId: rId } }));
-            });
-
-            this.hubConnection.on('ParanoiaChatUpdated', (rId, scope) => {
-                window.dispatchEvent(new CustomEvent('paranoia-chat-updated', { detail: { roomId: rId, scope } }));
-            });
-
-            this.hubConnection.on('ParanoiaMorningBrief', (rId) => {
-                window.dispatchEvent(new CustomEvent('paranoia-morning-brief', { detail: { roomId: rId } }));
-            });
-
-            await this.hubConnection.start();
-            await this.hubConnection.invoke('JoinRoom', roomId);
-        } catch (err) {
-            this.startPollingFallback(roomId);
-        }
-    },
-
-    pollingInterval: null,
-    startPollingFallback(roomId) {
-        if (this.pollingInterval) clearInterval(this.pollingInterval);
-        this.pollingInterval = setInterval(() => {
-            if (this.activeRoomId === roomId) {
-                window.dispatchEvent(new CustomEvent('paranoia-state-changed', { detail: { roomId } }));
-                window.dispatchEvent(new CustomEvent('paranoia-room-updated', { detail: { roomId } }));
+            if (!this.roomConnection || this.roomConnection.state === 'Disconnected') {
+                this.roomConnection = new signalR.HubConnectionBuilder()
+                    .withUrl(`/hub/room?accessToken=${encodeURIComponent(this.token)}`)
+                    .withAutomaticReconnect([0, 2000, 5000, 10000])
+                    .configureLogging(signalR.LogLevel.Warning)
+                    .build();
+                this.bindRoomEvents(this.roomConnection);
+                await this.roomConnection.start();
+                const joined = await this.roomConnection.invoke('JoinRoom', roomId);
+                this.dispatch('room-joined', joined);
             }
-        }, 2500);
+            if (!this.paranoiaConnection || this.paranoiaConnection.state === 'Disconnected') {
+                this.paranoiaConnection = new signalR.HubConnectionBuilder()
+                    .withUrl(`/hub/paranoia?accessToken=${encodeURIComponent(this.token)}`)
+                    .withAutomaticReconnect([0, 2000, 5000, 10000])
+                    .configureLogging(signalR.LogLevel.Warning)
+                    .build();
+                this.bindParanoiaEvents(this.paranoiaConnection);
+                await this.paranoiaConnection.start();
+            }
+            return true;
+        } catch (err) {
+            throw err;
+        }
     },
 
-    stopPolling() {
-        if (this.pollingInterval) {
-            clearInterval(this.pollingInterval);
-            this.pollingInterval = null;
-        }
+    bindRoomEvents(connection) {
+        connection.on('RoomPlayerConnected', player => this.dispatch('room-player-connected', player));
+        connection.on('RoomPlayerDisconnected', id => this.dispatch('room-player-disconnected', { id }));
+        connection.on('RoomReadyUpdated', (id, isReady) => this.dispatch('room-ready-updated', { id, isReady }));
+        connection.on('RoomClosed', roomId => this.dispatch('room-closed', { roomId }));
+    },
+
+    bindParanoiaEvents(connection) {
+        connection.on('ParanoiaSettingsUpdated', settings => this.dispatch('settings-updated', settings));
+        connection.on('ParanoiaGameStarted', state => this.dispatch('game-started', state));
+        connection.on('ParanoiaStageChanged', () => this.dispatch('game-updated'));
+        connection.on('ParanoiaReadinessChanged', state => this.dispatch('readiness-updated', state));
+        connection.on('ParanoiaBoardDataReceived', state => this.dispatch('board-updated', state));
+        connection.on('ParanoiaCandidateChanged', id => this.dispatch('candidate-updated', { id }));
+        connection.on('ParanoiaCandidateElected', id => this.dispatch('candidate-elected', { id }));
+        connection.on('ParanoiaVetoUsed', () => this.dispatch('game-updated'));
+        connection.on('ParanoiaChatReceived', (senderName, scope, message) => this.dispatch('chat-received', { senderName, scope, message, timestamp: new Date().toLocaleTimeString() }));
+        connection.on('PublicNewsReceived', news => this.dispatch('public-news', { news }));
+        connection.on('PrivateMemosReceived', memos => this.dispatch('private-memos', { memos }));
+        connection.on('ParanoiaGameEnded', result => this.dispatch('game-ended', result));
+    },
+
+    dispatch(name, detail = {}) { window.dispatchEvent(new CustomEvent(`paranoia-${name}`, { detail })); },
+
+    async updateRole(roomId, role, count) {
+        if (!this.paranoiaConnection || this.paranoiaConnection.state !== 'Connected') throw new Error(Locales.t('hubUnavailable'));
+        const roleSignature = typeof role === 'string' ? window.RoleSignature[role] : role;
+        return this.paranoiaConnection.invoke('UpdateRole', roomId, roleSignature, count);
+    },
+    async clearRoles(roomId) {
+        if (!this.paranoiaConnection || this.paranoiaConnection.state !== 'Connected') throw new Error(Locales.t('hubUnavailable'));
+        return this.paranoiaConnection.invoke('ClearRoles', roomId);
+    },
+    async toggleReady(roomId) {
+        if (!this.roomConnection || this.roomConnection.state !== 'Connected') throw new Error(Locales.t('hubUnavailable'));
+        return this.roomConnection.invoke('ToggleReady', roomId);
+    },
+
+    async disconnect() {
+        const connections = [this.paranoiaConnection, this.roomConnection];
+        this.paranoiaConnection = this.roomConnection = null;
+        this.activeRoomId = null;
+        await Promise.all(connections.filter(Boolean).map(connection => connection.stop().catch(() => {})));
     }
 };
