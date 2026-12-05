@@ -23,8 +23,19 @@ export class MetadataRegistry {
         return value === undefined ? null : Number(value);
     }
 
-    role(signature) { return this.#roles.get(Number(signature)) ?? null; }
-    roleMetadata(signature) { return this.#roleMetadata.get(Number(signature)) ?? null; }
-    roles() { return [...this.#roles.values()]; }
-    hasRole(signature) { return this.#roles.has(Number(signature)); }
+    role(signature) {
+        return this.#roles.get(Number(signature)) ?? null;
+    }
+
+    roleMetadata(signature) {
+        return this.#roleMetadata.get(Number(signature)) ?? null;
+    }
+
+    roles() {
+        return [...this.#roles.values()];
+    }
+
+    hasRole(signature) {
+        return this.#roles.has(Number(signature));
+    }
 }

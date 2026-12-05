@@ -248,6 +248,7 @@
                 <span class="role-signature-badge hidden" data-bind="role-signature"></span>
                 <span class="self-seal hidden" data-bind="self-seal" data-i18n="youBadge"></span>
                 <span class="fired-seal hidden" data-bind="fired-seal" data-i18n="dismissedStamp"></span>
+                <span class="token-badge hidden" data-bind="tokens-badge"><span data-i18n="executiveMemoTokens"></span>: <strong data-bind="tokens-count"></strong></span>
             </div>
         </div>
         <label class="player-target hidden" data-bind="target-control">
@@ -305,7 +306,7 @@
 </template>
 
 <template id="tpl-info-memo">
-    <article class="info-memo"><span class="memo-classification" data-bind="classification"></span><p data-bind="message"></p><time data-bind="time"></time></article>
+    <article class="info-memo"><span class="memo-classification" data-bind="classification"></span><p data-bind="message"></p><small class="memo-target hidden" data-bind="target"></small><time data-bind="time"></time></article>
 </template>
 
 <template id="tpl-director-board-stage-content">

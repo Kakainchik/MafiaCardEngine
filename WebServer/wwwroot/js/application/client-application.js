@@ -226,13 +226,21 @@ export class ClientApplication {
                 }
                 this.#publishGame();
             },
-            publicNews: entries => { this.#logs.push(...(Array.isArray(entries) ? entries : [entries]).map(entry => this.#projectMemo(entry, false))); this.#publishGame(); },
-            privateMemos: entries => { this.#logs.push(...(Array.isArray(entries) ? entries : [entries]).map(entry => this.#projectMemo(entry, true))); this.#publishGame(); },
+            publicNews: entries => {
+                const items = Array.isArray(entries) ? entries : Array.isArray(entries?.$values) ? entries.$values : [entries];
+                this.#logs.push(...items.map(entry => this.#projectMemo(entry, false)));
+                this.#publishGame();
+            },
+            privateMemos: entries => {
+                const items = Array.isArray(entries) ? entries : Array.isArray(entries?.$values) ? entries.$values : [entries];
+                this.#logs.push(...items.map(entry => this.#projectMemo(entry, true)));
+                this.#publishGame();
+            },
             chatReceived: (senderName, scope, message) => {
                 this.#messages.push({ senderName, scope: Number(scope), message, timestamp: new Date().toLocaleTimeString() });
                 this.#publishGame();
             },
-            gameEnded: history => { this.#endGameHistory = valueOf(history); this.#refreshGame(); }
+            gameEnded: history => { this.#endGameHistory = this.#projectEndGameHistory(valueOf(history)); this.#refreshGame(); }
         });
     }
 
@@ -254,9 +262,30 @@ export class ClientApplication {
             ? this.enumValue('RoleSignature', target)
             : target;
         const role = roleSignature == null ? null : this.#metadata.role(roleSignature);
+        const targetPlayer = target == null ? null : this.#users.find(player => Number(player.id) === Number(target));
         let message = infoKey ? window.Locales.t(infoKey, window.Locales.t('memoUnavailable')) : window.Locales.t('memoUnavailable');
         if (role) message = message.replaceAll('{role}', role.name);
-        return { info: infoKey, target, private: isPrivate, message, timestamp: new Date().toLocaleTimeString() };
+        const targetLabel = role?.name || targetPlayer?.nickname || targetPlayer?.name || (target == null ? '' : String(target));
+        return { info: infoKey, target, targetLabel, private: isPrivate, message, timestamp: new Date().toLocaleTimeString() };
+    }
+
+    #projectEndGameHistory(history) {
+        const read = (object, key) => object?.[key] ?? object?.[`${key[0].toUpperCase()}${key.slice(1)}`];
+        const asArray = value => Array.isArray(value) ? value : Array.isArray(value?.$values) ? value.$values : [];
+        const rounds = asArray(read(history, 'rounds') || history?.$values);
+        return {
+            winner: read(history, 'winner') ?? null,
+            rounds: rounds.map(round => ({
+                fiscalDay: read(round, 'fiscalDay'),
+                firedPlayer: read(round, 'firedPlayer') ?? null,
+                candidatesForFiring: asArray(read(round, 'candidatesForFiring')),
+                overtimeActions: asArray(read(round, 'overtimeActions')).map(action => ({
+                    executor: read(action, 'executor'),
+                    executorRole: read(action, 'executorRole'),
+                    targets: read(action, 'targets') || []
+                }))
+            }))
+        };
     }
 
     #projectBoard(board = {}) {

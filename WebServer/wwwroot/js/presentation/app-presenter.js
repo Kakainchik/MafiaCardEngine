@@ -244,6 +244,7 @@ export class AppPresenter {
             const knownRole = signature == null ? null : this.client.role(signature);
             const card = renderGamePlayerCard(this.templates, {
                 ...player,
+                tokens: player.isSelf ? view.self?.tokens : null,
                 roleLabel: knownRole?.name || ''
             }, {
                 target: (id, checked) => this.client.selectTarget(id, checked)

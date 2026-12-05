@@ -58,6 +58,9 @@ export function renderMemoCards(templates, entries, privateMemos = false) {
         const memo = templates.node('tpl-info-memo');
         memo.querySelector('[data-bind="classification"]').textContent = window.Locales.t(privateMemos ? 'confidentialTag' : 'publicTag');
         memo.querySelector('[data-bind="message"]').textContent = entry.message || window.Locales.t(entry.info || 'noMorningNews');
+        const target = memo.querySelector('[data-bind="target"]');
+        target.textContent = entry.targetLabel ? `${window.Locales.t('memoTargetLabel')}: ${entry.targetLabel}` : '';
+        target.classList.toggle('hidden', !entry.targetLabel);
         memo.querySelector('[data-bind="time"]').textContent = entry.timestamp || '';
         fragment.append(memo);
     });

@@ -12,6 +12,9 @@ export function renderGamePlayerCard(templates, player, actions = {}) {
     card.querySelector('[data-bind="host-seal"]').classList.toggle('hidden', !player.isHost);
     card.querySelector('[data-bind="self-seal"]').classList.toggle('hidden', !player.isSelf);
     card.querySelector('[data-bind="fired-seal"]').classList.toggle('hidden', !player.isFired);
+    const tokenBadge = card.querySelector('[data-bind="tokens-badge"]');
+    tokenBadge.classList.toggle('hidden', player.tokens == null);
+    card.querySelector('[data-bind="tokens-count"]').textContent = player.tokens == null ? '' : String(player.tokens);
     const roleBadge = card.querySelector('[data-bind="role-signature"]');
     roleBadge.textContent = player.roleLabel || '';
     roleBadge.classList.toggle('hidden', !player.roleLabel);

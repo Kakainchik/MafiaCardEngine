@@ -149,6 +149,12 @@ body {
     color: #ed9990;
 }
 
+.token-badge {
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: .15rem .28rem;
+}
+
 .player-target {
     padding: .25rem;
     cursor: pointer;
@@ -348,6 +354,13 @@ body {
     .info-memo p {
         margin: .25rem 0;
         line-height: 1.5;
+    }
+
+    .info-memo .memo-target {
+        display: block;
+        margin: .25rem 0;
+        color: var(--gold);
+        font: .68rem Consolas, monospace;
     }
 
     .info-memo time {
