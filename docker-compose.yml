@@ -8,27 +8,31 @@ services:
     expose:
       - "8080"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Production
-      - ASPNETCORE_URLS=http://+:8080
-      - AVATAR_DIR=/app/data/avatars
-      - INVITE_CODE=${INVITE_CODE:?Set INVITE_CODE in .env (5 digits)}
-      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env (openssl rand -base64 48)}
-      # Optional overrides of the hardcoded admin credentials (empty = use the ones from code)
-      - ADMIN_LOGIN=${ADMIN_LOGIN:-}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
-      # SQLite database stored on persistent volume:
-      - ConnectionStrings__DefaultConnection=Data Source=/app/data/paranoiacorp.db
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Jwt__Issuer: ${JWT_ISSUER:-MafiaCardOS}
+      Jwt__Audience: ${JWT_AUDIENCE:-MafiaCardClient}
+      Jwt__RefreshTokenTTL: ${JWT_REFRESH_TOKEN_TTL:-7}
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (openssl rand -base64 48)}
+      Admin__InviteCode: ${ADMIN_INVITE_CODE:?Set ADMIN_INVITE_CODE in .env}
+      Admin__Username: ${ADMIN_USERNAME:?Set ADMIN_USERNAME in .env}
+      Admin__Password: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      Storage__DatabaseType: ${DATABASE_TYPE:-SQLite}
+      Storage__AvatarDir: /app/data/avatars
+      ConnectionStrings__DefaultConnection: ${DATABASE_CONNECTION_STRING:-Data Source=/app/data/paranoiacorp.db}
     volumes:
-      - paranoia_db_data:/app/data
+      - paranoia_app_data:/app/data
 
-  # Reverse proxy with automatic HTTPS (Let's Encrypt). Only entry point from the internet.
   caddy:
     image: caddy:2-alpine
     container_name: paranoiacorp-caddy
     restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env to a DNS name pointing to this server}
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -37,6 +41,6 @@ services:
       - paranoiacorp-server
 
 volumes:
-  paranoia_db_data:
+  paranoia_app_data:
   caddy_data:
   caddy_config:

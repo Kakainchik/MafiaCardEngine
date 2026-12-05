@@ -16,9 +16,13 @@
 **/charts
 **/docker-compose*
 **/Dockerfile*
+**/*.db
+**/*.db-*
+**/local-data
 **/node_modules
 **/npm-debug.log
 **/obj
+**/TestResults
 **/secrets.dev.yaml
 **/values.dev.yaml
 LICENSE

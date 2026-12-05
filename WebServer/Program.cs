@@ -170,8 +170,24 @@ if(builder.Environment.IsDevelopment())
 }
 else
 {
-    // Run production with PostgreSQL
-    builder.Services.AddDbContext<AuthContext>(options => options.UseNpgsql(defaultConn));
+    string? dbType = builder.Configuration.GetSection("Storage")["DatabaseType"];
+    switch(dbType)
+    {
+        case "SQLite":
+        {
+            builder.Services.AddDbContext<AuthContext>(options => options.UseSqlite(defaultConn));
+            break;
+        }
+        case "Npgsql":
+        {
+            builder.Services.AddDbContext<AuthContext>(options => options.UseNpgsql(defaultConn));
+            break;
+        }
+        default:
+        {
+            throw new InvalidOperationException("Configuration value 'Storage:DatabaseType' is missing.");
+        }
+    }
 }
 
 // Configure SignalR
@@ -253,4 +269,3 @@ app.MapHub<ParanoiaHub>("hub/paranoia", options => options.CloseOnAuthentication
 app.MapFallbackToFile("index.html");
 
 app.Run();
-Console.WriteLine("[*] Game Engine Server is running.");
