@@ -1,9 +1,12 @@
 const RolePortraits = {
-    photoHtml(roleKey, cls = 'role-photo') {
-        const key = /^\d+$/.test(String(roleKey))
-            ? window.RoleSignatureNames?.[roleKey]
-            : String(roleKey);
-        if (!key || !/^[A-Z0-9_]+$/.test(key)) return '';
-        return `<img class="${cls}" src="/img/roles/${key}.webp" alt="" loading="lazy" decoding="async">`;
+    key(roleKey) {
+        const key = /^\d+$/.test(String(roleKey)) ? window.RoleSignatureNames?.[Number(roleKey)] : String(roleKey);
+        return key && /^[A-Z0-9_]+$/.test(key) ? key : null;
     },
+    url(roleKey) {
+        const key = this.key(roleKey);
+        return key ? `/img/roles/${key}.webp` : null;
+    }
 };
+
+window.RolePortraits = RolePortraits;

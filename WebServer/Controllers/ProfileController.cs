@@ -39,7 +39,7 @@ namespace WebServer.Controllers
             AvatarFileInfo? avatar = avatarService.GetAvatar(userId);
             if(avatar is null)
             {
-                return NotFound();
+                return NoContent();
             }
 
             return PhysicalFile(

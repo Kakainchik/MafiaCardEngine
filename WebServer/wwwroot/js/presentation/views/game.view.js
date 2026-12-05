@@ -1,0 +1,1 @@
+export const gameView = templates => templates.clone('tpl-game-view');

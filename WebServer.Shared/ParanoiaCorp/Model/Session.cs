@@ -1,4 +1,4 @@
-﻿using ExecutorType = GameLogic.Attributes.ExecutorType;
+﻿using GameLogic.Attributes;
 using GameLogic.ParanoiaCorp.Attributes;
 
 namespace WebServer.Shared.ParanoiaCorp.Model

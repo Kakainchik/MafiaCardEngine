@@ -3,12 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using System.ComponentModel.DataAnnotations;
 using WebServer.Helpers;
-using WebServer.Model.Game;
-using WebServer.Model.ParanoiaCorp;
 using WebServer.Resources;
 using WebServer.Services;
 using WebServer.Services.ParanoiaCorp;
-using WebServer.Shared.ParanoiaCorp.Contracts;
 using WebServer.Shared.ParanoiaCorp.Model;
 
 namespace WebServer.Hubs
@@ -70,9 +67,8 @@ namespace WebServer.Hubs
                 throw new HubException(roleResult.Error!.Description);
             }
 
-            // Don't bother the host by resending back settings
             string groupName = HubHelper.MapGroupName(roomId);
-            await Clients.OthersInGroup(groupName).SendAsync("ParanoiaSettingsUpdated", roleResult.Value!);
+            await Clients.Group(groupName).SendAsync("ParanoiaSettingsUpdated", roleResult.Value!);
         }
 
         public async Task SendChat(int sessionId, ChatScope scope, string message)

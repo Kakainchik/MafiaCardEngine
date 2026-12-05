@@ -322,9 +322,24 @@ namespace WebServer.Services.ParanoiaCorp
                 return Errors.PlayerNotFoundInRoom(userId, sessionId);
             }
 
-            bool isScopeMatched = domain.GameRepresentation.Role.GetChatScopeAttributes()
-                .Any(attr => attr.CanWrite && attr.Scope == scope);
-            if(!isScopeMatched)
+            bool allowedSend = false;
+            if(scope == ChatScope.GENERAL_ALIVE && domain.GameRepresentation.IsAlive)
+            {
+                allowedSend = true;
+            }
+
+            if(scope == ChatScope.FIRED && !domain.GameRepresentation.IsAlive)
+            {
+                allowedSend = true;
+            }
+
+            if(domain.GameRepresentation.Role.GetChatScopeAttributes()
+                .Any(attr => attr.CanWrite && attr.Scope == scope))
+            {
+                allowedSend = true;
+            }
+
+            if(!allowedSend)
             {
                 return new Error(ErrorType.FORBIDDEN, ErrorMessages.InvalidChatScope);
             }

@@ -23,7 +23,8 @@ namespace WebServer.Controllers
         /// <summary>
         /// Get a list of active open rooms by page.
         /// </summary>
-        [HttpGet("{page:int?}/{onlyValid:bool?}")]
+        [AllowAnonymous]
+        [HttpGet("{page:int?}")]
         public IActionResult Index([FromRoute] int page = 1, [FromQuery] bool onlyValid = true)
         {
             if(page < 1)

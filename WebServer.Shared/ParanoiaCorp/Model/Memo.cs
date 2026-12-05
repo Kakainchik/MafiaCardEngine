@@ -1,6 +1,6 @@
 ﻿namespace WebServer.Shared.ParanoiaCorp.Model
 {
-    public readonly record struct Memo(long Receiver,
+    public record class Memo(long Receiver,
         InfoType Info,
         RoleSignature? Target = null);
 

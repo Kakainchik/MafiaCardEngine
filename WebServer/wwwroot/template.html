@@ -1,0 +1,481 @@
+﻿<template id="tpl-auth-view">
+    <main class="shell auth-shell">
+        <header class="brand-bar">
+            <span data-i18n="brand"></span>
+            <label>
+                <span data-i18n="language"></span>
+                <select data-action="language">
+                    <option value="en-US" data-i18n="languageEnglish"></option>
+                    <option value="ru-RU" data-i18n="languageRussian"></option>
+                </select>
+            </label>
+        </header>
+        <section class="panel auth-panel">
+            <h1 data-i18n="authHeader"></h1>
+            <p data-i18n="authSubhead"></p>
+            <nav class="segmented">
+                <button data-action="auth-tab" data-tab="login" data-i18n="signIn"></button>
+                <button data-action="auth-tab" data-tab="register" data-i18n="signUp"></button>
+                <button data-action="auth-tab" data-tab="guest" data-i18n="enterAsGuest"></button>
+            </nav>
+            <form data-bind="auth-form">
+                <label data-i18n="username"></label>
+                <input name="username" required autocomplete="username" data-i18n-placeholder="usernamePlaceholder">
+                <label data-bind="password-label" data-i18n="password"></label>
+                <input name="password" type="password" autocomplete="current-password">
+                <label data-bind="confirm-label" data-i18n="password"></label>
+                <input name="confirm" type="password">
+                <label data-bind="invite-label" data-i18n="inviteCode"></label>
+                <input name="inviteCode" data-i18n-placeholder="inviteCodePlaceholder">
+                <label data-bind="nickname-label" data-i18n="nicknameOptional"></label>
+                <input name="nickname">
+                <button class="primary" type="submit" data-bind="auth-submit" data-i18n="signIn"></button>
+            </form>
+            <p class="error" data-bind="error" role="alert"></p>
+        </section>
+    </main>
+</template>
+
+<template id="tpl-hall-view">
+    <main class="shell">
+        <header class="topbar">
+            <strong data-i18n="brand"></strong>
+            <div class="profile-bar">
+                <img data-bind="profile-avatar" alt="">
+                <span data-bind="profile-name"></span>
+                <label class="upload-control">
+                    <span data-i18n="uploadPhoto"></span>
+                    <input type="file" accept="image/*" data-action="upload-avatar">
+                </label>
+            </div>
+            <div class="toolbar">
+                <label data-i18n="language"></label>
+                <select data-action="language">
+                    <option value="en-US" data-i18n="languageEnglish"></option>
+                    <option value="ru-RU" data-i18n="languageRussian"></option>
+                </select>
+                <button data-action="sign-out" data-i18n="signOut"></button>
+            </div>
+        </header>
+        <section class="panel">
+            <div class="section-heading">
+                <div>
+                    <h1 data-i18n="boardroomDirectory">
+                    </h1>
+                    <p data-i18n="hallSub"></p>
+                </div>
+                <div class="hall-menu">
+                    <button data-action="previous-page" data-i18n="previousPage"></button>
+                    <span>
+                        <span data-i18n="pageLabel"></span>
+                        <strong data-bind="page"></strong>
+                    </span>
+                    <button data-action="next-page" data-i18n="nextPage"></button>
+                    <label>
+                        <span data-i18n="filterFullness"></span>
+                        <select data-action="filter-fullness">
+                            <option value="all" data-i18n="filterAll"></option>
+                            <option value="full" data-i18n="filterFull"></option>
+                            <option value="open" data-i18n="filterOpen"></option>
+                        </select>
+                    </label>
+                    <label>
+                        <span data-i18n="filterTitle"></span>
+                        <input data-action="filter-title">
+                    </label>
+                    <label>
+                        <span data-i18n="filterHost"></span>
+                        <input data-action="filter-host">
+                    </label>
+                    <button data-action="refresh" data-i18n="refreshRooms"></button>
+                    <button class="primary" data-action="create-room-modal" data-i18n="createRoom"></button>
+                </div>
+            </div>
+            <div class="room-grid" data-bind="rooms"></div>
+            <p data-bind="rooms-empty" data-i18n="noRoomsFound"></p>
+            <p data-bind="error" class="error" role="alert"></p>
+        </section>
+        <div data-slot="room-modal"></div>
+    </main>
+</template>
+
+<template id="tpl-room-row">
+    <article class="room-row">
+        <div>
+            <h2 data-bind="title"></h2>
+            <p data-bind="description"></p>
+            <small data-bind="seats"></small>
+        </div><button data-action="join" data-i18n="join">
+        </button>
+    </article>
+</template>
+
+<template id="tpl-lobby-view">
+    <main class="shell">
+        <header class="topbar">
+            <strong data-i18n="brand"></strong>
+            <span data-bind="room-title"></span>
+            <div class="toolbar">
+                <label>
+                    <span data-i18n="language"></span>
+                    <select data-action="language">
+                        <option value="en-US" data-i18n="languageEnglish"></option>
+                        <option value="ru-RU" data-i18n="languageRussian"></option>
+                    </select>
+                </label>
+                <button data-action="dictionary" data-i18n="browseRoles"></button>
+                <button data-action="leave" data-i18n="leaveRoom"></button>
+            </div>
+        </header>
+        <section class="panel">
+            <div class="section-heading">
+                <h1 data-i18n="rosterHeader"></h1>
+                <span data-bind="lobby-status"></span>
+            </div>
+            <div class="contract-grid" data-bind="contracts"></div>
+            <section class="policy">
+                <h2 data-i18n="rolePoolHeader">
+                </h2>
+                <div data-bind="role-sections"></div>
+            </section>
+            <div class="actions">
+                <button data-action="ready" data-i18n="toggleReady"></button>
+                <button data-action="reset-roles" data-i18n="clearRoles"></button>
+                <button class="primary" data-action="start" data-i18n="conveneGame">
+                </button>
+            </div>
+            <p data-bind="error" class="error" role="alert"></p>
+        </section>
+        <div data-slot="dictionary"></div>
+    </main>
+</template>
+
+<template id="tpl-team-role-section">
+    <section class="team-role-section">
+        <h3 data-bind="team"></h3>
+        <div data-bind="roles"></div>
+    </section>
+</template>
+
+<template id="tpl-role-setting-card">
+    <article class="role-setting-card">
+        <strong data-bind="role-name"></strong>
+        <span class="role-unique" data-bind="unique" data-i18n="uniqueRoleBadge"></span>
+        <span data-bind="readonly-count"></span>
+        <input data-action="role-count" type="number" min="0" step="1">
+    </article>
+</template>
+
+<template id="tpl-create-room-modal">
+    <div class="modal-backdrop">
+        <section class="panel modal" role="dialog" aria-modal="true">
+            <header class="section-heading">
+                <h2 data-i18n="requisitionBoardroom"></h2>
+                <button type="button" data-action="close-create-room" data-i18n="cancel"></button>
+            </header>
+            <form class="create-room" data-bind="create-room">
+                <label data-i18n="roomTitle"></label>
+                <input name="title" required data-i18n-placeholder="roomTitlePlaceholder">
+                <label data-i18n="roomDescription"></label>
+                <input name="description" data-i18n-placeholder="roomDescriptionPlaceholder">
+                <label data-i18n="roomSeats"></label><div class="seat-counter">
+                    <button type="button" data-action="seats-down">−</button>
+                    <input name="seats" data-bind="seats" type="number" min="5" max="50" value="6">
+                    <button type="button" data-action="seats-up">+</button>
+                </div>
+                <button class="primary" type="submit" data-i18n="createRoom"></button>
+                <p class="error" data-bind="error" role="alert"></p>
+            </form>
+        </section>
+    </div>
+</template>
+
+<template id="tpl-lobby-setting-control">
+    <div class="policy-row">
+        <span data-bind="name"></span>
+        <span data-bind="value"></span>
+    </div>
+</template>
+
+<template id="tpl-game-view">
+    <main class="shell">
+        <header class="topbar">
+            <strong data-i18n="brand"></strong>
+            <div class="compliance">
+                <span data-bind="stage"></span>
+                <span data-bind="timer"></span>
+            </div><div class="toolbar">
+                <label>
+                    <span data-i18n="language"></span>
+                    <select data-action="language">
+                        <option value="en-US" data-i18n="languageEnglish"></option>
+                        <option value="ru-RU" data-i18n="languageRussian"></option>
+                    </select>
+                </label>
+                <button data-action="dictionary" data-i18n="browseRoles"></button>
+                <button data-action="leave" data-i18n="leaveRoom"></button>
+            </div>
+        </header>
+        <section class="game-layout">
+            <aside class="panel roster-column">
+                <header class="section-heading roster-heading">
+                    <h2 data-i18n="rosterHeader"></h2>
+                    <span data-bind="active-count"></span>
+                </header>
+                <p class="readiness-meter" data-bind="readiness"></p>
+                <div class="game-roster" data-bind="contracts"></div>
+            </aside>
+            <main class="panel terminal-column">
+                <div data-slot="terminal"></div>
+            </main>
+            <aside class="side-column chat-column">
+                <div data-slot="chat"></div>
+                <div data-slot="audit"></div>
+            </aside>
+        </section>
+        <div data-slot="dictionary"></div>
+        <p data-bind="error" class="error" role="alert"></p>
+    </main>
+</template>
+
+<template id="tpl-game-player-card">
+    <article class="game-player-card">
+        <div class="game-player-avatar"><img data-bind="avatar" alt=""></div>
+        <div class="game-player-identity">
+            <strong data-bind="name"></strong>
+            <div class="player-badges">
+                <span class="host-seal hidden" data-bind="host-seal" data-i18n="hostBadge"></span>
+                <span class="role-signature-badge hidden" data-bind="role-signature"></span>
+                <span class="self-seal hidden" data-bind="self-seal" data-i18n="youBadge"></span>
+                <span class="fired-seal hidden" data-bind="fired-seal" data-i18n="dismissedStamp"></span>
+            </div>
+        </div>
+        <label class="player-target hidden" data-bind="target-control">
+            <input type="checkbox" data-action="target">
+            <span data-i18n="selectTarget"></span>
+        </label>
+    </article>
+</template>
+
+<template id="tpl-game-terminal-stage">
+    <section class="terminal-stage">
+        <header class="terminal-heading">
+            <div><p class="terminal-kicker" data-bind="stage-kicker"></p><h1 data-bind="stage-title"></h1></div>
+            <span class="terminal-round" data-bind="round"></span>
+        </header>
+        <div data-slot="role-card"></div>
+        <div data-slot="stage-content"></div>
+        <div class="terminal-actions" data-bind="cycle-actions"></div>
+    </section>
+</template>
+
+<template id="tpl-intro-stage-content">
+    <section class="stage-instruction">
+        <p data-i18n="introTodo"></p>
+    </section>
+</template>
+
+<template id="tpl-overtime-stage-content">
+    <section class="stage-instruction">
+        <p data-i18n="overtimeTodo"></p>
+        <p class="target-guidance" data-bind="target-help"></p>
+        <p class="overtime-placeholder hidden" data-bind="no-action"></p>
+        <p class="overtime-placeholder hidden" data-bind="fired-message" data-i18n="overtimeFiredObserver"></p>
+        <label class="ping-picker hidden" data-bind="ping-picker">
+            <span data-i18n="pingAbilityLabel"></span>
+            <select data-action="ping-type">
+                <option value="0" data-i18n="pingOptionHelp"></option>
+                <option value="1" data-i18n="pingOptionWarning"></option>
+                <option value="2" data-i18n="pingOptionStatus"></option>
+                <option value="3" data-i18n="pingOptionCoffee"></option>
+            </select>
+        </label>
+        <div class="overtime-actions" data-bind="overtime-actions">
+            <button type="button" class="secondary" data-action="skip-night" data-i18n="skipOvertime"></button>
+            <button type="button" class="primary" data-action="confirm-overtime" data-i18n="submitOvertime"></button>
+        </div>
+    </section>
+</template>
+
+<template id="tpl-morning-stage-content">
+    <section class="morning-reports">
+        <div class="report-group"><h2 data-i18n="morningNewsTitle"></h2><div data-bind="public-memos"></div></div>
+        <div class="report-group"><h2 data-i18n="confidentialReportsTitle"></h2><div data-bind="private-memos"></div></div>
+    </section>
+</template>
+
+<template id="tpl-info-memo">
+    <article class="info-memo"><span class="memo-classification" data-bind="classification"></span><p data-bind="message"></p><time data-bind="time"></time></article>
+</template>
+
+<template id="tpl-director-board-stage-content">
+    <section class="director-board-stage">
+        <header class="board-status"><h2 data-i18n="boardAgendaTitle"></h2><span data-bind="veto-left"></span></header>
+        <p data-bind="board-notice"></p>
+        <div class="board-candidates" data-bind="board-candidates"></div>
+        <div class="board-controls">
+            <button type="button" data-action="veto" data-i18n="useVetoButton"></button>
+            <button type="button" class="danger" data-action="fire" data-i18n="fireCandidateButton"></button>
+            <button type="button" class="secondary" data-action="mercy" data-i18n="skipBoardButton"></button>
+        </div>
+    </section>
+</template>
+
+<template id="tpl-board-candidate-card">
+    <button type="button" class="board-candidate-card">
+        <img data-bind="avatar" alt=""><span data-bind="name"></span><span class="nomination-marker hidden" data-bind="nomination-marker" data-i18n="nominatedForDismissal"></span><span class="candidate-check" aria-hidden="true">✓</span>
+    </button>
+</template>
+
+<template id="tpl-board-candidate-display">
+    <article class="board-candidate-card">
+        <img data-bind="avatar" alt=""><span data-bind="name"></span><span class="nomination-marker hidden" data-bind="nomination-marker" data-i18n="nominatedForDismissal"></span><span class="candidate-check" aria-hidden="true">✓</span>
+    </article>
+</template>
+
+<template id="tpl-evening-stage-content">
+    <section class="evening-decree">
+        <p data-i18n="eveningDecree"></p>
+        <div data-slot="elected-player"></div>
+    </section>
+</template>
+
+<template id="tpl-endgame-stage-content">
+    <section class="endgame-summary"><h2 data-i18n="gameOverTitle"></h2><p data-bind="winner"></p><div class="history-graph" data-bind="history"></div></section>
+</template>
+
+<template id="tpl-history-round">
+    <article class="history-round"><header><span data-bind="round"></span><span data-bind="round-outcome"></span></header><div class="history-events" data-bind="events"></div></article>
+</template>
+
+<template id="tpl-history-event">
+    <div class="history-event"><span class="history-event-marker"></span><p data-bind="description"></p></div>
+</template>
+
+<template id="tpl-player-contract-card">
+    <article class="contract-card" data-bind="card">
+        <header>
+            <span data-bind="employee-code"></span>
+            <span data-bind="classification" data-i18n="contractClassification"></span>
+        </header>
+        <div class="identity">
+            <img data-bind="avatar" alt="">
+            <div>
+                <strong data-bind="name"></strong>
+                <small data-bind="connection"></small>
+            </div>
+        </div>
+        <div class="host-seal" data-bind="host-seal" data-i18n="hostBadge"></div>
+        <div class="director-seal" data-bind="director-seal" data-i18n="generalDirectorBadge"></div>
+        <span class="status-stamp" data-bind="status"></span>
+        <div data-bind="disclosed-role"></div>
+        <label class="target-control">
+            <input type="checkbox" data-action="target">
+            <span data-bind="target-label" data-i18n="selectTarget"></span>
+        </label>
+        <button class="kick-control danger" data-action="kick" data-i18n="kickPlayer"></button>
+    </article>
+</template>
+
+<template id="tpl-director-board-panel">
+    <section class="panel director-board">
+        <h2 data-i18n="boardAgendaTitle"></h2>
+        <p data-bind="notice"></p>
+        <h3 data-i18n="candidatesListTitle"></h3>
+        <div data-bind="candidates"></div>
+        <div class="board-controls">
+            <label>
+                <input type="checkbox" data-action="veto">
+                <span data-i18n="useVetoButton"></span>
+            </label>
+            <button data-action="skip" data-i18n="skipBoardButton"></button>
+            <button class="danger" data-action="fire" data-i18n="fireCandidateButton"></button>
+        </div>
+        <small data-bind="veto-left"></small>
+    </section>
+</template>
+
+<template id="tpl-role-dossier-card">
+    <section class="panel dossier">
+        <div class="role-card-heading"><img data-bind="portrait" alt=""><div><span class="role-card-kicker" data-i18n="yourRole"></span><h2 data-bind="title"></h2><p class="role-faction"><span data-i18n="faction"></span>: <strong data-bind="faction"></strong></p></div></div>
+        <div class="role-detail"><h3 data-i18n="roleDescriptionLabel"></h3><p data-bind="description"></p></div>
+        <div class="role-detail"><h3 data-i18n="abilityLabel"></h3><p data-bind="ability"></p></div>
+        <div class="role-detail"><h3 data-i18n="tacticLabel"></h3><p data-bind="tactic"></p></div>
+    </section>
+</template>
+
+<template id="tpl-role-dictionary-modal">
+    <div class="modal-backdrop" data-bind="backdrop">
+        <section class="panel modal" role="dialog" aria-modal="true">
+            <header class="section-heading">
+                <h2 data-i18n="roleDirectoryTitle"></h2>
+                <button data-action="close-dictionary" data-i18n="close"></button>
+            </header><nav class="segmented">
+                <button data-action="role-filter" data-filter="session" data-i18n="sessionRoles"></button>
+                <button data-action="role-filter" data-filter="all" data-i18n="allGameRoles"></button>
+            </nav>
+            <div class="role-list" data-bind="role-list"></div>
+        </section>
+    </div>
+</template>
+
+<template id="tpl-role-dictionary-item">
+    <article class="role-item">
+        <img data-bind="portrait" alt="">
+        <div>
+            <h3 data-bind="title"></h3>
+            <small class="role-faction" data-bind="faction"></small>
+            <p data-bind="description"></p>
+            <p><strong data-i18n="abilityLabel"></strong>: <span data-bind="ability"></span></p>
+            <p data-bind="tactic-row"><strong data-i18n="tacticLabel"></strong>: <span data-bind="tactic"></span></p>
+        </div>
+    </article>
+</template>
+
+<template id="tpl-role-team-group">
+    <section class="role-team-group"><h3 data-bind="team"></h3><div class="role-team-cards" data-bind="team-roles"></div></section>
+</template>
+
+<template id="tpl-chat-message">
+    <article class="chat-message">
+        <header>
+            <strong data-bind="sender"></strong>
+            <time data-bind="time"></time>
+        </header>
+        <p data-bind="message"></p>
+    </article>
+</template>
+
+<template id="tpl-chat-tab">
+    <button type="button" data-bind="label"></button>
+</template>
+
+<template id="tpl-log-entry">
+    <article class="log-entry">
+        <time data-bind="time"></time>
+        <p data-bind="message"></p>
+    </article>
+</template>
+
+<template id="tpl-chat-terminal">
+    <section class="panel chat-terminal">
+        <h2 data-i18n="tabComms"></h2>
+        <nav class="chat-tabs" data-bind="channels"></nav>
+        <div class="chat-feed" data-bind="feed"></div>
+        <form data-bind="chat-form">
+            <input name="message" required maxlength="1000" data-i18n-placeholder="typeMessage">
+            <button data-i18n="sendChat"></button>
+        </form>
+    </section>
+</template>
+
+<template id="tpl-audit-log">
+    <section class="panel audit-log">
+        <h2 data-i18n="morningInfoTitle"></h2>
+        <div data-bind="entries"></div>
+    </section>
+</template>
+
+<template id="tpl-cycle-action">
+    <button data-action="cycle-action"></button>
+</template>

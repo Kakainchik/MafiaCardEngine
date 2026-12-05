@@ -1,0 +1,1 @@
+export const lobbyView = templates => templates.clone('tpl-lobby-view');

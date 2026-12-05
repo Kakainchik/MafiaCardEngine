@@ -1,0 +1,1 @@
+export const hallView = templates => templates.clone('tpl-hall-view');

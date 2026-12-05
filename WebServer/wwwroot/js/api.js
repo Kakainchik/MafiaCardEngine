@@ -1,8 +1,15 @@
 // Paranoia Corp - API Client & SignalR Real-Time Manager
 
+function readTokenIdentity(token) {
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        return { id: payload.sub || payload.nameid || payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'], username: payload.name || payload.unique_name || '' };
+    } catch (_) { return null; }
+}
+
 const API = {
     token: localStorage.getItem('jwt') || null,
-    user: JSON.parse(localStorage.getItem('user') || 'null'),
+    user: readTokenIdentity(localStorage.getItem('jwt') || '') || null,
     roomConnection: null,
     paranoiaConnection: null,
     activeRoomId: null,
@@ -11,12 +18,11 @@ const API = {
     setAuth(authResponse, isAdmin = false) {
         this.token = authResponse.jwtToken;
         this.user = {
-            id: authResponse.id,
-            username: authResponse.username,
+            id: authResponse.id ?? readTokenIdentity(this.token)?.id,
+            username: authResponse.username ?? readTokenIdentity(this.token)?.username ?? '',
             isAdmin: isAdmin || this.tokenHasRole(authResponse.jwtToken, 'Admin')
         };
         localStorage.setItem('jwt', this.token);
-        localStorage.setItem('user', JSON.stringify(this.user));
     },
 
     tokenHasRole(token, expectedRole) {
@@ -39,7 +45,7 @@ const API = {
     },
 
     isAdmin() { return !!this.user?.isAdmin || this.tokenHasRole(this.token, 'Admin'); },
-    isAuthenticated() { return !!this.token && !!this.user; },
+    isAuthenticated() { return !!this.token; },
 
     async request(path, options = {}, retryAfterRefresh = true) {
         const headers = { ...(options.headers || {}), 'Accept-Language': Locales.culture };
@@ -82,7 +88,7 @@ const API = {
                 : data?.error || data?.message || validationErrors || data?.title ||
                 (Array.isArray(data) ? data.join('\n') : null) ||
                 Locales.t('requestFailed').replace('{status}', res.status);
-            throw new Error(message);
+            throw Object.assign(new Error(message), { status: res.status });
         }
         return data;
     },
@@ -127,31 +133,57 @@ const API = {
         await this.request('/api/profile/nickname', { method: 'POST', body: JSON.stringify({ nickname }) });
     },
 
-    async getRooms(page = 1) { return this.request(`/api/hall/${page}?onlyValid=true`); },
-    async getHallRoom(roomId) { return this.request(`/api/hall/room?id=${encodeURIComponent(roomId)}`); },
+    async getRooms(page = 1) {
+        return this.request(`/api/hall/${page}?onlyValid=true`);
+    },
+
+    async getHallRoom(roomId) {
+        return this.request(`/api/hall/room?id=${encodeURIComponent(roomId)}`);
+    },
+
     async createRoom(title, description, maxSeats = 6) {
         return this.request('/api/hall/room', {
             method: 'POST',
-            body: JSON.stringify({ title, description, maxSeats: parseInt(maxSeats, 10), game: window.GameSignature.PARANOIA_CORP })
+            body: JSON.stringify({
+                title,
+                description,
+                maxSeats: parseInt(maxSeats, 10),
+                game: window.GameSignature.PARANOIA_CORP
+            })
         });
     },
 
-    async getRoleDirectory() { return this.request('/api/paranoia/roles'); },
+    async getRoleDirectory() {
+        return this.request('/api/paranoia/roles');
+    },
+
     async getRoleMetadata(role) {
         const roleSignature = typeof role === 'string' ? window.RoleSignature[role] : Number(role);
         return this.request(`/api/paranoia/role-metadata?role=${encodeURIComponent(roleSignature)}`);
     },
-    async getLobbySettings(roomId) { return this.request(`/api/paranoia/room/${roomId}`); },
-    async startParanoiaGame(roomId) { return this.request(`/api/paranoia/room/${roomId}/start`, { method: 'POST' }); },
+
+    async getLobbySettings(roomId) {
+        return this.request(`/api/paranoia/room/${roomId}`);
+    },
+
+    async startParanoiaGame(roomId) {
+        return this.request(`/api/paranoia/room/${roomId}/start`, { method: 'POST' });
+    },
+
     async getGameState(roomId) {
         const result = await this.request(`/api/paranoia/room/${roomId}/game-state`);
         return result?.value ?? result;
     },
+
     async getPlayerSelfState(roomId) {
         const result = await this.request(`/api/paranoia/room/${roomId}/self-state`);
         return result?.value ?? result;
     },
-    async closeParanoiaRoom(roomId) { return this.request(`/api/paranoia/room/${roomId}/close`, { method: 'POST' }); },
+
+    async closeParanoiaRoom(roomId) {
+        return this.request(`/api/paranoia/room/${roomId}/close`, { method: 'POST' });
+    },
+
     async submitAction(roomId, actionType, targetIds = [], targetId = null, selectedAbility = null) {
         const action = typeof actionType === 'string' ? window.SubmitPlayerAction[actionType] : actionType;
         const body = { actionType: action };
@@ -247,3 +279,5 @@ const API = {
         await Promise.all(connections.filter(Boolean).map(connection => connection.stop().catch(() => {})));
     }
 };
+
+window.API = API;
