@@ -3,7 +3,7 @@ using GameLogic.ParanoiaCorp.Attributes;
 
 namespace WebServer.Shared.ParanoiaCorp.Model
 {
-    public readonly record struct EndGameHistoryDTO
+    public record struct EndGameHistoryDTO
     {
         public readonly record struct OvertimeHistory
         {

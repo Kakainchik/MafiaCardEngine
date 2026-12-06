@@ -51,6 +51,8 @@ namespace WebServer.Model.ParanoiaCorp
             }
         }
 
+        public event EventHandler? GameEnded;
+
         public async Task HandleIntroReadyAsync(long userId)
         {
             bool stateChanged = false;
@@ -226,21 +228,25 @@ namespace WebServer.Model.ParanoiaCorp
                     {
                         isGameEnded = true;
 
-                        EndGameHistoryDTO.RoundHistory[] rounds =
-                            new EndGameHistoryDTO.RoundHistory[endgame.EndGameHistory.Rounds.Count];
-                        foreach(var item in endgame.EndGameHistory.Rounds)
+                        IList<EndGameRoundHistory> sourceRounds = endgame.EndGameHistory.Rounds;
+                        EndGameHistoryDTO.RoundHistory[] rounds = new EndGameHistoryDTO.RoundHistory[sourceRounds.Count];
+
+                        for(int r = 0; r < rounds.Length; r++)
                         {
+                            EndGameRoundHistory item = sourceRounds[r];
+
                             EndGameHistoryDTO.OvertimeHistory[] actions;
-                            if(item.OvertimeActions != null)
+                            if(item.OvertimeActions is not null)
                             {
                                 actions = new EndGameHistoryDTO.OvertimeHistory[item.OvertimeActions.Count];
                                 for(int i = 0; i < actions.Length; i++)
                                 {
+                                    EndGameOvernightHistory action = item.OvertimeActions[i];
                                     actions[i] = new EndGameHistoryDTO.OvertimeHistory
                                     {
-                                        Executor = item.OvertimeActions[i].Executor,
-                                        ExecutorRole = item.OvertimeActions[i].ExecutorRoleType.IntoSignature(),
-                                        Targets = item.OvertimeActions[i].Targets
+                                        Executor = action.Executor,
+                                        ExecutorRole = action.ExecutorRoleType.IntoSignature(),
+                                        Targets = action.Targets
                                     };
                                 }
                             }
@@ -249,7 +255,7 @@ namespace WebServer.Model.ParanoiaCorp
                                 actions = Array.Empty<EndGameHistoryDTO.OvertimeHistory>();
                             }
 
-                            EndGameHistoryDTO.RoundHistory round = new EndGameHistoryDTO.RoundHistory
+                            rounds[r] = new EndGameHistoryDTO.RoundHistory
                             {
                                 FiscalDay = item.Turn,
                                 FiredPlayer = item.FiredPlayer,
@@ -283,6 +289,7 @@ namespace WebServer.Model.ParanoiaCorp
             {
                 // Curent cycle is endgame
                 await hubContext.Clients.Group(groupName).SendAsync("ParanoiaGameEnded", endgameDTO);
+                this.GameEnded?.Invoke(this, EventArgs.Empty);
             }
         }
 
