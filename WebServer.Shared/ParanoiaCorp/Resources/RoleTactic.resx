@@ -124,7 +124,7 @@
     <value>Your supply of executive memos is limited, so do not spend them blindly on the first Night. Use a memo when the Corporation has a confirmed lead "dangerous", or in the endgame to seize initiative. Always explain your choice at the Board Meeting: if multiple names are on the list, the CEO needs to know which one is yours.</value>
   </data>
   <data name="Auditor" xml:space="preserve">
-    <value>Your report arrives delayed by a full turn. Investigate players who play cautiously and are unlikely to be dismissed during the upcoming day, so you do not waste a check on someone already eliminated. Once you get the report, check the timeline carefully: during the elapsed day, a Trainee or System Administrator could have been recruited.</value>
+    <value>Your report arrives delayed by a full turn. Investigate players who play cautiously and are unlikely to be dismissed during the upcoming day, so you do not waste a check on someone already eliminated. Once you get the report, check the timeline carefully: during the elapsed day, an Intern or System Administrator could have been recruited.</value>
   </data>
   <data name="Clerk" xml:space="preserve">
     <value>Send memos to players whose honesty is hard to verify directly, or to those who loudly claim they were "blocked" or "redirected" overnight. At the Board Meeting, first ask the target to state whether they received a memo and its exact topic before revealing your own action. Keep in mind that the other Clerks and Alumni-manager can also send memos.</value>

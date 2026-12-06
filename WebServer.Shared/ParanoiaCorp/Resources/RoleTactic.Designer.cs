@@ -79,7 +79,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your report arrives delayed by a full turn. Investigate players who play cautiously and are unlikely to be dismissed during the upcoming day, so you do not waste a check on someone already eliminated. Once you get the report, check the timeline carefully: during the elapsed day, a Trainee or System Administrator could have been recruited..
+        ///   Looks up a localized string similar to Your report arrives delayed by a full turn. Investigate players who play cautiously and are unlikely to be dismissed during the upcoming day, so you do not waste a check on someone already eliminated. Once you get the report, check the timeline carefully: during the elapsed day, an Intern or System Administrator could have been recruited..
         /// </summary>
         public static string Auditor {
             get {

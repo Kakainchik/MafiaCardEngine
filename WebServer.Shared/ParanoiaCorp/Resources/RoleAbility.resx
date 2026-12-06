@@ -124,7 +124,7 @@
     <value>Select a target and spend an executive memo to add them to the dismissal list. Your supply per game is strictly limited.</value>
   </data>
   <data name="Auditor" xml:space="preserve">
-    <value>Select a target during Overtime to reveal their exact role. The report arrives at the start of the following Overtime phase. Investigating the Shadow Director or the Startup Founder returns a random Corporation position.</value>
+    <value>Select a target during Overtime to reveal their exact role. The report arrives at the start of the following Morning phase. Investigating the Shadow Director or the Startup Founder returns a random Corporation position.</value>
   </data>
   <data name="Clerk" xml:space="preserve">
     <value>During Overtime, you may send one memo to a specific employee. The recipient will receive it after the night phase. A memo does not alter the employee's in-game status.</value>

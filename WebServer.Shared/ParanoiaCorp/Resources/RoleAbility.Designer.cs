@@ -79,7 +79,7 @@ namespace WebServer.Shared.ParanoiaCorp.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select a target during Overtime to reveal their exact role. The report arrives at the start of the following Overtime phase. Investigating the Shadow Director or the Startup Founder returns a random Corporation position..
+        ///   Looks up a localized string similar to Select a target during Overtime to reveal their exact role. The report arrives at the start of the following Morning phase. Investigating the Shadow Director or the Startup Founder returns a random Corporation position..
         /// </summary>
         public static string Auditor {
             get {
