@@ -174,8 +174,8 @@ namespace WebServer.Model.ParanoiaCorp
                 // Send private memos separately
                 Task[] privateGroupedTasks = postman.PrivateMemos.Concat(postpondedMemos)
                     .GroupBy(
-                    key => key.Receiver,
-                    val => (val.Info, val.Target))
+                        key => key.Receiver,
+                        val => new { val.Info, val.Target })
                     .Select(group => (Id: group.Key, Item: group.ToArray()))
                     .Select(group =>
                         hubContext.Clients.User(group.Id.ToString()).SendAsync("PrivateMemosReceived", group.Item))

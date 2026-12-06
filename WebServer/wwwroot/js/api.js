@@ -200,64 +200,6 @@ const API = {
         return this.request(`/api/paranoia/room/${roomId}/chat`, { method: 'POST', body: JSON.stringify({ scope: chatScope, message }) });
     },
 
-    async connectSignalR(roomId) {
-        if (!this.token) return null;
-        this.activeRoomId = roomId;
-        if (typeof signalR === 'undefined') {
-            throw new Error(Locales.t('hubUnavailable'));
-        }
-
-        try {
-            if (!this.roomConnection || this.roomConnection.state === 'Disconnected') {
-                this.roomConnection = new signalR.HubConnectionBuilder()
-                    .withUrl(`/hub/room?accessToken=${encodeURIComponent(this.token)}`)
-                    .withAutomaticReconnect([0, 2000, 5000, 10000])
-                    .configureLogging(signalR.LogLevel.Warning)
-                    .build();
-                this.bindRoomEvents(this.roomConnection);
-                await this.roomConnection.start();
-                const joined = await this.roomConnection.invoke('JoinRoom', roomId);
-                this.dispatch('room-joined', joined);
-            }
-            if (!this.paranoiaConnection || this.paranoiaConnection.state === 'Disconnected') {
-                this.paranoiaConnection = new signalR.HubConnectionBuilder()
-                    .withUrl(`/hub/paranoia?accessToken=${encodeURIComponent(this.token)}`)
-                    .withAutomaticReconnect([0, 2000, 5000, 10000])
-                    .configureLogging(signalR.LogLevel.Warning)
-                    .build();
-                this.bindParanoiaEvents(this.paranoiaConnection);
-                await this.paranoiaConnection.start();
-            }
-            return true;
-        } catch (err) {
-            throw err;
-        }
-    },
-
-    bindRoomEvents(connection) {
-        connection.on('RoomPlayerConnected', player => this.dispatch('room-player-connected', player));
-        connection.on('RoomPlayerDisconnected', id => this.dispatch('room-player-disconnected', { id }));
-        connection.on('RoomReadyUpdated', (id, isReady) => this.dispatch('room-ready-updated', { id, isReady }));
-        connection.on('RoomClosed', roomId => this.dispatch('room-closed', { roomId }));
-    },
-
-    bindParanoiaEvents(connection) {
-        connection.on('ParanoiaSettingsUpdated', settings => this.dispatch('settings-updated', settings));
-        connection.on('ParanoiaGameStarted', state => this.dispatch('game-started', state));
-        connection.on('ParanoiaStageChanged', () => this.dispatch('game-updated'));
-        connection.on('ParanoiaReadinessChanged', state => this.dispatch('readiness-updated', state));
-        connection.on('ParanoiaBoardDataReceived', state => this.dispatch('board-updated', state));
-        connection.on('ParanoiaCandidateChanged', id => this.dispatch('candidate-updated', { id }));
-        connection.on('ParanoiaCandidateElected', id => this.dispatch('candidate-elected', { id }));
-        connection.on('ParanoiaVetoUsed', () => this.dispatch('game-updated'));
-        connection.on('ParanoiaChatReceived', (senderName, scope, message) => this.dispatch('chat-received', { senderName, scope, message, timestamp: new Date().toLocaleTimeString() }));
-        connection.on('PublicNewsReceived', news => this.dispatch('public-news', { news }));
-        connection.on('PrivateMemosReceived', memos => this.dispatch('private-memos', { memos }));
-        connection.on('ParanoiaGameEnded', result => this.dispatch('game-ended', result));
-    },
-
-    dispatch(name, detail = {}) { window.dispatchEvent(new CustomEvent(`paranoia-${name}`, { detail })); },
-
     async updateRole(roomId, role, count) {
         if (!this.paranoiaConnection || this.paranoiaConnection.state !== 'Connected') throw new Error(Locales.t('hubUnavailable'));
         const roleSignature = typeof role === 'string' ? window.RoleSignature[role] : role;

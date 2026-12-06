@@ -240,7 +240,10 @@ export class ClientApplication {
                 this.#messages.push({ senderName, scope: Number(scope), message, timestamp: new Date().toLocaleTimeString() });
                 this.#publishGame();
             },
-            gameEnded: history => { this.#endGameHistory = this.#projectEndGameHistory(valueOf(history)); this.#refreshGame(); }
+            gameEnded: history => {
+                this.#endGameHistory = this.#projectEndGameHistory(valueOf(history));
+                this.#refreshGame();
+            }
         });
     }
 
