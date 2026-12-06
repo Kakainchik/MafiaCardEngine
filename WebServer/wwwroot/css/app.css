@@ -46,20 +46,20 @@ button {
     font-size: .78rem
 }
 
-    button:hover, button:focus-visible, input:focus-visible, select:focus-visible {
-        border-color: var(--ink);
-        outline: 1px solid var(--muted)
-    }
+button:hover, button:focus-visible, input:focus-visible, select:focus-visible {
+    border-color: var(--ink);
+    outline: 1px solid var(--muted)
+}
 
-    button.primary {
-        border-color: var(--green);
-        color: #9fe6aa
-    }
+button.primary {
+    border-color: var(--green);
+    color: #9fe6aa
+}
 
-    button.danger {
-        border-color: var(--red);
-        color: #ff8585
-    }
+button.danger {
+    border-color: var(--red);
+    color: #ff8585
+}
 
 .shell {
     max-width: 1440px;
@@ -80,10 +80,10 @@ button {
     margin-bottom: 1.25rem
 }
 
-    .topbar strong, .brand-bar {
-        letter-spacing: .12em;
-        text-transform: uppercase
-    }
+.topbar strong, .brand-bar {
+    letter-spacing: .12em;
+    text-transform: uppercase
+}
 
 .toolbar {
     flex-wrap: wrap
@@ -103,13 +103,13 @@ button {
     padding: .5rem .75rem
 }
 
-    .panel h1, .panel h2, .panel h3 {
-        margin-top: 0
-    }
+.panel h1, .panel h2, .panel h3 {
+    margin-top: 0
+}
 
-    .panel p, small {
-        color: var(--muted)
-    }
+.panel p, small {
+    color: var(--muted)
+}
 
 .auth-shell {
     max-width: 620px;
@@ -123,13 +123,13 @@ button {
     align-items: center
 }
 
-    .auth-panel form button, .create-room button {
-        grid-column: 1/-1
-    }
+.auth-panel form button, .create-room button {
+    grid-column: 1/-1
+}
 
-    .auth-panel input, .create-room input {
-        width: 100%
-    }
+.auth-panel input, .create-room input {
+    width: 100%
+}
 
 .segmented {
     display: flex;
@@ -137,14 +137,14 @@ button {
     margin: 1rem 0
 }
 
-    .segmented button {
-        flex: 1
-    }
+.segmented button {
+    flex: 1
+}
 
-        .segmented button.active {
-            border-color: var(--gold);
-            color: var(--gold)
-        }
+.segmented button.active {
+    border-color: var(--gold);
+    color: var(--gold)
+}
 
 .room-grid, .contract-grid {
     display: grid;
@@ -169,14 +169,14 @@ button {
     align-items: center
 }
 
-    .room-row h2 {
-        font-size: 1rem;
-        margin: 0
-    }
+.room-row h2 {
+    font-size: 1rem;
+    margin: 0
+}
 
-    .room-row p {
-        margin: .4rem 0
-    }
+.room-row p {
+    margin: .4rem 0
+}
 
 .contract-card {
     position: relative;
@@ -187,38 +187,38 @@ button {
     overflow: hidden
 }
 
-    .contract-card > header, .identity {
-        display: flex;
-        justify-content: space-between;
-        gap: .5rem;
-        align-items: center
-    }
+.contract-card > header, .identity {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    align-items: center
+}
 
-    .contract-card > header {
-        font: .72rem Consolas,monospace;
-        color: var(--muted);
-        border-bottom: 1px solid var(--grid);
-        padding-bottom: .55rem;
-        text-transform: uppercase;
-        letter-spacing: .08em
-    }
+.contract-card > header {
+    font: .72rem Consolas,monospace;
+    color: var(--muted);
+    border-bottom: 1px solid var(--grid);
+    padding-bottom: .55rem;
+    text-transform: uppercase;
+    letter-spacing: .08em
+}
 
 .identity {
     justify-content: flex-start;
     padding: 1rem 0
 }
 
-    .identity img, .role-item img, .dossier img {
-        width: 58px;
-        height: 58px;
-        object-fit: cover;
-        border: 1px solid var(--grid);
-        background: var(--bg)
-    }
+.identity img, .role-item img, .dossier img {
+    width: 58px;
+    height: 58px;
+    object-fit: cover;
+    border: 1px solid var(--grid);
+    background: var(--bg)
+}
 
-    .identity strong, .identity small {
-        display: block
-    }
+.identity strong, .identity small {
+    display: block
+}
 
 .director-seal {
     display: none;
@@ -252,10 +252,10 @@ button {
     filter: grayscale(.8)
 }
 
-    .contract-card.is-fired .status-stamp {
-        border-color: var(--red);
-        color: var(--red)
-    }
+.contract-card.is-fired .status-stamp {
+    border-color: var(--red);
+    color: var(--red)
+}
 
 .target-control {
     display: none;
@@ -308,9 +308,9 @@ button {
     border-color: var(--gold)
 }
 
-    .dossier .dismiss {
-        float: right
-    }
+.dossier .dismiss {
+    float: right
+}
 
 .director-board {
     border-color: var(--gold)
@@ -335,25 +335,25 @@ button {
     padding: .45rem
 }
 
-    .chat-message header {
-        display: flex;
-        justify-content: space-between;
-        font-size: .75rem
-    }
+.chat-message header {
+    display: flex;
+    justify-content: space-between;
+    font-size: .75rem
+}
 
-    .chat-message p, .log-entry p {
-        margin: .35rem 0
-    }
+.chat-message p, .log-entry p {
+    margin: .35rem 0
+}
 
 .chat-terminal form {
     display: flex;
     margin-top: .5rem
 }
 
-    .chat-terminal form input {
-        flex: 1;
-        min-width: 0
-    }
+.chat-terminal form input {
+    flex: 1;
+    min-width: 0
+}
 
 .chat-tabs {
     display: flex;
@@ -362,13 +362,13 @@ button {
     margin: .5rem 0
 }
 
-    .chat-tabs button {
-        white-space: nowrap
-    }
+.chat-tabs button {
+    white-space: nowrap
+}
 
-        .chat-tabs button.active {
-            border-color: var(--green)
-        }
+.chat-tabs button.active {
+    border-color: var(--green)
+}
 
 .role-list {
     display: grid;
@@ -385,13 +385,13 @@ button {
     border: 1px solid var(--grid)
 }
 
-    .role-item h3 {
-        margin: 0
-    }
+.role-item h3 {
+    margin: 0
+}
 
-    .role-item p {
-        margin: .3rem 0
-    }
+.role-item p {
+    margin: .3rem 0
+}
 
 .modal-backdrop {
     position: fixed;
@@ -443,9 +443,9 @@ button {
         grid-template-columns: 1fr
     }
 
-        .auth-panel form button {
-            grid-column: auto
-        }
+    .auth-panel form button {
+        grid-column: auto
+    }
 }
 
 .room-grid {
