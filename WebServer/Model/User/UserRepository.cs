@@ -2,6 +2,18 @@
 
 namespace WebServer.Model.User
 {
+    public interface IUserRepository
+    {
+        ValueTask<UserEntity?> GetUser(long id);
+        Task<UserEntity?> GetUser(string username);
+        Task<UserEntity?> GetUserByRefreshToken(string refreshToken);
+        Task<IEnumerable<UserEntity>> GetUsers(Range range);
+        Task AddUser(UserEntity user);
+        Task<bool> IsUserExist(string username);
+        Task UpdateUser(UserEntity user);
+        Task<bool> IsNicknameExist(string nickname);
+    }
+
     public class UserRepository : IUserRepository
     {
         private readonly AuthContext db;
@@ -40,16 +52,21 @@ namespace WebServer.Model.User
             return await db.Users.AnyAsync(user => user.Username.Equals(username));
         }
 
-        public async Task<bool> AddUser(UserEntity user)
+        public async Task AddUser(UserEntity user)
         {
             await db.Users.AddAsync(user);
-            return await db.SaveChangesAsync() == 1;
+            await db.SaveChangesAsync();
         }
 
         public async Task UpdateUser(UserEntity user)
         {
             db.Update<UserEntity>(user);
             await db.SaveChangesAsync();
+        }
+
+        public async Task<bool> IsNicknameExist(string nickname)
+        {
+            return await db.Users.AnyAsync(user => user.Nickname == nickname);
         }
     }
 }

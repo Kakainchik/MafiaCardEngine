@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlumniManager" xml:space="preserve">
+    <value>Вы собираете информацию от выбывших игроков в чате уволенных и передаёте наводки Аутсорсеру. Отправляйте письма потенциальным целям контракта, чтобы они вели себя активнее и провоцировали Синдикат на ночной удар.</value>
+  </data>
+  <data name="AnticrisisManager" xml:space="preserve">
+    <value>Запас служебных записок ограничен, поэтому не тратьте их вслепую в первую ночь. Используйте записку, когда у Корпорации есть точная проверка «опасен», а также в эндшпиле, чтобы перехватить инициативу. Обязательно аргументируйте свой выбор на совете: если в списке две фамилии, Директор должен знать, какая из них ваша.</value>
+  </data>
+  <data name="Auditor" xml:space="preserve">
+    <value>Ваш отчёт приходит с задержкой в целый ход. Проверяйте игроков, которые ведут себя осторожно и вряд ли будут уволены в ближайший день, чтобы не потратить проверку на уже выбывшего. Получив отчёт, обязательно сверяйте хронологию: за прошедший день Стажёра или Сисадмина могли завербовать.</value>
+  </data>
+  <data name="Clerk" xml:space="preserve">
+    <value>Отправляйте письма игрокам, чью честность сложно проверить напрямую, либо тем, кто громко заявляет, что ночью их «заблокировали» или «перенаправили». На совете сначала попросите цель назвать факт получения письма и его точную формулировку, и только потом вскрывайте свой ход. Учитывайте, что другие Клерки и Alumni-менеджер тоже умеют отправлять письма.</value>
+  </data>
+  <data name="Evangelist" xml:space="preserve">
+    <value>Поскольку Основатель Стартапа читает ваш чат без возможности ответить, формулируйте ночные заметки максимально чётко: указывайте имя кандидата, его предполагаемую роль. Днём не защищайте напарников слишком явно, чтобы не выдать связку при увольнении одного из вас.</value>
+  </data>
+  <data name="GeneralDirector" xml:space="preserve">
+    <value>Ваша роль открыта с начала партии, поэтому все фракции пытаются манипулировать вашим решением на совете. Не спешите подписывать приказ при единственном компромате в списке: заставьте автора компромата вскрыть источник, а подозреваемого — дать алиби. Берегите два заряда вето на критические раунды, когда в списке остался только подтверждённый проверяющий или нужно убрать очевидного лидера вражеской фракции в обход списка.</value>
+  </data>
+  <data name="Hacker" xml:space="preserve">
+    <value>Вы не можете блокировать одну и ту же цель две Ночи подряд. Выстраивайте ротацию: в одну ночь выключайте HR-менеджера (под удар Мастера Компромата), в следующую — Специалиста СБ или Аудитора, чтобы лишить Корпорацию информации. Всегда предупреждайте Мастера в чате, когда у вас вынужденная смена цели.</value>
+  </data>
+  <data name="HRManager" xml:space="preserve">
+    <value>Защищайте в первую очередь вскрывшихся Специалиста СБ, Аудитора или активного Антикризисного менеджера. Помните, что защита снимает ровно одну папку компромата: если две фракции (например, Синдикат и Рейдер) ударили по одной цели, она всё равно попадёт в список. Если в партии два HR-менеджера, координируйтесь намёками на совете, чтобы не ставить двойную защиту на одного человека.</value>
+  </data>
+  <data name="Intern" xml:space="preserve">
+    <value>Пока вы в Корпорации, ваша главная задача — быть живым щитом для ключевых ролей: не бойтесь вскрыться Стажёром, если нужно отвлечь компромат от Аудитора или СБ. Учитывайте, что вскрытие делает вас приоритетной целью для вербовки Теневым директором (после перехода вы станете Мастером Компромата). Если переход состоялся, сразу синхронизируйтесь с напарниками в чате Синдиката, чтобы не дублировать цели.</value>
+  </data>
+  <data name="LayoffCandidate" xml:space="preserve">
+    <value>Вы заинтересованы в том, чтобы попасть в ночной список на увольнение — тогда вы перейдёте в Аутсорс и снимитесь с утреннего списка. Днём провоцируйте Синдикат или Рейдера на ночную атаку, изображая опасного для них проверяющего, но не подставляйтесь под Дневной приказ Директора (Дневное увольнение выводит из игры без контракта).</value>
+  </data>
+  <data name="MasterOfCompromising" xml:space="preserve">
+    <value>Если в Синдикате несколько Мастеров, всегда договаривайтесь о единой цели в закрытом чате, иначе случайный выбор сломает координацию. Перед подачей компромата убедитесь, что Хакер заблокировал предполагаемого HR-менеджера, иначе ваш ход уйдёт впустую. Днём заранее готовьте логичное обоснование, почему человек из списка должен быть уволен.</value>
+  </data>
+  <data name="Outsourcer" xml:space="preserve">
+    <value>Контракт срабатывает только тогда, когда на выбранной вами цели Утром остаётся непогашенный компромат. Выбирайте игроков, на которых с высокой вероятностью пойдёт Синдикат или Рейдер. Если Аутсорсеров несколько, ставьте одну общую цель, чтобы не размывать шанс найма.</value>
+  </data>
+  <data name="PoliticalStrategist" xml:space="preserve">
+    <value>Выбирайте исполнителя по его реальной способности и отдельно проверяйте, кому полезен новый адресат. Выбор самого себя может помочь выжить. Перенаправление на противника может ослабить ведущую фракцию.</value>
+  </data>
+  <data name="Raider" xml:space="preserve">
+    <value>Выбирайте цели, которым критически невыгоден любой из двух исходов: вскрывшихся проверяющих (СБ, Аудитора) или ключевых защитников (HR). В эндшпиле победа Одиночек в паре «1 на 1» с любой другой фракцией делает вас смертельно опасным дуэлянтом.</value>
+  </data>
+  <data name="ScrumMaster" xml:space="preserve">
+    <value>Вы перенаправляете все входящие действия между двумя выбранными игроками. В ранней игре используйте обмен для защиты вскрывшихся проверяющих (меняя их местами с молчаливыми подозреваемыми), а в поздней — чтобы отразить компромат Синдиката в их же союзника. Всегда предупреждайте союзников Утром, если меняли кого-то из проверяемых, иначе СБ и Аудитор сделают ложные выводы.</value>
+  </data>
+  <data name="SecuritySpecialist" xml:space="preserve">
+    <value>Всегда озвучивайте точный системный вердикт «лоялен» или «опасен». Статус «опасен» — железный повод требовать увольнения или траты записки Антикризисного Менеджера.</value>
+  </data>
+  <data name="ShadowDirector" xml:space="preserve">
+    <value>Не тратьте вербовку вслепую: неудачная попытка отправляет цели уведомление, и утром все узнают, что в игре идёт вербовка Синдиката. Ждите наводку Шпиона на Стажёра или Системного Администратора. Пользуйтесь ночным иммунитетом к компромату и вербовке Стартапа, но днём держитесь в тени — от приказа Генерального директора иммунитет не спасает.</value>
+  </data>
+  <data name="Shareholder" xml:space="preserve">
+    <value>Ваше преимущество — закрытый чат с другими Акционерами, где можно безопасно сверять наблюдения и строить общую линию защиты. Не раскрывайте состав своего чата Днём: говорите, опираясь на логику обсуждений и противоречия в словах подозреваемых. Если одного из Акционеров завербуют, он потеряет доступ к вашему чату.</value>
+  </data>
+  <data name="Spy" xml:space="preserve">
+    <value>Ваша главная задача — искать Стажёра и Системного администратора для вербовки Теневым Директором, а также вычислять HR-менеджера для Хакера. Помните, что при проверке Основателя Стартапа вы увидите случайную должность Корпорации: если игрок ведёт себя как лидер третьей стороны, но отображается как некто иной, предупредите команду о возможном Основателе Стартапа.</value>
+  </data>
+  <data name="StartupFounder" xml:space="preserve">
+    <value>Вы молча читаете чат Евангелистов, но сами в нём не пишете, поэтому ваша личность остаётся тайной даже для вашей команды. Переманивайте в первую очередь активных проверяющих (Специалиста СБ, Аудитора) и игроков, которым уже доверяет Генеральный Директор.</value>
+  </data>
+  <data name="SystemAdministrator" xml:space="preserve">
+    <value>Блокируйте наиболее вероятного Мастера Компромата. Если вы заблокировали подозреваемого, но утром в публичных новостях всё равно появился компромат, значит, ваш подозреваемый не является единственным Мастером Компромата (или его подменил Scrum-мастер). Не спешите вскрываться рано: если Теневой Директор узнает, что вы Системный Администратор, он попытается завербовать вас в Хакера.</value>
+  </data>
+</root>

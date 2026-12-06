@@ -1,34 +1,30 @@
-﻿using GameLogic.Cycles;
+﻿using GameLogic.Interfaces;
 
 namespace GameLogic.ParanoiaCorp.Cycles
 {
-    public sealed class IntroductoryDayCycle : ICycle
+    public sealed class IntroductoryDayCycle : InitialCycle
     {
         private readonly ISet<Player> playerReadyStatus = new HashSet<Player>();
 
-        public GameEngine? Engine { get; set; }
-
-        public bool CanFinish()
+        public override bool CanFinish()
         {
             return playerReadyStatus.Count == Engine?.Players.Length;
         }
 
-        public ICycle NextCycle()
+        public override ICycle NextCycle()
         {
-            if(Engine != null)
-            {
-                EndGameRoundHistory roundHistory = new EndGameRoundHistory()
-                {
-                    Turn = 0,
-                };
-                Engine.History.Enqueue(roundHistory);
-
-                return new OvertimeCycle(Engine);
-            }
-            else
+            if(Engine == null)
             {
                 throw new InvalidOperationException("Engine is not set for the cycle.");
             }
+
+            EndGameRoundHistory roundHistory = new EndGameRoundHistory()
+            {
+                Turn = Engine.Day++,
+            };
+            Engine.History.Add(roundHistory);
+
+            return new OvertimeCycle(Engine);
         }
 
         public void SetPlayerReady(Player player)

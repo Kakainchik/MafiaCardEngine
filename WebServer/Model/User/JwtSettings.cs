@@ -1,6 +1,6 @@
 ﻿namespace WebServer.Model.User
 {
-    public record class JwtSettings
+    public class JwtSettings
     {
         public string Secret { get; set; } = null!;
         public string Audience { get; set; } = null!;

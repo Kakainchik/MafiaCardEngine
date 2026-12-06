@@ -1,0 +1,22 @@
+﻿using GameLogic.Attributes;
+using GameLogic.Interfaces;
+using GameLogic.ParanoiaCorp.Attributes;
+using GameLogic.ParanoiaCorp.Model.Abilities;
+
+namespace GameLogic.ParanoiaCorp.Roles
+{
+    /// <summary>
+    /// Role of a System Administrator. Belongs to <see cref="Team.CORPORATION">Corporation</see>.
+    /// Can block another person's actions every overtime.
+    /// Recruited as a <see cref="Hacker">Hacker</see>.
+    /// </summary>
+    [Executor(ExecutorType.TARGET)]
+    [Team(Team.CORPORATION)]
+    public class SystemAdministrator : Role, IExecutor
+    {
+        public IAbility GetAbility(int selectAbility, params ITarget[] targets)
+        {
+            return new BlockAbility(this, targets[0]);
+        }
+    }
+}

@@ -1,13 +1,19 @@
 ﻿using WebServer.Helpers;
 using WebServer.Model.User;
+using WebServer.Resources;
+using WebServer.Shared.Model;
 
 namespace WebServer.Services
 {
+    public interface ITokenService
+    {
+        Task<Result<JwtDTO>> Authenticate(string username, string password, bool isAdmin = false);
+        Task<Result<JwtDTO>> RefreshToken(string token);
+        Task<Result> RevokeToken(string token);
+    }
+
     public class TokenService : ITokenService
     {
-        private const string CREDENTIALS_ERROR = "Username or password is incorrect.";
-        private const string INVALID_TOKEN = "Invalid token.";
-
         private readonly IJwtService jwtService;
         private readonly IUserRepository userRepository;
         private readonly ITokenRepository tokenRepository;
@@ -19,42 +25,45 @@ namespace WebServer.Services
             this.tokenRepository = tokenRepository;
         }
 
-        public async Task<JwtDTO> Authenticate(AuthenticateUserDTO dto)
+        public async Task<Result<JwtDTO>> Authenticate(string username, string password, bool isAdmin = false)
         {
-            UserEntity? user = await userRepository.GetUser(dto.Username);
+            UserEntity? user = await userRepository.GetUser(username);
 
-            if(user == null || !PasswordHasher.ValidatePassword(dto.Password, user.Hash))
+            if(user is null || !PasswordHasher.ValidatePassword(password, user.Hash))
             {
-                throw new BadHttpRequestException(CREDENTIALS_ERROR, StatusCodes.Status400BadRequest);
+                return new Error(ErrorType.VALIDATION, ServerErrors.InvalidCredentials);
             }
 
             RefreshTokenDTO refreshToken = await jwtService.GenerateRefreshToken();
 
-            RefreshTokenEntity tokenEntity = new RefreshTokenEntity()
+            RefreshTokenEntity tokenEntity = new RefreshTokenEntity
             {
                 Token = refreshToken.RefreshToken,
                 Created = refreshToken.Created,
                 Experies = refreshToken.Experies
             };
-            await tokenRepository.AttachTokenToUser(user.Id, tokenEntity);
 
+            await tokenRepository.AttachTokenToUser(user.Id, tokenEntity);
             await tokenRepository.RemoveUserOldTokens(user.Id);
 
-            return new JwtDTO(user.Id,
-                user.Username,
-                jwtService.GenerateJwtToken(user.Id, user.Username),
-                tokenEntity.Token);
+            return new JwtDTO
+            {
+                Id = user.Id,
+                Username = user.Username,
+                JwtToken = jwtService.GenerateJwtToken(user.Id, isAdmin: isAdmin),
+                RefreshToken = tokenEntity.Token
+            };
         }
 
-        public async Task<JwtDTO> RefreshToken(string token)
+        public async Task<Result<JwtDTO>> RefreshToken(string token)
         {
             UserEntity? user = await userRepository.GetUserByRefreshToken(token);
             if(user is null)
             {
-                ThrowInvalidToken();
+                return Errors.InvalidRefreshToken();
             }
 
-            RefreshTokenEntity refreshToken = user!.RefreshTokens.Single(t => t.Token == token);
+            RefreshTokenEntity refreshToken = user.RefreshTokens.Single(t => t.Token == token);
 
             if(refreshToken.IsRevoked)
             {
@@ -66,54 +75,60 @@ namespace WebServer.Services
 
             if(refreshToken.IsExpired)
             {
-                ThrowInvalidToken();
+                return Errors.InvalidRefreshToken();
             }
 
-            //Replace old token with a new one
+            // Replace old token with a new one
             RefreshTokenEntity newRefreshToken = await RotateRefreshToken(refreshToken);
             user.RefreshTokens.Add(newRefreshToken);
 
             await userRepository.UpdateUser(user);
 
-            //Remove old refresh tokens
+            // Remove old refresh tokens
             await tokenRepository.RemoveUserOldTokens(user.Id);
 
-            return new JwtDTO(user.Id,
-                user.Username,
-                jwtService.GenerateJwtToken(user.Id, user.Username),
-                newRefreshToken.Token);
+            return new JwtDTO
+            {
+                Id = user.Id,
+                Username = user.Username,
+                JwtToken = jwtService.GenerateJwtToken(user.Id),
+                RefreshToken = newRefreshToken.Token
+            };
         }
 
-        public async Task RevokeToken(string token)
+        public async Task<Result> RevokeToken(string token)
         {
             UserEntity? user = await userRepository.GetUserByRefreshToken(token);
             if(user is null)
             {
-                ThrowInvalidToken();
+                return Errors.InvalidRefreshToken();
             }
 
-            RefreshTokenEntity refreshToken = user!.RefreshTokens.Single(x => x.Token == token);
+            RefreshTokenEntity refreshToken = user.RefreshTokens.Single(x => x.Token == token);
 
             if(!refreshToken.IsActive)
             {
-                ThrowInvalidToken();
+                return Errors.InvalidRefreshToken();
             }
 
-            //Revoke token and save
+            // Revoke token and save
             RevokeRefreshToken(refreshToken, "Revoked without replacement");
             
             await userRepository.UpdateUser(user);
+
+            return Result.Success();
         }
 
         private void RevokeDescendantRefreshTokens(RefreshTokenEntity refreshToken, UserEntity user, string reason)
         {
-            //Recursively traverse the refresh token chain and ensure all descendants are revoked
+            // Recursively traverse the refresh token chain and ensure all descendants are revoked
             if(!string.IsNullOrEmpty(refreshToken.ReplacedByToken))
             {
-                var childToken = user.RefreshTokens.SingleOrDefault(
+                RefreshTokenEntity? childToken = user.RefreshTokens.SingleOrDefault(
                     x => x.Token == refreshToken.ReplacedByToken);
 
-                if(childToken == null) return;
+                if(childToken is null)
+                        return;
 
                 if(childToken.IsActive)
                 {
@@ -150,7 +165,5 @@ namespace WebServer.Services
 
             return newRefreshToken;
         }
-
-        private void ThrowInvalidToken() => throw new BadHttpRequestException(INVALID_TOKEN, StatusCodes.Status400BadRequest);
     }
 }

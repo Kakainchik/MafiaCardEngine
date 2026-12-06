@@ -2,6 +2,6 @@
 {
     public interface IIdentifiable
     {
-        ulong Id { get; }
+        long Id { get; }
     }
 }

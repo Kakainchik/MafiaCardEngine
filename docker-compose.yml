@@ -1,0 +1,46 @@
+services:
+  paranoiacorp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: paranoiacorp-server
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Jwt__Issuer: ${JWT_ISSUER:-MafiaCardOS}
+      Jwt__Audience: ${JWT_AUDIENCE:-MafiaCardClient}
+      Jwt__RefreshTokenTTL: ${JWT_REFRESH_TOKEN_TTL:-7}
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env (openssl rand -base64 48)}
+      Admin__InviteCode: ${ADMIN_INVITE_CODE:?Set ADMIN_INVITE_CODE in .env}
+      Admin__Username: ${ADMIN_USERNAME:?Set ADMIN_USERNAME in .env}
+      Admin__Password: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      Storage__DatabaseType: ${DATABASE_TYPE:-SQLite}
+      Storage__AvatarDir: /app/data/avatars
+      ConnectionStrings__DefaultConnection: ${DATABASE_CONNECTION_STRING:-Data Source=/app/data/paranoiacorp.db}
+    volumes:
+      - paranoia_app_data:/app/data
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: paranoiacorp-caddy
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env to a DNS name pointing to this server}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - paranoiacorp-server
+
+volumes:
+  paranoia_app_data:
+  caddy_data:
+  caddy_config:

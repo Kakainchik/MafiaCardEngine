@@ -1,4 +1,4 @@
-﻿using GameLogic.Cycles;
+﻿using GameLogic.Interfaces;
 
 namespace GameLogic.ParanoiaCorp.Cycles
 {
@@ -10,15 +10,16 @@ namespace GameLogic.ParanoiaCorp.Cycles
 
         public bool VetoUsed { get; private set; }
         public IEnumerable<Player> CandidatesForFiring { get; }
-
         public bool CanSkipTurn => !CandidatesForFiring.Any() || VetoUsed;
 
         public DirectorBoardCycle(GameEngine engine)
         {
             this.engine = engine;
+            // Note: Player.IsAlive = false means the player is eliminated,
+            // while Role.IsAlive = false itself means the player is a candidate for firing
             CandidatesForFiring = engine.AlivePlayers.Where(player => !player.Role.IsAlive);
 
-            EndGameRoundHistory roundHistory = engine.History.Peek();
+            EndGameRoundHistory roundHistory = engine.History.Last();
             roundHistory.CandidatesForFiring = CandidatesForFiring.Select(p => p.Id).ToArray();
         }
 

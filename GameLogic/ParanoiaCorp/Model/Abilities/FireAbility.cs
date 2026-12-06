@@ -1,8 +1,6 @@
 ﻿using GameLogic.Attributes;
-using GameLogic.Cycles.Night.Abilities;
 using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp.Model.Visitors;
-using GameLogic.Roles;
 
 namespace GameLogic.ParanoiaCorp.Model.Abilities
 {
@@ -20,7 +18,7 @@ namespace GameLogic.ParanoiaCorp.Model.Abilities
 
         public void Condition(ref List<IAbility> order, IEnumerable<Role> aliveRoles)
         {
-            //No pre-condition
+            // No pre-condition
         }
 
         public void SendVisitor()

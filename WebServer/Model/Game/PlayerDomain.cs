@@ -1,22 +1,17 @@
 ﻿using GameLogic;
-using WebServer.Shared.GameObjects;
 
 namespace WebServer.Model.Game
 {
     public class PlayerDomain
     {
-        public string Nickname { get; }
+        public string Username { get; }
         public Player GameRepresentation { get; }
-        public RGB NColor { get; }
 
-        public bool StartedGame { get; set; }
+        public long Id => GameRepresentation.Id;
 
-        public ulong Id => GameRepresentation.Id;
-
-        public PlayerDomain(string nickname, RGB ncolor, Player representation)
+        public PlayerDomain(string username, Player representation)
         {
-            Nickname = nickname;
-            NColor = ncolor;
+            Username = username;
             GameRepresentation = representation;
         }
     }

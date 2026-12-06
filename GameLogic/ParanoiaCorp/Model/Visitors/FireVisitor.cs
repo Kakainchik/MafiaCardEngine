@@ -1,7 +1,4 @@
-﻿using GameLogic.Cycles.Night;
-using GameLogic.Cycles.Night.Visitors;
-using GameLogic.Interfaces;
-using GameLogic.Model;
+﻿using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp.Roles;
 
 namespace GameLogic.ParanoiaCorp.Model.Visitors
@@ -15,7 +12,7 @@ namespace GameLogic.ParanoiaCorp.Model.Visitors
 
         public override ActionLog VisitTarget(ITarget target)
         {
-            if(target is ShadowDirectorRole)
+            if(target is ShadowDirector)
             {
                 //Shadow Director cannot get killed at the night
                 Success = false;

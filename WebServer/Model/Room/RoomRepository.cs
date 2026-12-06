@@ -1,32 +1,63 @@
-﻿using System.Collections.Concurrent;
-using WebServer.Shared.GameObjects;
+using System.Collections.Concurrent;
 
 namespace WebServer.Model.Room
 {
-    public class RoomRepository : IWaitRoomRepository
+    public interface IRoomRepository
     {
-        //In-memory data
-        private readonly ConcurrentDictionary<int, WaitRoomDomain> rooms;
+        int ObtainNextFreeId();
+        IEnumerable<RoomDomain> GetRooms(Range range);
+        IEnumerable<RoomDomain> GetValidRooms(Range range);
+        RoomDomain? GetRoom(int roomId);
+        bool IsRoomExist(int roomId);
+        int? GetRoomIdByUser(long userId);
+        bool AddRoom(RoomDomain domain);
+        void RemoveRoom(int roomId);
+        bool IsUserPresent(long userId);
+        bool IsHostPresent(int roomId);
+        void AddUserToRoom(int roomId, UserRoomDomain user);
+        void RemoveUser(long userId);
+        UserRoomDomain? GetHost(int roomId);
+        UserRoomDomain? GetUser(long userId);
+        IEnumerable<UserRoomDomain> GetUsers(int roomId);
+        bool UpdateUser(int roomId, UserRoomDomain user);
+        void SetMaxSeats(int roomId, int max);
+    }
+
+    public class RoomRepository : IRoomRepository
+    {
+        private int sharedRoomId = 0;
+
+        // In-memory data
+        private readonly ConcurrentDictionary<int, RoomDomain> rooms;
+        private readonly ConcurrentDictionary<long, int> playerRoomIndex;
 
         public RoomRepository()
         {
-            rooms = new ConcurrentDictionary<int, WaitRoomDomain>();
+            rooms = new ConcurrentDictionary<int, RoomDomain>();
+            playerRoomIndex = new ConcurrentDictionary<long, int>();
         }
 
-        public IEnumerable<WaitRoomDomain> GetRooms(Range range)
+        public int ObtainNextFreeId()
         {
-            return rooms.Values.Take(range);
+            return Interlocked.Increment(ref sharedRoomId);
         }
 
-        public IEnumerable<WaitRoomDomain> GetValidRooms(Range range)
+        public IEnumerable<RoomDomain> GetRooms(Range range)
         {
-            return rooms.Values.Where(l => l.IsValid).Take(range);
+            return rooms.Take(range).Select(kvp => kvp.Value);
         }
 
-        public WaitRoomDomain? GetRoom(int id)
+        public IEnumerable<RoomDomain> GetValidRooms(Range range)
         {
-            WaitRoomDomain? domain;
-            rooms.TryGetValue(id, out domain);
+            return rooms.Where(l => l.Value.IsValid)
+                .Take(range)
+                .Select(kvp => kvp.Value);
+        }
+
+        public RoomDomain? GetRoom(int roomId)
+        {
+            RoomDomain? domain;
+            rooms.TryGetValue(roomId, out domain);
             return domain;
         }
 
@@ -35,155 +66,132 @@ namespace WebServer.Model.Room
             return rooms.ContainsKey(roomId);
         }
 
-        public int? GetRoomIdByPlayer(ulong userId)
+        public int? GetRoomIdByUser(long userId)
         {
-            return rooms.Values.SingleOrDefault(l => l.Players.Keys.Any(u => u == userId))?.Id;
+            if(!playerRoomIndex.TryGetValue(userId, out int roomId))
+                return null;
+
+            return roomId;
         }
 
-        public bool AddRoom(WaitRoomDomain domain)
+        public bool AddRoom(RoomDomain domain)
         {
-            if(!ValidateNewLobby(domain))
+            if(!domain.IsValid)
+                return false;
+
+            if(!rooms.TryAdd(domain.Id, domain))
             {
+                playerRoomIndex.TryRemove(domain.Host.Id, out _);
                 return false;
             }
-
-            rooms[domain.Id] = domain;
 
             return true;
         }
 
-        public bool IsPlayerExist(ulong userId)
+        public bool IsUserPresent(long userId)
         {
-            return rooms.Any(l => l.Value.Players.Keys.Any(u => u == userId));
-        }
-
-        public bool IsPlayerExist(int roomId, ulong userId)
-        {
-            WaitRoomDomain? domain;
-            if(rooms.TryGetValue(roomId, out domain))
-            {
-                return domain.Players.Keys.Any(u => u == userId);
-            }
-            return false;
+            return playerRoomIndex.ContainsKey(userId);
         }
 
         public bool IsHostPresent(int roomId)
         {
-            WaitRoomDomain? domain;
-            if(rooms.TryGetValue(roomId, out domain))
+            RoomDomain? domain;
+            if(!rooms.TryGetValue(roomId, out domain))
+                return false;
+
+            return playerRoomIndex.ContainsKey(domain.Host.Id);
+        }
+
+        public void AddUserToRoom(int roomId, UserRoomDomain user)
+        {
+            RoomDomain? domain = GetRoom(roomId);
+            if(domain is null)
+                return;
+
+            if(!playerRoomIndex.TryAdd(user.Id, roomId))
+                return;
+
+            if(!domain.Players.TryAdd(user.Id, user))
             {
-                return domain.IsHostJoined;
+                playerRoomIndex.TryRemove(user.Id, out _);
             }
+        }
+
+        public void RemoveUser(long userId)
+        {
+            if(!playerRoomIndex.TryRemove(userId, out int roomId))
+                return;
+
+            if(!rooms.TryGetValue(roomId, out var domain))
+                return;
+
+            domain.Players.TryRemove(userId, out _);
+        }
+
+        public UserRoomDomain? GetHost(int roomId)
+        {
+            RoomDomain? room;
+            rooms.TryGetValue(roomId, out room);
+
+            return room?.Host;
+        }
+
+        public UserRoomDomain? GetUser(long userId)
+        {
+            if(!playerRoomIndex.TryGetValue(userId, out int roomId))
+                return null;
+
+            if(!rooms.TryGetValue(roomId, out var room))
+                return null;
+
+            UserRoomDomain? user;
+            room.Players.TryGetValue(userId, out user);
+
+            return user;
+        }
+
+        public IEnumerable<UserRoomDomain> GetUsers(int roomId)
+        {
+            if(!rooms.TryGetValue(roomId, out var room))
+                throw new KeyNotFoundException($"Room [{roomId}] doesn't exist.");
+
+            return room.Players.Values;
+        }
+
+        public bool UpdateUser(int roomId, UserRoomDomain updatedUser)
+        {
+            if(!rooms.TryGetValue(roomId, out var room))
+                return false;
+
+            if(!room.Players.TryGetValue(updatedUser.Id, out var currentUser))
+                return false;
+
+            if(room.Players.TryUpdate(updatedUser.Id, updatedUser, currentUser))
+                return true;
+
             return false;
-        }
-
-        public void AddPlayerToRoom(int roomId, UserRoomDomain player)
-        {
-            WaitRoomDomain? domain = GetRoom(roomId);
-            if(domain is null || IsPlayerExist(player.Id))
-            {
-                throw new InvalidOperationException("User dublication error.");
-            }
-
-            domain.Players.Add(player, player);
-        }
-
-        public void KickPlayerFromRoom(int roomId, ulong userId)
-        {
-            WaitRoomDomain? domain;
-            if(rooms.TryGetValue(roomId, out domain))
-            {
-                UserRoomDomain? user;
-                if(domain.Players.TryGetValue(userId, out user))
-                {
-                    domain.Players.Remove(user);
-                }
-            }
-        }
-
-        private bool ValidateNewLobby(WaitRoomDomain domain)
-        {
-            if(!domain.IsValid)
-            {
-                return false;
-            }
-
-            //A predicate that checks if host from new lobby is present elsewhere
-            Func<WaitRoomDomain, bool> hostPresentPredicate = delegate (WaitRoomDomain existingLobby)
-            {
-                if(existingLobby.Host.Equals(domain.Host))
-                {
-                    //A lobby with such a host already exists
-                    return true;
-                }
-
-                if(existingLobby.Players.ContainsKey(domain.Host))
-                {
-                    //Such a host already present in another lobby
-                    return true;
-                }
-
-                return false;
-            };
-
-            IEnumerable<WaitRoomDomain> validLobbies = rooms.Values.Where(l => l.IsValid);
-
-            if(validLobbies.Any(hostPresentPredicate))
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-        public UserRoomDomain GetHost(int roomId)
-        {
-            return rooms[roomId].Host;
-        }
-
-        public IEnumerable<UserRoomDomain> GetPlayers(int roomId)
-        {
-            return rooms[roomId].Players.Values;
-        }
-
-        public void SetReadiness(int roomId, ulong playerId, bool value)
-        {
-            rooms[roomId].Players[playerId].IsReady = value;
-        }
-
-        public IReadOnlyDictionary<RoleSignature, int> GetRoles(int roomId)
-        {
-            return rooms[roomId].Roles.AsReadOnly();
-        }
-
-        public void SetRole(int roomId, RoleSignature role, int amount)
-        {
-            if(amount < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(amount), "The amount of role cannot be less than zero.");
-            }
-
-            if(amount == 0)
-            {
-                rooms[roomId].Roles.Remove(role);
-            }
-            else
-            {
-                rooms[roomId].Roles[role] = amount;
-            }
         }
 
         public void SetMaxSeats(int roomId, int max)
         {
-            if(max >= rooms[roomId].Players.Count)
+            if(!rooms.TryGetValue(roomId, out var room))
+                return;
+
+            if(max >= room.Players.Count)
             {
-                rooms[roomId].MaxSeats = max;
+                room.MaxSeats = max;
             }
         }
 
-        public void DeleteRoom(int roomId)
+        public void RemoveRoom(int roomId)
         {
-            rooms.Remove(roomId, out _);
+            if(!rooms.TryRemove(roomId, out RoomDomain? room))
+                return;
+
+            foreach(long userId in room.Players.Keys)
+            {
+                playerRoomIndex.TryRemove(userId, out _);
+            }
         }
     }
 }

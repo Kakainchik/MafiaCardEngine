@@ -1,9 +1,7 @@
 ﻿using GameLogic.Attributes;
-using GameLogic.Cycles.Night.Abilities;
 using GameLogic.Extensions;
 using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp.Model.Visitors;
-using GameLogic.Roles;
 
 namespace GameLogic.ParanoiaCorp.Model.Abilities
 {
@@ -21,7 +19,7 @@ namespace GameLogic.ParanoiaCorp.Model.Abilities
 
         public void Condition(ref List<IAbility> order, IEnumerable<Role> aliveRoles)
         {
-            //Only one ressurect per night
+            // Only one ressurect per night
             IEnumerable<ResurrectAbility> resurrectAbilities = order.OfType<ResurrectAbility>();
 
             int r = Random.Shared.Next(resurrectAbilities.Count());

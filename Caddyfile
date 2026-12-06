@@ -1,0 +1,3 @@
+{$DOMAIN} {
+    reverse_proxy paranoiacorp-server:8080
+}

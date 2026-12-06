@@ -1,0 +1,1 @@
+export const authView = templates => templates.clone('tpl-auth-view');

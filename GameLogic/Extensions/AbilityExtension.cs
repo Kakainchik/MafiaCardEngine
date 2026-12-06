@@ -1,5 +1,5 @@
 ﻿using GameLogic.Attributes;
-using GameLogic.Cycles.Night.Abilities;
+using GameLogic.Interfaces;
 
 namespace GameLogic.Extensions
 {

@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AlumniManager" xml:space="preserve">
+    <value>During Overtime, communicate with dismissed players and the Outsource chat. You may send one memo to a specific employee. The recipient will receive it after the night phase. A memo does not alter the employee's in-game status. The startup founder cannot poach you.</value>
+  </data>
+  <data name="AnticrisisManager" xml:space="preserve">
+    <value>Select a target and spend an executive memo to add them to the dismissal list. Your supply per game is strictly limited.</value>
+  </data>
+  <data name="Auditor" xml:space="preserve">
+    <value>Select a target during Overtime to reveal their exact role. The report arrives at the start of the following Morning phase. Investigating the Shadow Director or the Startup Founder returns a random Corporation position.</value>
+  </data>
+  <data name="Clerk" xml:space="preserve">
+    <value>During Overtime, you may send one memo to a specific employee. The recipient will receive it after the night phase. A memo does not alter the employee's in-game status.</value>
+  </data>
+  <data name="Evangelist" xml:space="preserve">
+    <value>During Overtime, communicate with other Evangelists in your private chat. The Startup Founder reads the chat without replying, and their identity remains hidden from you.</value>
+  </data>
+  <data name="GeneralDirector" xml:space="preserve">
+    <value>During the Board Meeting, choose one employee from the dismissal list. If the list is empty, you may dismiss anyone or skip your turn. Twice per game, your veto grants the same free choice. You cannot be targeted by abilities.</value>
+  </data>
+  <data name="Hacker" xml:space="preserve">
+    <value>Block one employee during Overtime. After a successful block, you must switch to a different target or skip your action on the following shift. You have access to the Syndicate chat.</value>
+  </data>
+  <data name="HRManager" xml:space="preserve">
+    <value>During Overtime, protect another employee. One successful attempt to add them to the dismissal list is canceled. Two or more attempts break through the protection, even if multiple HR Managers protect the same target.</value>
+  </data>
+  <data name="Intern" xml:space="preserve">
+    <value>You have no action during Overtime. If the Shadow Director successfully recruits you, switch sides and take the Master of Compromising role.</value>
+  </data>
+  <data name="LayoffCandidate" xml:space="preserve">
+    <value>You are passive during Overtime. If at least one compromising file remains on you, you become an Outsourcer. Your new role removes you from the dismissal list even if multiple attempts targeted you.</value>
+  </data>
+  <data name="MasterOfCompromising" xml:space="preserve">
+    <value>During Overtime, propose a target in the Syndicate chat and submit your action. If multiple  Masters of Compromising submit targets, one is chosen at random to take effect.</value>
+  </data>
+  <data name="Outsourcer" xml:space="preserve">
+    <value>During Overtime, pre-select an active employee outside Outsource. If at least one compromising file remains on them they become an Outsourcer. If multiple Outsourcers submit contracts, one is chosen at random to trigger.</value>
+  </data>
+  <data name="PoliticalStrategist" xml:space="preserve">
+    <value>Select an actor who has an authority, then select their recipient. The actor executes their ability even if they chose to skip their turn. You or the actor themselves may be chosen as the recipient. Controlling a role without an active single-target skill has no effect.</value>
+  </data>
+  <data name="Raider" xml:space="preserve">
+    <value>Select one employee during Overtime. With equal probability, they are either blocked or hit with an attempt to add them to the dismissal list. You choose only the target.</value>
+  </data>
+  <data name="ScrumMaster" xml:space="preserve">
+    <value>During Overtime, select two other employees. Actions targeting the first are redirected to the second, and vice versa. The swap also affects protection and investigations.</value>
+  </data>
+  <data name="SecuritySpecialist" xml:space="preserve">
+    <value>During Overtime, select an employee. In the Morning, you receive the verdict "loyal" or "dangerous." The Shadow Director and the Startup Founder both register as "loyal."</value>
+  </data>
+  <data name="ShadowDirector" xml:space="preserve">
+    <value>Recruit one target during Overtime. An Intern becomes a Master of Compromising, and a System Administrator becomes a Hacker. All other targets receive a notification of the failed recruitment attempt. You are immune overnight and you cannot be recruited.</value>
+  </data>
+  <data name="Shareholder" xml:space="preserve">
+    <value>During Overtime, communicate with other Shareholders in your private chat.</value>
+  </data>
+  <data name="Spy" xml:space="preserve">
+    <value>Select an employee during Overtime to learn their exact position by Morning. Investigating the Shadow Director or the Startup Founder returns a random Corporation position. You have access to the Syndicate chat.</value>
+  </data>
+  <data name="StartupFounder" xml:space="preserve">
+    <value>During Overtime, recruit another employee into an Evangelist. The Shadow Director, Alumni Manager, and existing Startup members cannot be recruited.</value>
+  </data>
+  <data name="SystemAdministrator" xml:space="preserve">
+    <value>During Overtime, block one employee's action. If recruited by the Shadow Director, you become a Syndicate Hacker.</value>
+  </data>
+</root>

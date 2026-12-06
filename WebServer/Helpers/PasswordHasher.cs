@@ -77,7 +77,7 @@ namespace WebServer.Helpers
 
             //Slow generation a character
             for(int i = 0; i < length; i++)
-                password[i] = ran.Next(1) != 0 ? (char)ran.Next(48, 57) : (char)ran.Next(65, 90);
+                password[i] = ran.Next(1) != 0 ?(char)ran.Next(48, 57) :(char)ran.Next(65, 90);
 
             return new string(password);
         }
@@ -92,9 +92,9 @@ namespace WebServer.Helpers
         /// <returns><c>True</c> if both byte arrays are equal. <c>False</c> otherwise.</returns>
         private static bool SlowEquals(byte[] a, byte[] b)
         {
-            uint diff = (uint)a.Length ^ (uint)b.Length;
+            uint diff =(uint)a.Length ^(uint)b.Length;
             for(int i = 0; i < a.Length && i < b.Length; i++)
-                diff |= (uint)(a[i] ^ b[i]);
+                diff |=(uint)(a[i] ^ b[i]);
             return diff == 0;
         }
 
