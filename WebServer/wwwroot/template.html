@@ -92,6 +92,7 @@
                 </div>
             </div>
             <div class="room-grid" data-bind="rooms"></div>
+            <p data-bind="notice" class="room-notice hidden" role="status"></p>
             <p data-bind="rooms-empty" data-i18n="noRoomsFound"></p>
             <p data-bind="error" class="error" role="alert"></p>
         </section>
@@ -125,6 +126,7 @@
                 </label>
                 <button data-action="dictionary" data-i18n="browseRoles"></button>
                 <button data-action="leave" data-i18n="leaveRoom"></button>
+                <button class="danger" data-action="close-room" data-i18n="closeRoom"></button>
             </div>
         </header>
         <section class="panel">
@@ -214,6 +216,7 @@
                 </label>
                 <button data-action="dictionary" data-i18n="browseRoles"></button>
                 <button data-action="leave" data-i18n="leaveRoom"></button>
+                <button class="danger" data-action="close-room" data-i18n="closeRoom"></button>
             </div>
         </header>
         <section class="game-layout">

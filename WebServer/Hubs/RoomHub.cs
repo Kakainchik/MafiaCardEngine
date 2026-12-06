@@ -34,10 +34,18 @@ namespace WebServer.Hubs
 
             if(userPresent)
             {
-                // Player likely was not kicked
-                roomService.KickPlayer(userId);
-                string groupName = HubHelper.MapGroupName(roomId);
-                await Clients.Group(groupName).SendAsync("RoomPlayerDisconnected", userId);
+                Result<long> hostIdResult = roomService.GetHostId(roomId);
+                if(hostIdResult.IsSuccess && hostIdResult.Value == userId)
+                {
+                    await roomService.CloseRoomAsync(roomId);
+                }
+                else
+                {
+                    // Player likely was not kicked
+                    roomService.KickPlayer(userId);
+                    string groupName = HubHelper.MapGroupName(roomId);
+                    await Clients.Group(groupName).SendAsync("RoomPlayerDisconnected", userId);
+                }
             }
 
             await base.OnDisconnectedAsync(exception);

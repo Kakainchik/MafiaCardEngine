@@ -87,6 +87,9 @@ export class AppPresenter {
     }
 
     #hall(view) {
+        const notice = this.#bind('notice');
+        notice.textContent = view.notice ? this.locale.t(view.notice) : '';
+        notice.classList.toggle('hidden', !view.notice);
         const profile = view.profile;
         const avatar = this.#bind('profile-avatar');
         this.#bind('profile-name').textContent = profile?.nickname || profile?.username || '';
@@ -203,6 +206,13 @@ export class AppPresenter {
         start.classList.toggle('hidden', !view.isHost);
         start.addEventListener('click', () => this.#run(() => this.client.startGame()));
         this.viewRoot.querySelector('[data-action="leave"]').addEventListener('click', () => this.#run(() => this.client.exitToHall()));
+        const closeRoom = this.viewRoot.querySelector('[data-action="close-room"]');
+        closeRoom.classList.toggle('hidden', !view.isHost);
+        closeRoom.addEventListener('click', () => {
+            if (window.confirm(`${this.locale.t('confirmCloseRoomTitle')}\n\n${this.locale.t('confirmCloseRoomPrompt')}`)) {
+                this.#run(() => this.client.closeRoom());
+            }
+        });
         this.viewRoot.querySelector('[data-action="dictionary"]').addEventListener('click', () => this.#dictionary('session'));
     }
 
@@ -362,6 +372,13 @@ export class AppPresenter {
             }));
         }
         this.viewRoot.querySelector('[data-action="leave"]').addEventListener('click', () => this.#run(() => this.client.exitToHall()));
+        const closeRoom = this.viewRoot.querySelector('[data-action="close-room"]');
+        closeRoom.classList.toggle('hidden', !view.isHost);
+        closeRoom.addEventListener('click', () => {
+            if (window.confirm(`${this.locale.t('confirmCloseRoomTitle')}\n\n${this.locale.t('confirmCloseRoomPrompt')}`)) {
+                this.#run(() => this.client.closeRoom());
+            }
+        });
         this.viewRoot.querySelector('[data-action="dictionary"]').addEventListener('click', () => this.#dictionary('session'));
     }
 

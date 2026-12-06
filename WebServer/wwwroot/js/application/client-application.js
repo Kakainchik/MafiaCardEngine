@@ -28,6 +28,7 @@ export class ClientApplication {
     #storage;
     #roomHub = null;
     #paranoiaHub = null;
+    #closingRoom = false;
     #room = null;
     #users = [];
     #avatarCache = new Map();
@@ -135,7 +136,7 @@ export class ClientApplication {
         this.#navigate('auth', {});
     }
 
-    async refreshHall(page = this.#hallPage) {
+    async refreshHall(page = this.#hallPage, notice = null) {
         this.#hallPage = Math.max(0, Number(page) || 0);
         const [rooms, profileResult] = await Promise.all([this.#hall.discover(this.#hallPage), this.#profile.inspect().catch(() => null)]);
         const profileId = profileResult?.id ?? this.#identity()?.id;
@@ -147,7 +148,8 @@ export class ClientApplication {
         this.#navigate('hall', {
             rooms: (rooms || []).map(projectHallRoom).filter(room => room.game === gameSignature),
             profile,
-            page: this.#hallPage
+            page: this.#hallPage,
+            notice
         });
     }
 
@@ -183,9 +185,9 @@ export class ClientApplication {
         this.#patch({ profile: { ...profile, avatarUrl } });
     }
 
-    async #openHall() {
+    async #openHall(roomClosed = false) {
         await this.#closeSession();
-        await this.refreshHall();
+        await this.refreshHall(this.#hallPage, roomClosed ? 'roomClosedByHost' : null);
     }
 
     #navigate(view, viewState) { this.#store.navigate(view, viewState); }
@@ -200,7 +202,7 @@ export class ClientApplication {
                 else { this.#users = this.#users.filter(user => Number(user.id) !== Number(id)); this.#publishLobby(); }
             },
             readyUpdated: (id, isReady) => { this.#users = this.#users.map(user => Number(user.id) === Number(id) ? { ...user, isReady } : user); this.#publishLobby(); },
-            closed: () => this.#openHall()
+            closed: () => { if (!this.#closingRoom) this.#openHall(true); }
         };
     }
 
@@ -371,6 +373,16 @@ export class ClientApplication {
         await this.#roomHub.invoke('KickPlayer', this.#room.id, Number(playerId));
     }
 
+    async closeRoom() {
+        this.#closingRoom = true;
+        try {
+            await this.#roomHub.invoke('CloseRoom', this.#room.id);
+        } finally {
+            this.#closingRoom = false;
+        }
+        await this.#openHall(true);
+    }
+
     #roleSections() {
         const teams = new Map();
         for (const role of this.#metadata.roles()) {
@@ -440,6 +452,7 @@ export class ClientApplication {
         this.#navigate('game', {
             room: this.#room,
             game: this.#game,
+            isHost: Number(this.#room.host?.id) === Number(this.#identity()?.id),
             stageName,
             stageLabelKey,
             stageNames,

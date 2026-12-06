@@ -185,7 +185,13 @@ namespace WebServer.Model.Room
 
         public void RemoveRoom(int roomId)
         {
-            rooms.TryRemove(roomId, out _);
+            if(!rooms.TryRemove(roomId, out RoomDomain? room))
+                return;
+
+            foreach(long userId in room.Players.Keys)
+            {
+                playerRoomIndex.TryRemove(userId, out _);
+            }
         }
     }
 }
