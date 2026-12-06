@@ -35,7 +35,7 @@ namespace GameLogic.ParanoiaCorp.Model.Abilities
                     else
                     {
                         //No ability found in order, create new one
-                        int selectAbility = Random.Shared.Next(1, executor.GetNumberAbilities());
+                        int selectAbility = Random.Shared.Next(0, executor.GetNumberAbilities());
                         exAbility = executor.GetAbility(selectAbility, Targets[1]);
                         APriority exPriority = exAbility.GetAbilityPriority();
 

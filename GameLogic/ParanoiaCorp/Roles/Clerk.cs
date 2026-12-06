@@ -10,7 +10,7 @@ namespace GameLogic.ParanoiaCorp.Roles
     /// Role of a clerk. Belongs to <see cref="Team.CORPORATION">Corporation</see>.
     /// No overtime authority.
     /// </summary>
-    [Executor(ExecutorType.TARGET)]
+    [Executor(ExecutorType.TARGET, NumberAbilities = 4)]
     [Team(Team.CORPORATION)]
     public class Clerk : Role, IExecutor
     {

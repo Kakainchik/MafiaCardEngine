@@ -12,7 +12,7 @@ namespace GameLogic.ParanoiaCorp.Roles
     /// Is Unique.
     /// </summary>
     [Unique]
-    [Executor(ExecutorType.TARGET)]
+    [Executor(ExecutorType.TARGET, NumberAbilities = 4)]
     [ChatScope(ChatScope.OUTSOURCE, CanWrite = true)]
     [ChatScope(ChatScope.FIRED, CanWrite = true)]
     [Team(Team.OUTSOURCE)]
