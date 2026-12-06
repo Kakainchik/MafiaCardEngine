@@ -224,6 +224,9 @@ namespace WebServer.Shared.ParanoiaCorp.Model
             {
                 if(action.Success && action.Parameter is not null)
                 {
+                    Memo executorPing = new Memo(action.Executor.Owner!.Id, InfoType.EXECUTOR_PING_SENT);
+                    privateMemos.Add(executorPing);
+
                     PingType ping = (PingType)action.Parameter;
                     InfoType info = ping switch
                     {
