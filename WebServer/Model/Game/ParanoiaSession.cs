@@ -36,6 +36,7 @@ namespace WebServer.Model.ParanoiaCorp
             IHubContext<ParanoiaHub> hubContext)
         {
             SessionId = sessionId;
+            HostId = hostId;
             PlayerDomains = players;
             this.hubContext = hubContext;
 
