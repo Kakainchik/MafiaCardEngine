@@ -228,6 +228,8 @@ namespace WebServer.Services.ParanoiaCorp
             string groupName = HubHelper.MapGroupName(sessionId);
             await hubContext.Clients.Group(groupName).SendAsync("ParanoiaGameStarted", dto);
 
+            roomService.ForbidJoining(sessionId);
+
             return new AggregateValidationDTO
             {
                 IsValid = true,

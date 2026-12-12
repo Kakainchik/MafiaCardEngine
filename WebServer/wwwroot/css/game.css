@@ -169,6 +169,15 @@ body {
     padding: 1.15rem;
 }
 
+.terminal-stage.stage-transition {
+    animation: terminal-slide-in 1.42s cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes terminal-slide-in {
+    from { opacity: 0; transform: translateX(2.5rem); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
 .terminal-heading {
     display: flex;
     align-items: flex-start;
@@ -584,6 +593,10 @@ button:disabled, input:disabled, select:disabled {
     .chat-feed {
         height: 300px;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .terminal-stage.stage-transition { animation: none; }
 }
 
 @media (max-width: 720px) {

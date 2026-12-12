@@ -7,14 +7,14 @@ namespace WebServer.Model.Room
     public class RoomDomain
     {
         public int Id { get; }
+        public bool AllowJoin { get; set; }
         public UserRoomDomain Host { get; }
         public GameSignature Game { get; }
         public string Title { get; }
+        public string? Description { get; set; }
         public DateTime Created { get; }
         public DateTime Expires { get; }
         public ConcurrentDictionary<long, UserRoomDomain> Players { get; }
-
-        public string? Description { get; set; }
 
         [Range(2, 50)]
         public int MaxSeats { get; set; }
@@ -32,6 +32,7 @@ namespace WebServer.Model.Room
             int maxSeats)
         {
             Id = id;
+            AllowJoin = true;
             Host = host;
             Game = game;
             Title = title;

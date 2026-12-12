@@ -16,6 +16,7 @@ export class AppPresenter {
         this.unsubscribe = null;
         this.roleFilter = 'session';
         this.hallFilters = { fullness: 'all', title: '', host: '' };
+        this.lastGameStageKey = null;
     }
 
     start() {
@@ -26,6 +27,7 @@ export class AppPresenter {
     stop() { this.unsubscribe?.(); }
 
     render(state) {
+        if (state.view !== 'game') this.lastGameStageKey = null;
         const factory = { auth: authView, hall: hallView, lobby: lobbyView, game: gameView }[state.view];
         if (!factory) return;
         const fragment = factory(this.templates);
@@ -226,7 +228,11 @@ export class AppPresenter {
         const readiness = view.readiness;
         this.#set(this.viewRoot, 'readiness', readiness ? this.locale.t('readinessCount').replace('{ready}', String(readiness.playersReady)).replace('{total}', String(readiness.totalPlayers)) : '');
         const stage = Number(game.stage);
+        const stageKey = `${stage}:${game.fiscalDay}`;
+        const stageChanged = this.lastGameStageKey !== null && this.lastGameStageKey !== stageKey;
+        this.lastGameStageKey = stageKey;
         const terminal = this.templates.node('tpl-game-terminal-stage');
+        terminal.classList.toggle('stage-transition', stageChanged);
         this.#set(terminal, 'stage-kicker', this.locale.t('terminalKicker'));
         this.#set(terminal, 'stage-title', this.locale.t(view.stageLabelKey));
         this.#set(terminal, 'round', `${this.locale.t('round')} ${game.fiscalDay}`);
@@ -243,6 +249,11 @@ export class AppPresenter {
             button.addEventListener('click', () => this.#run(action));
             cycleActions.append(button);
             return button;
+        };
+        const closeRoomAction = async () => {
+            if (window.confirm(`${this.locale.t('confirmCloseRoomTitle')}\n\n${this.locale.t('confirmCloseRoomPrompt')}`)) {
+                await this.client.closeRoom();
+            }
         };
         const appendRoleCard = () => {
             if (!view.selfRole) return;
@@ -361,7 +372,7 @@ export class AppPresenter {
             const content = renderGameHistory(this.templates, view.endGameHistory, participants, this.client);
             contentSlot.append(content);
             this.locale.apply(content);
-            actionButton('playAgain', () => this.client.returnToLobby(), false, 'primary');
+            actionButton(view.isHost ? 'closeRoom' : 'playAgain', view.isHost ? closeRoomAction : () => this.client.exitToHall(), false, view.isHost ? 'danger' : 'primary');
         }
 
         this.viewRoot.querySelector('[data-slot="terminal"]').append(terminal);
@@ -373,12 +384,8 @@ export class AppPresenter {
         }
         this.viewRoot.querySelector('[data-action="leave"]').addEventListener('click', () => this.#run(() => this.client.exitToHall()));
         const closeRoom = this.viewRoot.querySelector('[data-action="close-room"]');
-        closeRoom.classList.toggle('hidden', !view.isHost);
-        closeRoom.addEventListener('click', () => {
-            if (window.confirm(`${this.locale.t('confirmCloseRoomTitle')}\n\n${this.locale.t('confirmCloseRoomPrompt')}`)) {
-                this.#run(() => this.client.closeRoom());
-            }
-        });
+        closeRoom.classList.toggle('hidden', !view.isHost || stage === stageNames.endgame);
+        closeRoom.addEventListener('click', () => this.#run(closeRoomAction));
         this.viewRoot.querySelector('[data-action="dictionary"]').addEventListener('click', () => this.#dictionary('session'));
     }
 

@@ -74,18 +74,7 @@ namespace WebServer.Model.Game
 
             lobby.Status = GameStatus.IN_PROGRESS;
 
-            session.GameEnded += Session_GameEnded;
             return true;
-        }
-
-        private void Session_GameEnded(object? sender, EventArgs e)
-        {
-            ParanoiaSession? session = sender as ParanoiaSession;
-            if(session is null)
-                return;
-
-            session.GameEnded -= Session_GameEnded;
-            RemoveLobby(session.SessionId);
         }
     }
 }

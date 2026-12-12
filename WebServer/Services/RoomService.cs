@@ -16,6 +16,7 @@ namespace WebServer.Services
         bool TryGetRoomIdByPlayer(long userId, out int roomId);
         Result<bool> ToggleReady(long userId);
         Task<Result> CloseRoomAsync(int roomId);
+        void ForbidJoining(int roomId);
     }
 
     public class RoomService : IRoomService
@@ -146,6 +147,17 @@ namespace WebServer.Services
             await hubContext.Clients.Group(groupName).SendAsync("RoomClosed", roomId);
 
             return Result.Success();
+        }
+
+        public void ForbidJoining(int roomId)
+        {
+            RoomDomain? room = roomRepository.GetRoom(roomId);
+            if(room is null)
+                return;
+
+            room.AllowJoin = false;
+
+            roomRepository.UpdateRoom(roomId, room);
         }
     }
 }

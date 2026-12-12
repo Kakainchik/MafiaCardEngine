@@ -11,6 +11,7 @@ namespace WebServer.Model.Room
         bool IsRoomExist(int roomId);
         int? GetRoomIdByUser(long userId);
         bool AddRoom(RoomDomain domain);
+        bool UpdateRoom(int roomId, RoomDomain updatedRoom);
         void RemoveRoom(int roomId);
         bool IsUserPresent(long userId);
         bool IsHostPresent(int roomId);
@@ -86,6 +87,25 @@ namespace WebServer.Model.Room
             }
 
             return true;
+        }
+
+        public bool UpdateRoom(int roomId, RoomDomain updatedRoom)
+        {
+            if(!rooms.TryGetValue(roomId, out RoomDomain? existedRoom))
+                return false;
+
+            return rooms.TryUpdate(roomId, updatedRoom, existedRoom);
+        }
+
+        public void RemoveRoom(int roomId)
+        {
+            if(!rooms.TryRemove(roomId, out RoomDomain? room))
+                return;
+
+            foreach(long userId in room.Players.Keys)
+            {
+                playerRoomIndex.TryRemove(userId, out _);
+            }
         }
 
         public bool IsUserPresent(long userId)
@@ -180,17 +200,6 @@ namespace WebServer.Model.Room
             if(max >= room.Players.Count)
             {
                 room.MaxSeats = max;
-            }
-        }
-
-        public void RemoveRoom(int roomId)
-        {
-            if(!rooms.TryRemove(roomId, out RoomDomain? room))
-                return;
-
-            foreach(long userId in room.Players.Keys)
-            {
-                playerRoomIndex.TryRemove(userId, out _);
             }
         }
     }

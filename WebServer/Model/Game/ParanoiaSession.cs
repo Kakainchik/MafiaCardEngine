@@ -1,7 +1,6 @@
 ﻿using GameLogic;
 using GameLogic.Interfaces;
 using GameLogic.ParanoiaCorp;
-using GameLogic.ParanoiaCorp.Attributes;
 using GameLogic.ParanoiaCorp.Cycles;
 using GameLogic.ParanoiaCorp.Extensions;
 using Microsoft.AspNetCore.SignalR;
@@ -50,8 +49,6 @@ namespace WebServer.Model.ParanoiaCorp
                 playersReadiness.TryAdd(logicPlayers[i].Id, false);
             }
         }
-
-        public event EventHandler? GameEnded;
 
         public async Task HandleIntroReadyAsync(long userId)
         {
@@ -197,7 +194,6 @@ namespace WebServer.Model.ParanoiaCorp
         {
             bool turnAdvanced = false;
             BoardDataDTO? boardDataDTO = null;
-            EndGameHistoryDTO endgameDTO = default;
 
             lock(SyncRoot)
             {
@@ -224,52 +220,6 @@ namespace WebServer.Model.ParanoiaCorp
                             CanSkip = board.CanSkipTurn
                         };
                     }
-                    else if(Engine.CurrentCycle is EndGameCycle endgame)
-                    {
-                        isGameEnded = true;
-
-                        IList<EndGameRoundHistory> sourceRounds = endgame.EndGameHistory.Rounds;
-                        EndGameHistoryDTO.RoundHistory[] rounds = new EndGameHistoryDTO.RoundHistory[sourceRounds.Count];
-
-                        for(int r = 0; r < rounds.Length; r++)
-                        {
-                            EndGameRoundHistory item = sourceRounds[r];
-
-                            EndGameHistoryDTO.OvertimeHistory[] actions;
-                            if(item.OvertimeActions is not null)
-                            {
-                                actions = new EndGameHistoryDTO.OvertimeHistory[item.OvertimeActions.Count];
-                                for(int i = 0; i < actions.Length; i++)
-                                {
-                                    EndGameOvernightHistory action = item.OvertimeActions[i];
-                                    actions[i] = new EndGameHistoryDTO.OvertimeHistory
-                                    {
-                                        Executor = action.Executor,
-                                        ExecutorRole = action.ExecutorRoleType.IntoSignature(),
-                                        Targets = action.Targets
-                                    };
-                                }
-                            }
-                            else
-                            {
-                                actions = Array.Empty<EndGameHistoryDTO.OvertimeHistory>();
-                            }
-
-                            rounds[r] = new EndGameHistoryDTO.RoundHistory
-                            {
-                                FiscalDay = item.Turn,
-                                FiredPlayer = item.FiredPlayer,
-                                CandidatesForFiring = item.CandidatesForFiring,
-                                OvertimeActions = actions
-                            };
-                        }
-
-                        endgameDTO = new EndGameHistoryDTO
-                        {
-                            Winner = endgame.EndGameHistory.Winner,
-                            Rounds = rounds
-                        };
-                    }
                 }
             }
 
@@ -283,13 +233,6 @@ namespace WebServer.Model.ParanoiaCorp
             {
                 // Curent cycle is director board
                 await hubContext.Clients.Group(groupName).SendAsync("ParanoiaBoardDataReceived", boardDataDTO);
-            }
-
-            if(isGameEnded)
-            {
-                // Curent cycle is endgame
-                await hubContext.Clients.Group(groupName).SendAsync("ParanoiaGameEnded", endgameDTO);
-                this.GameEnded?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -418,6 +361,7 @@ namespace WebServer.Model.ParanoiaCorp
         public async Task HandleEveningFinishAsync(long userId)
         {
             bool turnAdvanced = false;
+            EndGameHistoryDTO endgameDTO = default;
 
             lock(SyncRoot)
             {
@@ -433,13 +377,66 @@ namespace WebServer.Model.ParanoiaCorp
                 {
                     Engine.NextTurn();
                     turnAdvanced = true;
+
+                    if(Engine.CurrentCycle is EndGameCycle endgame)
+                    {
+                        isGameEnded = true;
+
+                        IList<EndGameRoundHistory> sourceRounds = endgame.EndGameHistory.Rounds;
+                        EndGameHistoryDTO.RoundHistory[] rounds = new EndGameHistoryDTO.RoundHistory[sourceRounds.Count];
+
+                        for(int r = 0; r < rounds.Length; r++)
+                        {
+                            EndGameRoundHistory item = sourceRounds[r];
+
+                            EndGameHistoryDTO.OvertimeHistory[] actions;
+                            if(item.OvertimeActions is not null)
+                            {
+                                actions = new EndGameHistoryDTO.OvertimeHistory[item.OvertimeActions.Count];
+                                for(int i = 0; i < actions.Length; i++)
+                                {
+                                    EndGameOvernightHistory action = item.OvertimeActions[i];
+                                    actions[i] = new EndGameHistoryDTO.OvertimeHistory
+                                    {
+                                        Executor = action.Executor,
+                                        ExecutorRole = action.ExecutorRoleType.IntoSignature(),
+                                        Targets = action.Targets
+                                    };
+                                }
+                            }
+                            else
+                            {
+                                actions = Array.Empty<EndGameHistoryDTO.OvertimeHistory>();
+                            }
+
+                            rounds[r] = new EndGameHistoryDTO.RoundHistory
+                            {
+                                FiscalDay = item.Turn,
+                                FiredPlayer = item.FiredPlayer,
+                                CandidatesForFiring = item.CandidatesForFiring,
+                                OvertimeActions = actions
+                            };
+                        }
+
+                        endgameDTO = new EndGameHistoryDTO
+                        {
+                            Winner = endgame.EndGameHistory.Winner,
+                            Rounds = rounds
+                        };
+                    }
                 }
             }
 
+            string groupName = HubHelper.MapGroupName(SessionId);
             if(turnAdvanced)
             {
-                string groupName = HubHelper.MapGroupName(SessionId);
-                await hubContext.Clients.Group(groupName).SendAsync("ParanoiaVetoUsed");
+                await hubContext.Clients.Group(groupName).SendAsync("ParanoiaStageChanged");
+            }
+
+            if(isGameEnded)
+            {
+                // Curent cycle is endgame
+                await hubContext.Clients.Group(groupName).SendAsync("ParanoiaGameEnded", endgameDTO);
             }
         }
 

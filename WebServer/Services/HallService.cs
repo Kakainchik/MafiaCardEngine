@@ -64,6 +64,7 @@ namespace WebServer.Services
                 return new HallRoomDTO
                 {
                     Id = domain.Id,
+                    AllowJoin = domain.AllowJoin,
                     Host = hostDto,
                     Game = domain.Game,
                     Title = domain.Title,
@@ -91,6 +92,7 @@ namespace WebServer.Services
             return new HallRoomDTO
             {
                 Id = domain.Id,
+                AllowJoin = domain.AllowJoin,
                 Host = hostDto,
                 Game = domain.Game,
                 Title = domain.Title,
@@ -139,6 +141,7 @@ namespace WebServer.Services
             return new HallRoomDTO
             {
                 Id = domain.Id,
+                AllowJoin = domain.AllowJoin,
                 Host = hostDto,
                 Game = domain.Game,
                 Title = domain.Title,

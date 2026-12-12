@@ -1,3 +1,4 @@
+using GameLogic.Attributes;
 using GameLogic.ParanoiaCorp.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,6 @@ using WebServer.Shared.Model;
 using WebServer.Shared.ParanoiaCorp.Contracts;
 using WebServer.Shared.ParanoiaCorp.Extensions;
 using WebServer.Shared.ParanoiaCorp.Model;
-using ExecutorAttribute = GameLogic.Attributes.ExecutorAttribute;
 
 namespace WebServer.Controllers
 {
