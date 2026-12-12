@@ -76,6 +76,14 @@ builder.Services.AddOptions<StorageOptions>()
     }, "Storage:AvatarDir must be a valid, writable directory path.")
     .ValidateOnStart();
 
+// Reverse proxy (Caddy) support: trust X-Forwarded-* so Request.IsHttps / client IP are correct
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+
 // Logging
 builder.Services.AddLogging(log =>
 {
