@@ -128,11 +128,17 @@ export class AppPresenter {
             this.#set(row, 'description', room.description || this.locale.t('defaultRoomDesc'));
             this.#set(row, 'seats', `${room.fullness}/${room.maxSeats}`);
             this.#set(row, 'host', room.hostNickname);
-            this.#set(row, 'room-status', this.locale.t(room.isFull ? 'roomFull' : 'roomOpen'));
+            this.#set(row, 'room-status', this.locale.t(!room.allowJoin ? 'roomUnavailable' : room.isFull ? 'roomFull' : 'roomOpen'));
+            row.classList.toggle('is-unjoinable', !room.allowJoin);
             row.dataset.full = String(room.isFull);
+            row.dataset.allowJoin = String(room.allowJoin);
             row.dataset.title = room.title.toLocaleLowerCase();
             row.dataset.host = room.hostNickname.toLocaleLowerCase();
-            row.querySelector('[data-action="join"]').addEventListener('click', () => this.#run(() => this.client.joinRoom(room.id)));
+            const joinButton = row.querySelector('[data-action="join"]');
+            joinButton.disabled = !room.allowJoin;
+            joinButton.addEventListener('click', () => {
+                if (room.allowJoin) this.#run(() => this.client.joinRoom(room.id));
+            });
             this.#bind('rooms').append(row);
         }
         this.#applyRoomFilters();

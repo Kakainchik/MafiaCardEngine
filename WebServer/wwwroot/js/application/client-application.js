@@ -160,7 +160,9 @@ export class ClientApplication {
 
     async joinRoom(roomId) {
         await this.#closeSession();
-        this.#room = await this.#hall.room(roomId);
+        const room = await this.#hall.room(roomId);
+        if (room.allowJoin === false || room.AllowJoin === false) throw new Error('roomJoinUnavailable');
+        this.#room = room;
         this.#hostId = Number(this.#room.host?.id);
         this.#roomHub = this.#roomHubFactory();
         const joined = await this.#roomHub.connect(roomId, this.#roomHandlers());
