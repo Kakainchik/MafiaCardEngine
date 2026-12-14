@@ -85,7 +85,15 @@ namespace WebServer.Services.ParanoiaCorp
                 settings =>
                 {
                     IDictionary<RoleSignature, int> rolePool = settings.RolePool;
-                    rolePool[role] = count;
+                    if(count <= 0)
+                    {
+                        rolePool.Remove(role);
+                    }
+                    else
+                    {
+                        rolePool[role] = count;
+                    }
+
                     return settings with
                     {
                         RolePool = rolePool
@@ -156,7 +164,7 @@ namespace WebServer.Services.ParanoiaCorp
                 if(!validation.HeadcountMatch)
                 {
                     string error = string.Format(ErrorMessages.HeadcountMismatch,
-                        lobby.Settings.RolePool.Count,
+                        lobby.Settings.RolePool.AsReadOnly().Values.Sum(),
                         users.Length);
                     errors.Add(error);
                 }

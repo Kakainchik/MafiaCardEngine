@@ -199,6 +199,7 @@ builder.Services.AddTransient<ITokenService, TokenService>();
 builder.Services.AddTransient<IJwtService, JwtService>();
 builder.Services.AddTransient<IHallService, HallService>();
 builder.Services.AddTransient<IRoomService, RoomService>();
+builder.Services.AddSingleton<RoomConnectionTracker>();
 builder.Services.AddTransient<IParanoiaService, ParanoiaService>();
 builder.Services.AddTransient<IGameHubRouteFactory, GameHubRouteFactory>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();

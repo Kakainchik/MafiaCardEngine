@@ -96,6 +96,15 @@ export class ClientApplication {
         });
         if (bootstrapped.authenticated && session.authenticated) {
             try {
+                const activeRoomId = this.#storage.activeRoomId;
+                if (activeRoomId) {
+                    try {
+                        await this.joinRoom(Number(activeRoomId));
+                        return;
+                    } catch {
+                        this.#storage.activeRoomId = null;
+                    }
+                }
                 await this.#openHall();
             } catch (error) {
                 if (!this.#storage.accessToken) {
@@ -159,10 +168,12 @@ export class ClientApplication {
     }
 
     async joinRoom(roomId) {
+        const isResume = Number(this.#storage.activeRoomId) === Number(roomId);
         await this.#closeSession();
         const room = await this.#hall.room(roomId);
-        if (room.allowJoin === false || room.AllowJoin === false) throw new Error('roomJoinUnavailable');
+        if (!isResume && (room.allowJoin === false || room.AllowJoin === false)) throw new Error('roomJoinUnavailable');
         this.#room = room;
+        this.#storage.activeRoomId = roomId;
         this.#hostId = Number(this.#room.host?.id);
         this.#roomHub = this.#roomHubFactory();
         const joined = await this.#roomHub.connect(roomId, this.#roomHandlers());
@@ -170,7 +181,7 @@ export class ClientApplication {
         this.#settings = valueOf(await this.#lobby.settings(roomId));
         this.#paranoiaHub = this.#paranoiaHubFactory();
         await this.#connectParanoiaHub();
-        this.#publishLobby();
+        if (!await this.#refreshGame()) this.#publishLobby();
     }
 
     async toggleReady() { await this.#lobby.ready(this.#roomHub, this.#room.id); }
@@ -198,7 +209,8 @@ export class ClientApplication {
     #roomHandlers() {
         return {
             playerConnected: user => this.#addUser(user),
-            playerDisconnected: event => { this.#users = this.#users.filter(user => Number(user.id) !== Number(event.id)); this.#publishLobby(); },
+            playerDisconnected: id => this.#setUserConnection(id, false),
+            reconnected: joined => this.#restoreRoomConnection(joined),
             playerKicked: id => {
                 if (Number(id) === Number(this.#identity()?.id)) this.#openHall();
                 else { this.#users = this.#users.filter(user => Number(user.id) !== Number(id)); this.#publishLobby(); }
@@ -247,7 +259,8 @@ export class ClientApplication {
             gameEnded: history => {
                 this.#endGameHistory = this.#projectEndGameHistory(valueOf(history));
                 this.#refreshGame();
-            }
+            },
+            reconnected: () => this.#refreshGame()
         });
     }
 
@@ -312,7 +325,7 @@ export class ClientApplication {
     }
 
     async #refreshGame() {
-        if (!this.#room) return;
+        if (!this.#room) return false;
         try {
             const dto = valueOf(await this.#gameplay.state(this.#room.id));
             this.#game = projectGameState(dto);
@@ -336,8 +349,10 @@ export class ClientApplication {
             if (!this.#roleMetadata || Number(this.#self?.role) !== Number(nextSelf.role)) this.#roleMetadata = this.#metadata.roleMetadata(nextSelf.role);
             this.#self = nextSelf;
             this.#publishGame();
+            return true;
         } catch (error) {
             this.#patch({ error: error.message });
+            return false;
         }
     }
 
@@ -479,14 +494,34 @@ export class ClientApplication {
     }
 
     async #addUser(user) {
-        if (this.#users.some(item => Number(item.id) === Number(user.id))) return;
         const participant = await this.#withAvatar(user);
-        if (!this.#users.some(item => Number(item.id) === Number(user.id))) this.#users.push(participant);
-        this.#publishLobby();
+        const index = this.#users.findIndex(item => Number(item.id) === Number(user.id));
+        if (index >= 0) this.#users[index] = { ...this.#users[index], ...participant };
+        else this.#users.push(participant);
+        this.#publishCurrentView();
+    }
+
+    #setUserConnection(userId, isConnected) {
+        this.#users = this.#users.map(user => Number(user.id) === Number(userId) ? { ...user, isConnected } : user);
+        this.#publishCurrentView();
+    }
+
+    async #restoreRoomConnection(joined) {
+        this.#users = await Promise.all((joined.users || []).map(user => this.#withAvatar(user)));
+        this.#publishCurrentView();
+    }
+
+    #publishCurrentView() {
+        if (this.#game) this.#publishGame();
+        else this.#publishLobby();
     }
 
     async #withAvatar(user) {
-        return { ...user, avatarUrl: await this.#loadAvatar(user.id) };
+        return {
+            ...user,
+            isConnected: Boolean(user.isConnected ?? user.IsConnected ?? true),
+            avatarUrl: await this.#loadAvatar(user.id)
+        };
     }
 
     async #loadAvatar(userId) {
@@ -624,5 +659,6 @@ export class ClientApplication {
         this.#selectedTargets.clear();
         this.#activeScope = null;
         this.#vetoActive = false;
+        this.#storage.activeRoomId = null;
     }
 }

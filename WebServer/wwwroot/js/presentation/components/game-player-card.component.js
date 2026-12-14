@@ -4,12 +4,14 @@ export function renderGamePlayerCard(templates, player, actions = {}) {
     card.classList.toggle('is-fired', Boolean(player.isFired));
     card.classList.toggle('is-director', Boolean(player.isDirector));
     card.classList.toggle('is-host', Boolean(player.isHost));
+    card.classList.toggle('is-disconnected', player.isConnected === false);
     card.querySelector('[data-bind="name"]').textContent = player.nickname ?? player.name ?? '';
     const avatar = card.querySelector('[data-bind="avatar"]');
     avatar.src = player.avatarUrl || window.RolePortraits.url('GENERAL_DIRECTOR');
     avatar.alt = player.nickname ?? player.name ?? '';
     avatar.addEventListener('error', () => { avatar.src = window.RolePortraits.url('GENERAL_DIRECTOR'); }, { once: true });
     card.querySelector('[data-bind="host-seal"]').classList.toggle('hidden', !player.isHost);
+    card.querySelector('[data-bind="disconnected-seal"]').classList.toggle('hidden', player.isConnected !== false);
     card.querySelector('[data-bind="self-seal"]').classList.toggle('hidden', !player.isSelf);
     card.querySelector('[data-bind="fired-seal"]').classList.toggle('hidden', !player.isFired);
     const tokenBadge = card.querySelector('[data-bind="tokens-badge"]');

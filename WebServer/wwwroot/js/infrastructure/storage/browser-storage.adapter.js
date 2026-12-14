@@ -15,6 +15,13 @@ export class BrowserStorageAdapter extends StoragePort {
         value ? sessionStorage.setItem('refreshToken', value) : sessionStorage.removeItem('refreshToken');
     }
 
+    get activeRoomId() {
+        return sessionStorage.getItem('activeRoomId');
+    }
+    set activeRoomId(value) {
+        value ? sessionStorage.setItem('activeRoomId', String(value)) : sessionStorage.removeItem('activeRoomId');
+    }
+
     get language() {
         return localStorage.getItem('paranoia_lang');
     }

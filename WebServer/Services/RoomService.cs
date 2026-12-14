@@ -12,6 +12,7 @@ namespace WebServer.Services
         UserRoomDisplayDTO? GetUser(long userId);
         Result<IEnumerable<UserRoomDisplayDTO>> GetUsers(int roomId);
         void KickPlayer(long userId);
+        UserRoomDisplayDTO? UpdatePlayerConnection(long userId, bool isConnected);
         Result<long> GetHostId(int roomId);
         bool TryGetRoomIdByPlayer(long userId, out int roomId);
         Result<bool> ToggleReady(long userId);
@@ -45,7 +46,8 @@ namespace WebServer.Services
             {
                 Id = user.Id,
                 Nickname = user.Nickname,
-                IsReady = user.IsReady
+                IsReady = user.IsReady,
+                IsConnected = user.IsConnected
             };
         }
 
@@ -58,7 +60,8 @@ namespace WebServer.Services
                 {
                     Id = user.Id,
                     Nickname = user.Nickname,
-                    IsReady = user.IsReady
+                    IsReady = user.IsReady,
+                    IsConnected = user.IsConnected
                 });
 
                 return Result<IEnumerable<UserRoomDisplayDTO>>.Success(dtos);
@@ -72,6 +75,31 @@ namespace WebServer.Services
         public void KickPlayer(long userId)
         {
             roomRepository.RemoveUser(userId);
+        }
+
+        public UserRoomDisplayDTO? UpdatePlayerConnection(long userId, bool isConnected)
+        {
+            for(int attempt = 0; attempt < 3; attempt++)
+            {
+                int? roomId = roomRepository.GetRoomIdByUser(userId);
+                UserRoomDomain? user = roomRepository.GetUser(userId);
+                if(!roomId.HasValue || user is null)
+                    return null;
+
+                UserRoomDomain updatedUser = user with { IsConnected = isConnected };
+                if(roomRepository.UpdateUser(roomId.Value, updatedUser))
+                {
+                    return new UserRoomDisplayDTO
+                    {
+                        Id = updatedUser.Id,
+                        Nickname = updatedUser.Nickname,
+                        IsReady = updatedUser.IsReady,
+                        IsConnected = updatedUser.IsConnected
+                    };
+                }
+            }
+
+            return null;
         }
 
         public Result<long> GetHostId(int roomId)

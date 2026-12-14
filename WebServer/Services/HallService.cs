@@ -153,15 +153,21 @@ namespace WebServer.Services
 
         public async Task<Result<GameSignature>> JoinRoom(long userId, int roomId)
         {
-            if(roomRepository.IsUserPresent(userId))
-            {
-                return new Error(ErrorType.FORBIDDEN, ServerErrors.PlayerPresentInOtherRoom);
-            }
-
             RoomDomain? room = roomRepository.GetRoom(roomId);
             if(room is null)
             {
                 return Errors.RoomNotFound(roomId);
+            }
+
+            int? currentRoomId = roomRepository.GetRoomIdByUser(userId);
+            if(currentRoomId.HasValue)
+            {
+                if(currentRoomId.Value != roomId)
+                {
+                    return new Error(ErrorType.FORBIDDEN, ServerErrors.PlayerPresentInOtherRoom);
+                }
+
+                return room.Game;
             }
 
             bool isHost = room.Host.Id == userId; // If we are host
@@ -170,6 +176,11 @@ namespace WebServer.Services
             {
                 // Not allow to join if host is not present yet
                 return new Error(ErrorType.FORBIDDEN, ServerErrors.HostNotPresentInRoom);
+            }
+
+            if(!room.AllowJoin && !isHost)
+            {
+                return new Error(ErrorType.FORBIDDEN, ServerErrors.JoinRoomFailed);
             }
 
             if(isHost && roomRepository.IsHostPresent(roomId))

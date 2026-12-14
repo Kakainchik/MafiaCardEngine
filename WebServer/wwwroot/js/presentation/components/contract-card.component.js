@@ -3,6 +3,7 @@ export function renderContractCard(templates, player, index, state, actions = {}
     card.dataset.playerId = String(player.id);
     card.classList.toggle('is-director', Number(player.id) === Number(state.generalDirectorId));
     card.classList.toggle('is-fired', Boolean(player.isFired));
+    card.classList.toggle('is-disconnected', player.isConnected === false);
     card.querySelector('[data-bind="employee-code"]').textContent = `EMP-${String(player.id)}`;
     card.querySelector('[data-bind="classification"]').textContent = window.Locales.t('contractClassification');
     card.querySelector('[data-bind="name"]').textContent = player.nickname ?? player.name ?? '';
@@ -13,6 +14,7 @@ export function renderContractCard(templates, player, index, state, actions = {}
     status.classList.toggle('is-not-ready', !player.isReady && !player.isFired);
     card.classList.toggle('is-host', Boolean(player.isHost));
     card.querySelector('[data-bind="host-seal"]').classList.toggle('hidden', !player.isHost);
+    card.querySelector('[data-bind="disconnected-seal"]').classList.toggle('hidden', player.isConnected !== false);
     const avatar = card.querySelector('[data-bind="avatar"]');
     avatar.src = player.avatarUrl || window.RolePortraits.url('GENERAL_DIRECTOR');
     card.querySelector('[data-action="kick"]').classList.toggle('hidden', !player.canKick);

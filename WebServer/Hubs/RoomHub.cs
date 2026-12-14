@@ -14,25 +14,30 @@ namespace WebServer.Hubs
         private readonly IHallService hallService;
         private readonly IRoomService roomService;
         private readonly IGameHubRouteFactory routeFactory;
+        private readonly RoomConnectionTracker connectionTracker;
 
         public RoomHub(IHallService hallService,
             IRoomService roomService,
-            IGameHubRouteFactory routeFactory)
+            IGameHubRouteFactory routeFactory,
+            RoomConnectionTracker connectionTracker)
         {
             this.hallService = hallService;
             this.roomService = roomService;
             this.routeFactory = routeFactory;
+            this.connectionTracker = connectionTracker;
 
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
-            long userId = this.GetCurrentUserId();
+            bool wasTracked = connectionTracker.Remove(Context.ConnectionId,
+                out long userId,
+                out int trackedRoomId,
+                out bool isLastConnection);
 
-            int roomId;
-            bool userPresent = roomService.TryGetRoomIdByPlayer(userId, out roomId);
-
-            if(userPresent)
+            if(wasTracked && isLastConnection &&
+                roomService.TryGetRoomIdByPlayer(userId, out int roomId) &&
+                roomId == trackedRoomId)
             {
                 Result<long> hostIdResult = roomService.GetHostId(roomId);
                 if(hostIdResult.IsSuccess && hostIdResult.Value == userId)
@@ -41,10 +46,12 @@ namespace WebServer.Hubs
                 }
                 else
                 {
-                    // Player likely was not kicked
-                    roomService.KickPlayer(userId);
-                    string groupName = HubHelper.MapGroupName(roomId);
-                    await Clients.Group(groupName).SendAsync("RoomPlayerDisconnected", userId);
+                    UserRoomDisplayDTO? disconnectedUser = roomService.UpdatePlayerConnection(userId, false);
+                    if(disconnectedUser is not null)
+                    {
+                        string groupName = HubHelper.MapGroupName(roomId);
+                        await Clients.Group(groupName).SendAsync("RoomPlayerDisconnected", userId);
+                    }
                 }
             }
 
@@ -61,6 +68,13 @@ namespace WebServer.Hubs
             {
                 throw new HubException(signatureResult.Error!.Description);
             }
+
+            UserRoomDisplayDTO? connectedUser = roomService.UpdatePlayerConnection(callerId, true);
+            if(connectedUser is null)
+            {
+                throw new HubException(ServerErrors.JoinRoomFailed);
+            }
+            connectionTracker.Add(callerId, roomId, Context.ConnectionId);
 
             UserRoomDisplayDTO? selfUser = roomService.GetUser(callerId);
             if(selfUser is null)
@@ -80,7 +94,7 @@ namespace WebServer.Hubs
             await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
 
             // Notify all players in room that new player connected
-            await Clients.OthersInGroup(groupName).SendAsync("RoomPlayerConnected", selfUser);
+            await Clients.OthersInGroup(groupName).SendAsync("RoomPlayerConnected", connectedUser);
 
             return new JoinRoomDTO
             {

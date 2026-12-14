@@ -8,6 +8,7 @@ export class ParanoiaHubAdapter extends ParanoiaHubPort {
             .withAutomaticReconnect()
             .build();
         this.connection.serverTimeoutInMilliseconds = 60000;
+        this.connection.onreconnected(() => handlers.reconnected?.());
 
         const events = {
             ParanoiaGameStarted: 'gameStarted',

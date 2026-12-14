@@ -4,6 +4,7 @@ export const projectLobbyState = (users = [], settings = {}, hostId = null) => (
         name: user.nickname ?? user.username ?? '',
         avatarUrl: user.avatarUrl ?? null,
         isReady: Boolean(user.isReady),
+        isConnected: Boolean(user.isConnected ?? user.IsConnected ?? true),
         isHost: Number(user.id) === Number(hostId) || Boolean(user.isHost)
     })),
     settings: {
